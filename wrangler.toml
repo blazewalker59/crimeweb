@@ -42,8 +42,10 @@ remote = true
 
 # Ingest cadence.
 [triggers]
-# Daily refresh, plus weekly discovery on Mondays (see src/worker.ts).
-crons = ["0 6 * * *", "0 7 * * 1"]
+# Daily refresh, weekly discovery on Mondays, and an extraction-only drain
+# every four hours (no TMDb calls) so a backfill clears in days. Each string
+# must match a constant in src/worker.ts.
+crons = ["0 6 * * *", "0 7 * * 1", "30 */4 * * *"]
 
 [dev]
 port = 8788

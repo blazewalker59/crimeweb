@@ -1,0 +1,2191 @@
+{
+  "verifiedOn": "2026-12-06",
+  "method": "Each id loaded at https://www.themoviedb.org/{tv|movie}/{id} (and /tv/{id}/seasons) in a real browser; title, first-air year, type, status, networks, genres, per-season episode counts and the overview opening were read off the page. Candidate ids came from Wikidata P4983/P4947 and TMDb search, and were only accepted when the TMDb page itself matched. See docs/research/curated-catalogue.md.",
+  "v1Note": "The five v1 shows (78, 2035, 3719, 10184, 5146) were verified by live API on 2026-08-11 (docs/research/tmdb-discovery-surface.md) and are not re-recorded here.",
+  "tv": [
+    {
+      "tmdbId": 11105,
+      "title": "Forensic Files",
+      "firstAired": 1996,
+      "type": "Documentary",
+      "status": "Ended",
+      "networks": "TLC / truTV / Court TV",
+      "genres": ["Crime", "Documentary"],
+      "seasons": [
+        {
+          "season": 1,
+          "episodes": 13,
+          "year": 1996
+        },
+        {
+          "season": 2,
+          "episodes": 13,
+          "year": 1997
+        },
+        {
+          "season": 3,
+          "episodes": 13,
+          "year": 1998
+        },
+        {
+          "season": 4,
+          "episodes": 13,
+          "year": 1999
+        },
+        {
+          "season": 5,
+          "episodes": 19,
+          "year": 2000
+        },
+        {
+          "season": 6,
+          "episodes": 30,
+          "year": 2001
+        },
+        {
+          "season": 7,
+          "episodes": 42,
+          "year": 2002
+        },
+        {
+          "season": 8,
+          "episodes": 42,
+          "year": 2003
+        },
+        {
+          "season": 9,
+          "episodes": 30,
+          "year": 2004
+        },
+        {
+          "season": 10,
+          "episodes": 42,
+          "year": 2005
+        },
+        {
+          "season": 11,
+          "episodes": 42,
+          "year": 2006
+        },
+        {
+          "season": 12,
+          "episodes": 30,
+          "year": 2007
+        },
+        {
+          "season": 13,
+          "episodes": 50,
+          "year": 2008
+        },
+        {
+          "season": 14,
+          "episodes": 21,
+          "year": 2010
+        }
+      ],
+      "overviewExcerpt": "Real crimes, disease outbreaks and accidents around the world are solved by experts using scientific laboratory analysis which helps them find previously undete"
+    },
+    {
+      "tmdbId": 99751,
+      "title": "Forensic Files II",
+      "firstAired": 2020,
+      "type": "Documentary",
+      "status": "Ended",
+      "networks": "HLN / Investigation Discovery",
+      "genres": ["Crime", "Documentary"],
+      "seasons": [
+        {
+          "season": 1,
+          "episodes": 16,
+          "year": 2020
+        },
+        {
+          "season": 2,
+          "episodes": 14,
+          "year": 2021
+        },
+        {
+          "season": 3,
+          "episodes": 16,
+          "year": 2022
+        },
+        {
+          "season": 4,
+          "episodes": 12,
+          "year": 2023
+        }
+      ],
+      "overviewExcerpt": "Forensic experts and investigators piece together strange clues and microscopic evidence to solve the most puzzling criminal cases... proving there is no such t"
+    },
+    {
+      "tmdbId": 13042,
+      "title": "American Justice",
+      "firstAired": 1992,
+      "type": "Scripted",
+      "status": "Returning Series",
+      "networks": "A&E",
+      "genres": ["Crime", "Documentary"],
+      "seasons": [
+        {
+          "season": 1,
+          "episodes": 6,
+          "year": 1992
+        },
+        {
+          "season": 2,
+          "episodes": 27,
+          "year": 1993
+        },
+        {
+          "season": 3,
+          "episodes": 27,
+          "year": 1994
+        },
+        {
+          "season": 4,
+          "episodes": 23,
+          "year": 1995
+        },
+        {
+          "season": 5,
+          "episodes": 34,
+          "year": 1996
+        },
+        {
+          "season": 6,
+          "episodes": 17,
+          "year": 1997
+        },
+        {
+          "season": 7,
+          "episodes": 3,
+          "year": null
+        },
+        {
+          "season": 8,
+          "episodes": 7,
+          "year": null
+        },
+        {
+          "season": 9,
+          "episodes": 11,
+          "year": 2000
+        },
+        {
+          "season": 10,
+          "episodes": 3,
+          "year": null
+        },
+        {
+          "season": 11,
+          "episodes": 3,
+          "year": null
+        },
+        {
+          "season": 12,
+          "episodes": 6,
+          "year": 2003
+        },
+        {
+          "season": 13,
+          "episodes": 11,
+          "year": 2004
+        },
+        {
+          "season": 14,
+          "episodes": 8,
+          "year": null
+        },
+        {
+          "season": 15,
+          "episodes": 14,
+          "year": 2021
+        },
+        {
+          "season": 16,
+          "episodes": 9,
+          "year": 2022
+        }
+      ],
+      "overviewExcerpt": "Hosted by Bill Kurtis, American Justice looks at groundbreaking criminal cases, presenting viewers with an inside look at the case through the eyes of those dir"
+    },
+    {
+      "tmdbId": 12258,
+      "title": "Cold Case Files",
+      "firstAired": 1999,
+      "type": "Documentary",
+      "status": "Ended",
+      "networks": "A&E",
+      "genres": ["Crime", "Mystery", "Documentary"],
+      "seasons": [
+        {
+          "season": 1,
+          "episodes": 25,
+          "year": 1999
+        },
+        {
+          "season": 2,
+          "episodes": 25,
+          "year": 2000
+        },
+        {
+          "season": 3,
+          "episodes": 25,
+          "year": 2001
+        },
+        {
+          "season": 4,
+          "episodes": 25,
+          "year": 2002
+        },
+        {
+          "season": 5,
+          "episodes": 28,
+          "year": 2005
+        }
+      ],
+      "overviewExcerpt": "Explore compelling cases that have gone cold for years, chronicling the journeys of the detectives who reopened them. The detectives relive the events of the cr"
+    },
+    {
+      "tmdbId": 21572,
+      "title": "American Greed",
+      "firstAired": 2007,
+      "type": "Documentary",
+      "status": "Returning Series",
+      "networks": "CNBC",
+      "genres": ["Documentary", "Crime"],
+      "seasons": [
+        {
+          "season": 1,
+          "episodes": 6,
+          "year": 2007
+        },
+        {
+          "season": 2,
+          "episodes": 10,
+          "year": 2008
+        },
+        {
+          "season": 3,
+          "episodes": 8,
+          "year": 2009
+        },
+        {
+          "season": 4,
+          "episodes": 12,
+          "year": 2010
+        },
+        {
+          "season": 5,
+          "episodes": 14,
+          "year": 2011
+        },
+        {
+          "season": 6,
+          "episodes": 17,
+          "year": 2012
+        },
+        {
+          "season": 7,
+          "episodes": 13,
+          "year": 2013
+        },
+        {
+          "season": 8,
+          "episodes": 14,
+          "year": 2014
+        },
+        {
+          "season": 9,
+          "episodes": 16,
+          "year": 2015
+        },
+        {
+          "season": 10,
+          "episodes": 20,
+          "year": 2016
+        },
+        {
+          "season": 11,
+          "episodes": 20,
+          "year": 2017
+        },
+        {
+          "season": 12,
+          "episodes": 20,
+          "year": 2018
+        },
+        {
+          "season": 13,
+          "episodes": 16,
+          "year": 2019
+        },
+        {
+          "season": 14,
+          "episodes": 12,
+          "year": 2021
+        },
+        {
+          "season": 15,
+          "episodes": 24,
+          "year": 2022
+        }
+      ],
+      "overviewExcerpt": "A dissection of the dark side of the American Dream, a survey of how far some people go to become rich, no matter the cost to themselves and those around them. "
+    },
+    {
+      "tmdbId": 58818,
+      "title": "Cold Justice",
+      "firstAired": 2013,
+      "type": "Documentary",
+      "status": "Returning Series",
+      "networks": "TNT / Oxygen",
+      "genres": ["Crime", "Documentary"],
+      "seasons": [
+        {
+          "season": 1,
+          "episodes": 8,
+          "year": 2013
+        },
+        {
+          "season": 2,
+          "episodes": 18,
+          "year": 2014
+        },
+        {
+          "season": 3,
+          "episodes": 24,
+          "year": 2015
+        },
+        {
+          "season": 4,
+          "episodes": 10,
+          "year": 2017
+        },
+        {
+          "season": 5,
+          "episodes": 26,
+          "year": 2018
+        },
+        {
+          "season": 6,
+          "episodes": 24,
+          "year": 2021
+        },
+        {
+          "season": 7,
+          "episodes": 12,
+          "year": 2024
+        },
+        {
+          "season": 8,
+          "episodes": 10,
+          "year": 2025
+        }
+      ],
+      "overviewExcerpt": "From Executive Producer Dick Wolf, this true crime investigative series follows veteran prosecutor Kelly Siegler, and her rotating team of seasoned detectives, "
+    },
+    {
+      "tmdbId": 74284,
+      "title": "Dateline: Secrets Uncovered",
+      "firstAired": 2017,
+      "type": "Documentary",
+      "status": "Returning Series",
+      "networks": "Oxygen",
+      "genres": ["Crime", "Documentary"],
+      "seasons": [
+        {
+          "season": 1,
+          "episodes": 23,
+          "year": 2017
+        },
+        {
+          "season": 2,
+          "episodes": 15,
+          "year": 2018
+        },
+        {
+          "season": 3,
+          "episodes": 14,
+          "year": 2018
+        },
+        {
+          "season": 4,
+          "episodes": 17,
+          "year": 2018
+        },
+        {
+          "season": 5,
+          "episodes": 14,
+          "year": 2018
+        },
+        {
+          "season": 6,
+          "episodes": 14,
+          "year": 2019
+        },
+        {
+          "season": 7,
+          "episodes": 24,
+          "year": 2019
+        },
+        {
+          "season": 8,
+          "episodes": 24,
+          "year": 2019
+        },
+        {
+          "season": 9,
+          "episodes": 46,
+          "year": 2020
+        },
+        {
+          "season": 10,
+          "episodes": 71,
+          "year": 2021
+        },
+        {
+          "season": 11,
+          "episodes": 32,
+          "year": 2022
+        },
+        {
+          "season": 12,
+          "episodes": 17,
+          "year": 2024
+        },
+        {
+          "season": 13,
+          "episodes": 13,
+          "year": 2024
+        },
+        {
+          "season": 14,
+          "episodes": 19,
+          "year": 2024
+        },
+        {
+          "season": 15,
+          "episodes": 15,
+          "year": 2025
+        },
+        {
+          "season": 16,
+          "episodes": 16,
+          "year": 2025
+        },
+        {
+          "season": 17,
+          "episodes": 12,
+          "year": 2026
+        },
+        {
+          "season": 18,
+          "episodes": 3,
+          "year": 2026
+        }
+      ],
+      "overviewExcerpt": "For more than 25 years, Dateline has brought viewers investigations into some of biggest mysteries in America. This entry in the franchise takes a second look a"
+    },
+    {
+      "tmdbId": 206593,
+      "title": "Dateline: Unforgettable",
+      "firstAired": 2021,
+      "type": "Documentary",
+      "status": "Returning Series",
+      "networks": "Oxygen",
+      "genres": ["Crime", "Documentary"],
+      "seasons": [
+        {
+          "season": 1,
+          "episodes": 25,
+          "year": 2021
+        },
+        {
+          "season": 2,
+          "episodes": 48,
+          "year": 2022
+        },
+        {
+          "season": 3,
+          "episodes": 11,
+          "year": 2024
+        },
+        {
+          "season": 4,
+          "episodes": 10,
+          "year": 2024
+        },
+        {
+          "season": 5,
+          "episodes": 8,
+          "year": 2025
+        },
+        {
+          "season": 6,
+          "episodes": 9,
+          "year": 2025
+        },
+        {
+          "season": 7,
+          "episodes": 7,
+          "year": 2025
+        },
+        {
+          "season": 8,
+          "episodes": 10,
+          "year": 2026
+        },
+        {
+          "season": 9,
+          "episodes": 2,
+          "year": 2026
+        }
+      ],
+      "overviewExcerpt": "A series of reports chosen by \"Dateline\" correspondents that answers the question they most often get asked — what their most memorable story is and why."
+    },
+    {
+      "tmdbId": 91932,
+      "title": "Snapped: Killer Couples",
+      "firstAired": 2013,
+      "type": "Documentary",
+      "status": "Returning Series",
+      "networks": "Oxygen",
+      "genres": ["Crime", "Documentary", "Drama", "Reality"],
+      "seasons": [
+        {
+          "season": 1,
+          "episodes": 10,
+          "year": 2013
+        },
+        {
+          "season": 2,
+          "episodes": 10,
+          "year": 2013
+        },
+        {
+          "season": 3,
+          "episodes": 10,
+          "year": 2014
+        },
+        {
+          "season": 4,
+          "episodes": 10,
+          "year": 2014
+        },
+        {
+          "season": 5,
+          "episodes": 10,
+          "year": 2015
+        },
+        {
+          "season": 6,
+          "episodes": 10,
+          "year": 2015
+        },
+        {
+          "season": 7,
+          "episodes": 10,
+          "year": 2016
+        },
+        {
+          "season": 8,
+          "episodes": 10,
+          "year": 2016
+        },
+        {
+          "season": 9,
+          "episodes": 10,
+          "year": 2018
+        },
+        {
+          "season": 10,
+          "episodes": 10,
+          "year": 2018
+        },
+        {
+          "season": 11,
+          "episodes": 10,
+          "year": 2019
+        },
+        {
+          "season": 12,
+          "episodes": 10,
+          "year": 2019
+        },
+        {
+          "season": 13,
+          "episodes": 10,
+          "year": 2020
+        },
+        {
+          "season": 14,
+          "episodes": 10,
+          "year": 2020
+        },
+        {
+          "season": 15,
+          "episodes": 10,
+          "year": 2021
+        },
+        {
+          "season": 16,
+          "episodes": 10,
+          "year": 2022
+        },
+        {
+          "season": 17,
+          "episodes": 20,
+          "year": 2023
+        },
+        {
+          "season": 18,
+          "episodes": 20,
+          "year": 2025
+        },
+        {
+          "season": 19,
+          "episodes": 10,
+          "year": 2026
+        }
+      ],
+      "overviewExcerpt": "This extension of the long-running true-crime series 'Snapped' shifts the focus to couples whose passion drives them to commit terrible criminal acts. Using re-"
+    },
+    {
+      "tmdbId": 291944,
+      "title": "48 Hours: NCIS",
+      "firstAired": 2017,
+      "type": "Documentary",
+      "status": "Ended",
+      "networks": "CBS",
+      "genres": ["Documentary", "Crime"],
+      "seasons": [
+        {
+          "season": 1,
+          "episodes": 6,
+          "year": 2017
+        },
+        {
+          "season": 2,
+          "episodes": 6,
+          "year": 2018
+        },
+        {
+          "season": 3,
+          "episodes": 7,
+          "year": 2019
+        }
+      ],
+      "overviewExcerpt": "The agents and investigators of the Naval Criminal Investigative Service reveal how they track down killers, solve fraud cases, and track down terrorists using "
+    },
+    {
+      "tmdbId": 62168,
+      "title": "Homicide Hunter: Lt Joe Kenda",
+      "firstAired": 2011,
+      "type": "Documentary",
+      "status": "Ended",
+      "networks": "Investigation Discovery",
+      "genres": ["Documentary", "Crime"],
+      "seasons": [
+        {
+          "season": 1,
+          "episodes": 6,
+          "year": 2011
+        },
+        {
+          "season": 2,
+          "episodes": 10,
+          "year": 2012
+        },
+        {
+          "season": 3,
+          "episodes": 13,
+          "year": 2013
+        },
+        {
+          "season": 4,
+          "episodes": 13,
+          "year": 2014
+        },
+        {
+          "season": 5,
+          "episodes": 20,
+          "year": 2015
+        },
+        {
+          "season": 6,
+          "episodes": 20,
+          "year": 2016
+        },
+        {
+          "season": 7,
+          "episodes": 20,
+          "year": 2017
+        },
+        {
+          "season": 8,
+          "episodes": 20,
+          "year": 2018
+        },
+        {
+          "season": 9,
+          "episodes": 20,
+          "year": 2019
+        }
+      ],
+      "overviewExcerpt": "A non-fiction investigative series of murder cases told through the personal experience of retired detective, Lieutenant Joe Kenda. Through re-enactments, discu"
+    },
+    {
+      "tmdbId": 70249,
+      "title": "Evil Lives Here",
+      "firstAired": 2016,
+      "type": "Documentary",
+      "status": "Returning Series",
+      "networks": "Investigation Discovery",
+      "genres": ["Crime", "Documentary"],
+      "seasons": [
+        {
+          "season": 1,
+          "episodes": 6,
+          "year": 2016
+        },
+        {
+          "season": 2,
+          "episodes": 10,
+          "year": 2017
+        },
+        {
+          "season": 3,
+          "episodes": 12,
+          "year": 2018
+        },
+        {
+          "season": 4,
+          "episodes": 8,
+          "year": 2018
+        },
+        {
+          "season": 5,
+          "episodes": 12,
+          "year": 2019
+        },
+        {
+          "season": 6,
+          "episodes": 8,
+          "year": 2019
+        },
+        {
+          "season": 7,
+          "episodes": 12,
+          "year": 2020
+        },
+        {
+          "season": 8,
+          "episodes": 7,
+          "year": 2020
+        },
+        {
+          "season": 9,
+          "episodes": 8,
+          "year": 2021
+        },
+        {
+          "season": 10,
+          "episodes": 13,
+          "year": 2021
+        },
+        {
+          "season": 11,
+          "episodes": 8,
+          "year": 2022
+        },
+        {
+          "season": 12,
+          "episodes": 6,
+          "year": 2022
+        },
+        {
+          "season": 13,
+          "episodes": 10,
+          "year": 2023
+        },
+        {
+          "season": 14,
+          "episodes": 8,
+          "year": 2023
+        },
+        {
+          "season": 15,
+          "episodes": 10,
+          "year": 2024
+        },
+        {
+          "season": 16,
+          "episodes": 8,
+          "year": 2024
+        },
+        {
+          "season": 17,
+          "episodes": 10,
+          "year": 2025
+        },
+        {
+          "season": 18,
+          "episodes": 10,
+          "year": 2025
+        },
+        {
+          "season": 19,
+          "episodes": 10,
+          "year": 2026
+        }
+      ],
+      "overviewExcerpt": "The true stories of people who lived with a killer. How well do you really know your family? Would you recognize the warning signs? Or would you become entangle"
+    },
+    {
+      "tmdbId": 26728,
+      "title": "Disappeared",
+      "firstAired": 2010,
+      "type": "Documentary",
+      "status": "Returning Series",
+      "networks": "Investigation Discovery",
+      "genres": ["Documentary", "Drama"],
+      "seasons": [
+        {
+          "season": 1,
+          "episodes": 13,
+          "year": 2010
+        },
+        {
+          "season": 2,
+          "episodes": 13,
+          "year": 2010
+        },
+        {
+          "season": 3,
+          "episodes": 17,
+          "year": 2011
+        },
+        {
+          "season": 4,
+          "episodes": 27,
+          "year": 2011
+        },
+        {
+          "season": 5,
+          "episodes": 15,
+          "year": 2012
+        },
+        {
+          "season": 6,
+          "episodes": 10,
+          "year": 2016
+        },
+        {
+          "season": 7,
+          "episodes": 13,
+          "year": 2017
+        },
+        {
+          "season": 8,
+          "episodes": 13,
+          "year": 2018
+        },
+        {
+          "season": 9,
+          "episodes": 8,
+          "year": 2022
+        },
+        {
+          "season": 10,
+          "episodes": 10,
+          "year": 2023
+        }
+      ],
+      "overviewExcerpt": "Disappeared is a gripping series that focuses on missing person cases. Each hour delves into one story, tracing the time immediately before the individual vanis"
+    },
+    {
+      "tmdbId": 70582,
+      "title": "Murder Comes To Town",
+      "firstAired": 2014,
+      "type": "Documentary",
+      "status": "Ended",
+      "networks": "Investigation Discovery",
+      "genres": ["Crime", "Documentary"],
+      "seasons": [
+        {
+          "season": 1,
+          "episodes": 6,
+          "year": 2014
+        },
+        {
+          "season": 2,
+          "episodes": 10,
+          "year": 2014
+        },
+        {
+          "season": 3,
+          "episodes": 10,
+          "year": 2016
+        },
+        {
+          "season": 4,
+          "episodes": 10,
+          "year": 2017
+        },
+        {
+          "season": 5,
+          "episodes": 10,
+          "year": 2018
+        }
+      ],
+      "overviewExcerpt": "A world of true crime with an authentic Americana tone, style and attitude. Each episode brings a gripping tale of betrayal and murder, told by friends, family "
+    },
+    {
+      "tmdbId": 10899,
+      "title": "City Confidential",
+      "firstAired": 1998,
+      "type": "Documentary",
+      "status": "Returning Series",
+      "networks": "A&E",
+      "genres": ["Documentary", "Crime"],
+      "seasons": [
+        {
+          "season": 1,
+          "episodes": 12,
+          "year": 1998
+        },
+        {
+          "season": 2,
+          "episodes": 12,
+          "year": null
+        },
+        {
+          "season": 14,
+          "episodes": 8,
+          "year": 2025
+        }
+      ],
+      "overviewExcerpt": "Tells the story of one crime, the ensuing investigation, and the ripple effect it had on a community. Speaking with family, friends, detectives, journalists, an"
+    },
+    {
+      "tmdbId": 660,
+      "title": "The FBI Files",
+      "firstAired": 1998,
+      "type": "Scripted",
+      "status": "Ended",
+      "networks": "Discovery",
+      "genres": ["Documentary", "Crime", "Reality"],
+      "seasons": [
+        {
+          "season": 1,
+          "episodes": 13,
+          "year": 1998
+        },
+        {
+          "season": 2,
+          "episodes": 18,
+          "year": 1999
+        },
+        {
+          "season": 3,
+          "episodes": 18,
+          "year": 2000
+        },
+        {
+          "season": 4,
+          "episodes": 18,
+          "year": 2001
+        },
+        {
+          "season": 5,
+          "episodes": 18,
+          "year": 2002
+        },
+        {
+          "season": 6,
+          "episodes": 18,
+          "year": 2004
+        },
+        {
+          "season": 7,
+          "episodes": 18,
+          "year": 2004
+        }
+      ],
+      "overviewExcerpt": "Witness the crime busting techniques and forensic science used by the FBI to break the most baffling cases. From crime scene analysis to the most up-to-date lab"
+    },
+    {
+      "tmdbId": 102287,
+      "title": "Accused: Guilty or Innocent?",
+      "firstAired": 2020,
+      "type": "Documentary",
+      "status": "Returning Series",
+      "networks": "A&E",
+      "genres": ["Documentary"],
+      "seasons": [
+        {
+          "season": 1,
+          "episodes": 7,
+          "year": 2020
+        },
+        {
+          "season": 2,
+          "episodes": 5,
+          "year": 2021
+        },
+        {
+          "season": 3,
+          "episodes": 10,
+          "year": 2022
+        },
+        {
+          "season": 4,
+          "episodes": 7,
+          "year": 2023
+        },
+        {
+          "season": 5,
+          "episodes": 11,
+          "year": 2023
+        },
+        {
+          "season": 6,
+          "episodes": 8,
+          "year": 2024
+        },
+        {
+          "season": 7,
+          "episodes": 14,
+          "year": 2025
+        },
+        {
+          "season": 8,
+          "episodes": 9,
+          "year": 2026
+        }
+      ],
+      "overviewExcerpt": "An intimate account of what happens when someone is formally charged with a crime and sent to trial – all solely from the perspective of the accused, their lega"
+    },
+    {
+      "tmdbId": 76458,
+      "title": "People Magazine Investigates",
+      "firstAired": 2016,
+      "type": "Documentary",
+      "status": "Returning Series",
+      "networks": "Investigation Discovery",
+      "genres": ["Crime", "Documentary"],
+      "seasons": [
+        {
+          "season": 1,
+          "episodes": 11,
+          "year": 2016
+        },
+        {
+          "season": 2,
+          "episodes": 12,
+          "year": 2017
+        },
+        {
+          "season": 3,
+          "episodes": 15,
+          "year": 2018
+        },
+        {
+          "season": 4,
+          "episodes": 12,
+          "year": 2019
+        },
+        {
+          "season": 5,
+          "episodes": 12,
+          "year": 2021
+        },
+        {
+          "season": 6,
+          "episodes": 13,
+          "year": 2022
+        },
+        {
+          "season": 7,
+          "episodes": 14,
+          "year": 2023
+        },
+        {
+          "season": 8,
+          "episodes": 12,
+          "year": 2024
+        },
+        {
+          "season": 9,
+          "episodes": 12,
+          "year": 2026
+        }
+      ],
+      "overviewExcerpt": "Uncover the heart-wrenching true stories behind crimes that transcended headlines and became part of popular culture. Exclusive first hand interviews reveal sho"
+    },
+    {
+      "tmdbId": 87569,
+      "title": "Very Scary People",
+      "firstAired": 2019,
+      "type": "Documentary",
+      "status": "Returning Series",
+      "networks": "HLN / Investigation Discovery",
+      "genres": ["Documentary"],
+      "seasons": [
+        {
+          "season": 1,
+          "episodes": 12,
+          "year": 2019
+        },
+        {
+          "season": 2,
+          "episodes": 12,
+          "year": 2020
+        },
+        {
+          "season": 3,
+          "episodes": 12,
+          "year": 2021
+        },
+        {
+          "season": 4,
+          "episodes": 12,
+          "year": 2022
+        },
+        {
+          "season": 5,
+          "episodes": 12,
+          "year": 2023
+        },
+        {
+          "season": 6,
+          "episodes": 8,
+          "year": 2024
+        }
+      ],
+      "overviewExcerpt": "A chronicle of the twisted lives of some of the most frightening, diabolical characters in recent history. Each two-hour episode traces the heinous, criminal ac"
+    },
+    {
+      "tmdbId": 73320,
+      "title": "American Monster",
+      "firstAired": 2016,
+      "type": "Documentary",
+      "status": "Returning Series",
+      "networks": "Investigation Discovery",
+      "genres": ["Crime", "Documentary"],
+      "seasons": [
+        {
+          "season": 1,
+          "episodes": 6,
+          "year": 2016
+        },
+        {
+          "season": 2,
+          "episodes": 10,
+          "year": 2017
+        },
+        {
+          "season": 3,
+          "episodes": 12,
+          "year": 2018
+        },
+        {
+          "season": 4,
+          "episodes": 12,
+          "year": 2019
+        },
+        {
+          "season": 5,
+          "episodes": 10,
+          "year": 2020
+        },
+        {
+          "season": 6,
+          "episodes": 10,
+          "year": 2020
+        },
+        {
+          "season": 7,
+          "episodes": 10,
+          "year": 2021
+        },
+        {
+          "season": 8,
+          "episodes": 10,
+          "year": 2022
+        },
+        {
+          "season": 9,
+          "episodes": 10,
+          "year": 2022
+        },
+        {
+          "season": 10,
+          "episodes": 10,
+          "year": 2023
+        },
+        {
+          "season": 11,
+          "episodes": 10,
+          "year": 2023
+        },
+        {
+          "season": 12,
+          "episodes": 10,
+          "year": 2024
+        },
+        {
+          "season": 13,
+          "episodes": 10,
+          "year": 2025
+        }
+      ],
+      "overviewExcerpt": "Monsters can be found lurking behind any innocent smile and on any street corner in America. Never-before-seen-video footage stares straight into the eyes of th"
+    },
+    {
+      "tmdbId": 66512,
+      "title": "Killer Women with Piers Morgan",
+      "firstAired": 2016,
+      "type": "Scripted",
+      "status": "Ended",
+      "networks": "ITV1",
+      "genres": ["Documentary", "Crime"],
+      "seasons": [
+        {
+          "season": 1,
+          "episodes": 2,
+          "year": 2016
+        },
+        {
+          "season": 2,
+          "episodes": 5,
+          "year": 2017
+        }
+      ],
+      "overviewExcerpt": "Piers Morgan travels through the southern states of Texas and Florida to meet some of America's most notorious female murderers. Piers' journey of discovery is "
+    },
+    {
+      "tmdbId": 105177,
+      "title": "Unsolved Mysteries",
+      "firstAired": 2020,
+      "type": "Scripted",
+      "status": "Ended",
+      "networks": "Netflix",
+      "genres": ["Documentary", "Drama", "Mystery"],
+      "seasons": [
+        {
+          "season": 1,
+          "episodes": 6,
+          "year": 2020
+        },
+        {
+          "season": 2,
+          "episodes": 6,
+          "year": 2020
+        },
+        {
+          "season": 3,
+          "episodes": 9,
+          "year": 2022
+        },
+        {
+          "season": 4,
+          "episodes": 5,
+          "year": 2024
+        },
+        {
+          "season": 5,
+          "episodes": 4,
+          "year": 2024
+        }
+      ],
+      "overviewExcerpt": "Real cases of perplexing disappearances, shocking murders and paranormal encounters fuel this gripping revival of the iconic documentary series."
+    },
+    {
+      "tmdbId": 73792,
+      "title": "The Confession Tapes",
+      "firstAired": 2017,
+      "type": "Documentary",
+      "status": "Ended",
+      "networks": "Netflix",
+      "genres": ["Documentary"],
+      "seasons": [
+        {
+          "season": 1,
+          "episodes": 7,
+          "year": 2017
+        },
+        {
+          "season": 2,
+          "episodes": 4,
+          "year": 2019
+        }
+      ],
+      "overviewExcerpt": "This true crime documentary series investigates cases where people convicted of murder claim their confessions were coerced, involuntary or false."
+    },
+    {
+      "tmdbId": 156595,
+      "title": "Worst Roommate Ever",
+      "firstAired": 2022,
+      "type": "Documentary",
+      "status": "Ended",
+      "networks": "Netflix",
+      "genres": ["Crime", "Documentary"],
+      "seasons": [
+        {
+          "season": 1,
+          "episodes": 5,
+          "year": 2022
+        },
+        {
+          "season": 2,
+          "episodes": 4,
+          "year": 2024
+        },
+        {
+          "season": 3,
+          "episodes": 0,
+          "year": null
+        }
+      ],
+      "overviewExcerpt": "Roommates with malevolent and sometimes violent intentions turn the lives of their unsuspecting victims into real-life nightmares. These terrifying true stories"
+    },
+    {
+      "tmdbId": 206816,
+      "title": "Death in the Dorms",
+      "firstAired": 2023,
+      "type": "Miniseries",
+      "status": "Returning Series",
+      "networks": "Hulu",
+      "genres": ["Documentary", "Crime"],
+      "seasons": [
+        {
+          "season": 1,
+          "episodes": 6,
+          "year": 2023
+        },
+        {
+          "season": 2,
+          "episodes": 6,
+          "year": 2024
+        }
+      ],
+      "overviewExcerpt": "These are the stories of the kind of danger that no college student is ever prepared for: a life cut short just when it was getting started, not by accident but"
+    },
+    {
+      "tmdbId": 135134,
+      "title": "Wild Crime",
+      "firstAired": 2021,
+      "type": "Documentary",
+      "status": "Returning Series",
+      "networks": "Hulu",
+      "genres": ["Documentary", "Crime"],
+      "seasons": [
+        {
+          "season": 1,
+          "episodes": 4,
+          "year": 2021
+        },
+        {
+          "season": 2,
+          "episodes": 4,
+          "year": 2022
+        },
+        {
+          "season": 3,
+          "episodes": 4,
+          "year": 2024
+        }
+      ],
+      "overviewExcerpt": "Eighty-five million acres make up the National Park System, and only 33 special agents nationwide are responsible for investigating crimes that occur on this pu"
+    },
+    {
+      "tmdbId": 64439,
+      "title": "Making a Murderer",
+      "firstAired": 2015,
+      "type": "Documentary",
+      "status": "Ended",
+      "networks": "Netflix",
+      "genres": ["Documentary", "Crime"],
+      "seasons": [
+        {
+          "season": 1,
+          "episodes": 10,
+          "year": 2015
+        },
+        {
+          "season": 2,
+          "episodes": 10,
+          "year": 2018
+        }
+      ],
+      "overviewExcerpt": "Filmed over 10 years, this real-life thriller follows a DNA exoneree who, while exposing police corruption, becomes a suspect in a grisly new crime."
+    },
+    {
+      "tmdbId": 26101,
+      "title": "The Keepers",
+      "firstAired": 2017,
+      "type": "Miniseries",
+      "status": "Ended",
+      "networks": "Netflix",
+      "genres": ["Documentary", "Mystery", "Crime"],
+      "seasons": [
+        {
+          "season": 1,
+          "episodes": 7,
+          "year": 2017
+        }
+      ],
+      "overviewExcerpt": "This docuseries examines the decades-old murder of Sister Catherine Cesnik and its suspected link to a priest accused of abuse."
+    },
+    {
+      "tmdbId": 61929,
+      "title": "The Jinx",
+      "firstAired": 2015,
+      "type": "Documentary",
+      "status": "Ended",
+      "networks": "HBO",
+      "genres": ["Documentary", "Crime"],
+      "seasons": [
+        {
+          "season": 1,
+          "episodes": 6,
+          "year": 2015
+        },
+        {
+          "season": 2,
+          "episodes": 6,
+          "year": 2024
+        }
+      ],
+      "overviewExcerpt": "Robert Durst, scion of NY's billionaire real-estate family, has been accused of three murders but has evaded justice for over 30 years. Durst speaks in this tru"
+    },
+    {
+      "tmdbId": 21421,
+      "title": "The Staircase",
+      "firstAired": 2004,
+      "type": "Documentary",
+      "status": "Ended",
+      "networks": "SundanceTV / Canal+ / Netflix",
+      "genres": ["Documentary", "Crime"],
+      "seasons": [
+        {
+          "season": 1,
+          "episodes": 13,
+          "year": 2004
+        }
+      ],
+      "overviewExcerpt": "Academy Award-winning documentary filmmaker, Jean-Xavier de Lestrade, presents a gripping courtroom thriller, offering a rare and revealing inside look at a hig"
+    },
+    {
+      "tmdbId": 96129,
+      "title": "Don't F**k with Cats: Hunting an Internet Killer",
+      "firstAired": 2019,
+      "type": "Miniseries",
+      "status": "Ended",
+      "networks": "Netflix",
+      "genres": ["Crime", "Documentary"],
+      "seasons": [
+        {
+          "season": 1,
+          "episodes": 3,
+          "year": 2019
+        }
+      ],
+      "overviewExcerpt": "A twisted criminal's gruesome videos drive a group of amateur online sleuths to launch a risky manhunt that pulls them into a dark underworld."
+    },
+    {
+      "tmdbId": 114705,
+      "title": "Night Stalker: The Hunt for a Serial Killer",
+      "firstAired": 2021,
+      "type": "Miniseries",
+      "status": "Ended",
+      "networks": "Netflix",
+      "genres": ["Documentary", "Crime", "Mystery"],
+      "seasons": [
+        {
+          "season": 1,
+          "episodes": 4,
+          "year": 2021
+        }
+      ],
+      "overviewExcerpt": "Beneath the sunlit glamour of 1985 L.A. lurks a relentlessly evil serial killer. In this true-crime story, two detectives won't rest until they catch him."
+    },
+    {
+      "tmdbId": 119337,
+      "title": "Murder Among the Mormons",
+      "firstAired": 2021,
+      "type": "Miniseries",
+      "status": "Ended",
+      "networks": "Netflix",
+      "genres": ["Documentary", "Crime"],
+      "seasons": [
+        {
+          "season": 1,
+          "episodes": 3,
+          "year": 2021
+        }
+      ],
+      "overviewExcerpt": "High-stakes exploits turn deadly — and shake a global church to its core — in this extraordinary true crime story."
+    },
+    {
+      "tmdbId": 242845,
+      "title": "American Nightmare",
+      "firstAired": 2024,
+      "type": "Miniseries",
+      "status": "Ended",
+      "networks": "Netflix",
+      "genres": ["Crime", "Documentary"],
+      "seasons": [
+        {
+          "season": 1,
+          "episodes": 3,
+          "year": 2024
+        }
+      ],
+      "overviewExcerpt": "After a harrowing home invasion and kidnapping in 2015, a couple is accused of staging the ordeal when the woman reappears, haunting the couple with a new serie"
+    },
+    {
+      "tmdbId": 218530,
+      "title": "Murdaugh Murders: A Southern Scandal",
+      "firstAired": 2023,
+      "type": "Documentary",
+      "status": "Ended",
+      "networks": "Netflix",
+      "genres": ["Documentary", "Crime"],
+      "seasons": [
+        {
+          "season": 1,
+          "episodes": 3,
+          "year": 2023
+        },
+        {
+          "season": 2,
+          "episodes": 3,
+          "year": 2023
+        }
+      ],
+      "overviewExcerpt": "Shocking tragedies shatter a tight-knit South Carolina community and expose the horrifying secrets of its most powerful family."
+    },
+    {
+      "tmdbId": 212751,
+      "title": "Low Country: The Murdaugh Dynasty",
+      "firstAired": 2022,
+      "type": "Miniseries",
+      "status": "Ended",
+      "networks": "HBO Max",
+      "genres": ["Documentary"],
+      "seasons": [
+        {
+          "season": 1,
+          "episodes": 3,
+          "year": 2022
+        }
+      ],
+      "overviewExcerpt": "Hailing from a long line of powerful legal figures, Alex Murdaugh along with his wife, Maggie, and sons, Buster and Paul, enjoyed unparalleled sway over authori"
+    },
+    {
+      "tmdbId": 206492,
+      "title": "I Just Killed My Dad",
+      "firstAired": 2022,
+      "type": "Miniseries",
+      "status": "Ended",
+      "networks": "Netflix",
+      "genres": ["Documentary"],
+      "seasons": [
+        {
+          "season": 1,
+          "episodes": 3,
+          "year": 2022
+        }
+      ],
+      "overviewExcerpt": "Anthony Templet shot his father and never denied it. But why he did it is a complex question with profound implications. Explore Anthony's psyche prior to the e"
+    },
+    {
+      "tmdbId": 274820,
+      "title": "Cold Case: Who Killed JonBenét Ramsey",
+      "firstAired": 2024,
+      "type": "Miniseries",
+      "status": "Ended",
+      "networks": "Netflix",
+      "genres": ["Documentary", "Mystery", "Crime"],
+      "seasons": [
+        {
+          "season": 1,
+          "episodes": 3,
+          "year": 2024
+        }
+      ],
+      "overviewExcerpt": "Police missteps and a media circus derailed the JonBenét Ramsey murder case. This definitive docuseries chronicles the decades-long quest for justice."
+    },
+    {
+      "tmdbId": 283197,
+      "title": "American Murder: Gabby Petito",
+      "firstAired": 2025,
+      "type": "Miniseries",
+      "status": "Ended",
+      "networks": "Netflix",
+      "genres": ["Documentary", "Crime"],
+      "seasons": [
+        {
+          "season": 1,
+          "episodes": 3,
+          "year": 2025
+        }
+      ],
+      "overviewExcerpt": "What happened in the final days of Gabby Petito's life? In this gripping true-crime series, her loved ones reveal the untold story of her tragic murder."
+    },
+    {
+      "tmdbId": 261034,
+      "title": "American Murder: Laci Peterson",
+      "firstAired": 2024,
+      "type": "Miniseries",
+      "status": "Ended",
+      "networks": "Netflix",
+      "genres": ["Crime", "Documentary"],
+      "seasons": [
+        {
+          "season": 1,
+          "episodes": 3,
+          "year": 2024
+        }
+      ],
+      "overviewExcerpt": "Laci Peterson was eight months pregnant when she vanished, sparking a search that ended in tragedy. This docuseries delves into the 2002 murder case."
+    },
+    {
+      "tmdbId": 208720,
+      "title": "Sins of Our Mother",
+      "firstAired": 2022,
+      "type": "Miniseries",
+      "status": "Ended",
+      "networks": "Netflix",
+      "genres": ["Crime", "Documentary"],
+      "seasons": [
+        {
+          "season": 1,
+          "episodes": 3,
+          "year": 2022
+        }
+      ],
+      "overviewExcerpt": "When Lori Vallow's kids vanished, the search for them unearthed a trail of suspicious deaths, a new husband who shared her doomsday views — and murder."
+    },
+    {
+      "tmdbId": 285338,
+      "title": "A Body in the Snow - The Trial of Karen Read",
+      "firstAired": 2025,
+      "type": "Miniseries",
+      "status": "Ended",
+      "networks": "Investigation Discovery",
+      "genres": ["Documentary", "Crime"],
+      "seasons": [
+        {
+          "season": 1,
+          "episodes": 5,
+          "year": 2025
+        }
+      ],
+      "overviewExcerpt": "This exclusive behind-the-scenes docuseries tells the story of murder defendant Karen Read and the controversial trial that has divided a town."
+    },
+    {
+      "tmdbId": 214862,
+      "title": "Casey Anthony: Where the Truth Lies",
+      "firstAired": 2022,
+      "type": "Miniseries",
+      "status": "Ended",
+      "networks": "Peacock",
+      "genres": ["Documentary", "Crime"],
+      "seasons": [
+        {
+          "season": 1,
+          "episodes": 3,
+          "year": 2022
+        }
+      ],
+      "overviewExcerpt": "For the first time on camera, Casey Anthony sits down to share her side of the story since her culture-defining trial and acquittal 11 years ago."
+    },
+    {
+      "tmdbId": 121718,
+      "title": "John Wayne Gacy: Devil in Disguise",
+      "firstAired": 2021,
+      "type": "Miniseries",
+      "status": "Ended",
+      "networks": "Peacock",
+      "genres": ["Documentary", "Crime"],
+      "seasons": [
+        {
+          "season": 1,
+          "episodes": 6,
+          "year": 2021
+        }
+      ],
+      "overviewExcerpt": "The chilling story of one of the world’s most notorious serial killers told through the words of Gacy himself, those who were forever changed by his unspeakable"
+    },
+    {
+      "tmdbId": 96213,
+      "title": "McMillion$",
+      "firstAired": 2020,
+      "type": "Miniseries",
+      "status": "Ended",
+      "networks": "HBO",
+      "genres": ["Documentary", "Crime", "Drama"],
+      "seasons": [
+        {
+          "season": 1,
+          "episodes": 6,
+          "year": 2020
+        }
+      ],
+      "overviewExcerpt": "A detailed account of the McDonald's Monopoly game scam during the 1990s as told by the participants in the case, including the prizewinners and the FBI agents "
+    },
+    {
+      "tmdbId": 86598,
+      "title": "The Case Against Adnan Syed",
+      "firstAired": 2019,
+      "type": "Miniseries",
+      "status": "Ended",
+      "networks": "HBO",
+      "genres": ["Documentary", "Crime"],
+      "seasons": [
+        {
+          "season": 1,
+          "episodes": 4,
+          "year": 2019
+        }
+      ],
+      "overviewExcerpt": "Explore the 1999 disappearance and murder of 18-year-old Baltimore County high school student Hae Min Lee, and the subsequent conviction of her ex-boyfriend, Ad"
+    },
+    {
+      "tmdbId": 103023,
+      "title": "I'll Be Gone in the Dark",
+      "firstAired": 2020,
+      "type": "Miniseries",
+      "status": "Ended",
+      "networks": "HBO",
+      "genres": ["Documentary", "Crime"],
+      "seasons": [
+        {
+          "season": 1,
+          "episodes": 7,
+          "year": 2020
+        }
+      ],
+      "overviewExcerpt": "An exploration of the case of the Golden State Killer who terrorized California in the 1970s and 1980s, committing 50 sexual assaults and 10 murders, and true c"
+    },
+    {
+      "tmdbId": 112111,
+      "title": "Murder on Middle Beach",
+      "firstAired": 2020,
+      "type": "Miniseries",
+      "status": "Ended",
+      "networks": "HBO",
+      "genres": ["Documentary", "Crime", "Mystery"],
+      "seasons": [
+        {
+          "season": 1,
+          "episodes": 4,
+          "year": 2020
+        }
+      ],
+      "overviewExcerpt": "A four-part documentary series revolving around the case of single mother Barbara Hamburg, who was brutally murdered in 2010 near her home in the upper-middle c"
+    },
+    {
+      "tmdbId": 203282,
+      "title": "Mind Over Murder",
+      "firstAired": 2022,
+      "type": "Miniseries",
+      "status": "Ended",
+      "networks": "HBO",
+      "genres": ["Documentary", "Crime"],
+      "seasons": [
+        {
+          "season": 1,
+          "episodes": 6,
+          "year": 2022
+        }
+      ],
+      "overviewExcerpt": "Chronicles the bizarre and psychologically complex story of six individuals who were convicted for the 1985 murder of a beloved 68- year-old grandmother, Helen "
+    },
+    {
+      "tmdbId": 229166,
+      "title": "Last Call: When a Serial Killer Stalked Queer New York",
+      "firstAired": 2023,
+      "type": "Miniseries",
+      "status": "Ended",
+      "networks": "HBO",
+      "genres": ["Documentary", "Crime"],
+      "seasons": [
+        {
+          "season": 1,
+          "episodes": 4,
+          "year": 2023
+        }
+      ],
+      "overviewExcerpt": "In the early 1990s, with homophobia and hate crimes on the rise as the AIDS crisis worsens, a serial killer preys upon gay men in New York City, infiltrating qu"
+    },
+    {
+      "tmdbId": 139086,
+      "title": "The Murders at Starved Rock",
+      "firstAired": 2021,
+      "type": "Miniseries",
+      "status": "Ended",
+      "networks": "HBO",
+      "genres": ["Crime", "Documentary"],
+      "seasons": [
+        {
+          "season": 1,
+          "episodes": 3,
+          "year": 2021
+        }
+      ],
+      "overviewExcerpt": "This documentary series explores the 1960 brutal murders of three women in Starved Rock State Park in LaSalle County, Illinois, and the decades of questions and"
+    },
+    {
+      "tmdbId": 49920,
+      "title": "The Vow",
+      "firstAired": 2020,
+      "type": "Documentary",
+      "status": "Ended",
+      "networks": "HBO",
+      "genres": ["Documentary", "Crime", "Drama"],
+      "seasons": [
+        {
+          "season": 1,
+          "episodes": 9,
+          "year": 2020
+        },
+        {
+          "season": 2,
+          "episodes": 6,
+          "year": 2022
+        }
+      ],
+      "overviewExcerpt": "The docuseries follows people deeply involved in the group NXIVM — which is faced with various charges, including sex trafficking and racketeering conspiracy — "
+    },
+    {
+      "tmdbId": 87600,
+      "title": "The Disappearance of Madeleine McCann",
+      "firstAired": 2019,
+      "type": "Documentary",
+      "status": "Ended",
+      "networks": "Netflix",
+      "genres": ["Crime", "Documentary"],
+      "seasons": [
+        {
+          "season": 1,
+          "episodes": 8,
+          "year": 2019
+        }
+      ],
+      "overviewExcerpt": "The documentary takes a detailed look at the disappearance of 3-year-old Madeleine McCann, who vanished while on holiday with her family."
+    },
+    {
+      "tmdbId": 95637,
+      "title": "Who Killed Little Gregory?",
+      "firstAired": 2019,
+      "type": "Miniseries",
+      "status": "Ended",
+      "networks": "Netflix",
+      "genres": ["Documentary", "Crime"],
+      "seasons": [
+        {
+          "season": 1,
+          "episodes": 5,
+          "year": 2019
+        }
+      ],
+      "overviewExcerpt": "When their 4-year-old son is murdered, a young couple fights a twisting and arduous battle trying to identify a frustratingly elusive killer."
+    },
+    {
+      "tmdbId": 195420,
+      "title": "Captive Audience: A Real American Horror Story",
+      "firstAired": 2022,
+      "type": "Documentary",
+      "status": "Ended",
+      "networks": "Hulu",
+      "genres": ["Documentary", "Crime"],
+      "seasons": [
+        {
+          "season": 1,
+          "episodes": 3,
+          "year": 2022
+        }
+      ],
+      "overviewExcerpt": "1972: 7-year-old Steven Stayner vanishes from Merced, California. For years, his family searches for him, only to find they’ve been looking for the wrong boy. 5"
+    },
+    {
+      "tmdbId": 222314,
+      "title": "American Manhunt: The Boston Marathon Bombing",
+      "firstAired": 2023,
+      "type": "Miniseries",
+      "status": "Ended",
+      "networks": "Netflix",
+      "genres": ["Documentary", "Crime"],
+      "seasons": [
+        {
+          "season": 1,
+          "episodes": 3,
+          "year": 2023
+        }
+      ],
+      "overviewExcerpt": "Archive footage, chilling reenactments and exclusive interviews shed new light on a tragedy — and two brothers — that suspended a city in terror."
+    },
+    {
+      "tmdbId": 282405,
+      "title": "American Manhunt: O.J. Simpson",
+      "firstAired": 2025,
+      "type": "Miniseries",
+      "status": "Ended",
+      "networks": "Netflix",
+      "genres": ["Documentary", "Crime"],
+      "seasons": [
+        {
+          "season": 1,
+          "episodes": 4,
+          "year": 2025
+        }
+      ],
+      "overviewExcerpt": "The white Bronco. The gloves. The trial of the century. This documentary series investigates the shocking murder case that became a cultural phenomenon."
+    },
+    {
+      "tmdbId": 116989,
+      "title": "Crime Scene: The Vanishing at the Cecil Hotel",
+      "firstAired": 2021,
+      "type": "Miniseries",
+      "status": "Ended",
+      "networks": "Netflix",
+      "genres": ["Documentary", "Crime", "Mystery"],
+      "seasons": [
+        {
+          "season": 1,
+          "episodes": 4,
+          "year": 2021
+        }
+      ],
+      "overviewExcerpt": "The notorious Cecil Hotel grows in infamy when guest Elisa Lam vanishes. A dive into crime's darkest places."
+    },
+    {
+      "tmdbId": 79126,
+      "title": "Evil Genius",
+      "firstAired": 2018,
+      "type": "Miniseries",
+      "status": "Ended",
+      "networks": "Netflix",
+      "genres": ["Documentary", "Crime", "Mystery"],
+      "seasons": [
+        {
+          "season": 1,
+          "episodes": 4,
+          "year": 2018
+        }
+      ],
+      "overviewExcerpt": "This baffling true crime story starts with the grisly death of a pizza man who robs a bank with a bomb around his neck - and gets weirder from there."
+    },
+    {
+      "tmdbId": 202880,
+      "title": "Keep Sweet: Pray and Obey",
+      "firstAired": 2022,
+      "type": "Miniseries",
+      "status": "Ended",
+      "networks": "Netflix",
+      "genres": ["Documentary", "Crime"],
+      "seasons": [
+        {
+          "season": 1,
+          "episodes": 4,
+          "year": 2022
+        }
+      ],
+      "overviewExcerpt": "In interviews and rare home video footage, ex-FLDS members share the truth about their isolated community — and the events that pushed them to leave."
+    },
+    {
+      "tmdbId": 85833,
+      "title": "Conversations with a Killer: The Ted Bundy Tapes",
+      "firstAired": 2019,
+      "type": "Miniseries",
+      "status": "Ended",
+      "networks": "Netflix",
+      "genres": ["Documentary", "Crime"],
+      "seasons": [
+        {
+          "season": 1,
+          "episodes": 4,
+          "year": 2019
+        }
+      ],
+      "overviewExcerpt": "A unique look inside the mind of an infamous serial killer with this cinematic self-portrait crafted from statements made by Ted Bundy, including present-day in"
+    },
+    {
+      "tmdbId": 197248,
+      "title": "Conversations with a Killer: The John Wayne Gacy Tapes",
+      "firstAired": 2022,
+      "type": "Miniseries",
+      "status": "Ended",
+      "networks": "Netflix",
+      "genres": ["Documentary"],
+      "seasons": [
+        {
+          "season": 1,
+          "episodes": 3,
+          "year": 2022
+        }
+      ],
+      "overviewExcerpt": "He dined with the powerful. He preyed on the vulnerable. Beneath a smiling exterior was the horrifying darkness of a sadistic serial killer."
+    },
+    {
+      "tmdbId": 209167,
+      "title": "Conversations with a Killer: The Jeffrey Dahmer Tapes",
+      "firstAired": 2022,
+      "type": "Miniseries",
+      "status": "Ended",
+      "networks": "Netflix",
+      "genres": ["Documentary", "Crime"],
+      "seasons": [
+        {
+          "season": 1,
+          "episodes": 3,
+          "year": 2022
+        }
+      ],
+      "overviewExcerpt": "Serial killer Jeffrey Dahmer confesses to his gruesome crimes in unguarded interviews, offering an unsettling view into a disturbed mind."
+    },
+    {
+      "tmdbId": 294611,
+      "title": "Conversations with a Killer: The Son of Sam Tapes",
+      "firstAired": 2025,
+      "type": "Miniseries",
+      "status": "Ended",
+      "networks": "Netflix",
+      "genres": ["Documentary", "Crime"],
+      "seasons": [
+        {
+          "season": 1,
+          "episodes": 3,
+          "year": 2025
+        }
+      ],
+      "overviewExcerpt": "Mixing present-day interviews with previously unheard recordings, this true-crime series examines serial killer David Berkowitz's mark on 1970s New York."
+    }
+  ],
+  "movies": [
+    {
+      "tmdbId": 1360610,
+      "title": "The Menendez Brothers",
+      "year": 2024,
+      "genres": ["Documentary"],
+      "overviewExcerpt": "Serving life in prison for murdering their parents, Lyle and Erik Menendez speak out in this documentary explaining the shocking crime and ensuing trials."
+    },
+    {
+      "tmdbId": 494460,
+      "title": "Truth and Lies: The Menendez Brothers",
+      "year": 2017,
+      "genres": ["Documentary", "TV Movie", "Crime"],
+      "overviewExcerpt": "A Hollywood movie executive and his wife, a one-time beauty queen, were brutally slain in the den of their Spanish-style mansion. The special uncovers the hidde"
+    },
+    {
+      "tmdbId": 1032596,
+      "title": "Suburban Nightmare: The Menendez Brothers",
+      "year": 2022,
+      "genres": ["Documentary", "Crime"],
+      "overviewExcerpt": "A new generation uses a new lens to look back on the case that shook the nation and the Beverly Hills brothers brutally murdered their parents in cold blood."
+    },
+    {
+      "tmdbId": 743601,
+      "title": "American Murder: The Family Next Door",
+      "year": 2020,
+      "genres": ["Crime", "Documentary"],
+      "overviewExcerpt": "Using raw, firsthand footage, this documentary examines the disappearance of Shanann Watts and her children, and the terrible events that followed."
+    },
+    {
+      "tmdbId": 923632,
+      "title": "The Tinder Swindler",
+      "year": 2022,
+      "genres": ["Documentary", "Crime"],
+      "overviewExcerpt": "Posing as a wealthy, jet-setting diamond mogul, an Israeli conman wooed women online then conned them out of millions of dollars. Now, some victims plan for pay"
+    },
+    {
+      "tmdbId": 470401,
+      "title": "Abducted in Plain Sight",
+      "year": 2017,
+      "genres": ["Documentary", "Crime"],
+      "overviewExcerpt": "A family falls prey to the manipulative charms of a neighbor, who abducts their adolescent daughter. Twice."
+    },
+    {
+      "tmdbId": 411009,
+      "title": "Amanda Knox",
+      "year": 2016,
+      "genres": ["Documentary", "Crime"],
+      "overviewExcerpt": "This gripping, atmospheric documentary recounts the infamous trial, conviction and eventual acquittal of Seattle native Amanda Knox for the 2007 murder of a Bri"
+    },
+    {
+      "tmdbId": 1261924,
+      "title": "What Jennifer Did",
+      "year": 2024,
+      "genres": ["Documentary", "Crime"],
+      "overviewExcerpt": "When Jennifer Pan calls 911 to report that her parents have been shot, she becomes the primary focus of a captivating criminal case."
+    },
+    {
+      "tmdbId": 988046,
+      "title": "Girl in the Picture",
+      "year": 2022,
+      "genres": ["Crime", "Documentary"],
+      "overviewExcerpt": "A young mother’s mysterious death and her son’s subsequent kidnapping blow open a decades-long mystery about the woman’s true identity, and the murderous federa"
+    },
+    {
+      "tmdbId": 1229958,
+      "title": "Lover, Stalker, Killer",
+      "year": 2024,
+      "genres": ["Crime", "Documentary"],
+      "overviewExcerpt": "In this twisting documentary, a mechanic tries online dating for the first time and meets a woman who takes romantic obsession to a deadly extreme."
+    },
+    {
+      "tmdbId": 1517772,
+      "title": "Unknown Number: The High School Catfish",
+      "year": 2025,
+      "genres": ["Documentary"],
+      "overviewExcerpt": "Vulgar, taunting texts blow up the phones of a teen and her boyfriend. Who's sending them — and why? This twisty documentary reveals the shocking answer."
+    },
+    {
+      "tmdbId": 1400782,
+      "title": "The Perfect Neighbor",
+      "year": 2025,
+      "genres": ["Crime", "Documentary"],
+      "overviewExcerpt": "Police bodycam footage reveals how a long-running neighborhood dispute turned fatal in this documentary about fear, prejudice and Stand Your Ground laws."
+    },
+    {
+      "tmdbId": 84287,
+      "title": "The Imposter",
+      "year": 2012,
+      "genres": ["Documentary", "Mystery", "Crime"],
+      "overviewExcerpt": "In 1994, a 13-year-old boy disappeared without a trace from his home in San Antonio, Texas. Three-and-a-half years later, he is found alive in a village in sout"
+    },
+    {
+      "tmdbId": 14285,
+      "title": "The Thin Blue Line",
+      "year": 1988,
+      "genres": ["Crime", "Documentary"],
+      "overviewExcerpt": "One night in November 1976, after his car breaks down on a road outside Dallas, Randall Dale Adams accepts a ride from teenager David Harris. Harris is driving "
+    },
+    {
+      "tmdbId": 17204,
+      "title": "Paradise Lost: The Child Murders at Robin Hood Hills",
+      "year": 1996,
+      "genres": ["Documentary", "Crime"],
+      "overviewExcerpt": "A horrific triple child murder leads to an indictment and trial of three nonconformist boys based on questionable evidence."
+    },
+    {
+      "tmdbId": 15584,
+      "title": "Dear Zachary: A Letter to a Son About His Father",
+      "year": 2008,
+      "genres": ["Documentary", "Crime"],
+      "overviewExcerpt": "In 2001, Andrew Bagby, a medical resident, is murdered not long after breaking up with his girlfriend. Soon after, when she announces she's pregnant, one of And"
+    },
+    {
+      "tmdbId": 2260,
+      "title": "Capturing the Friedmans",
+      "year": 2003,
+      "genres": ["Documentary", "Crime"],
+      "overviewExcerpt": "An Oscar nominated documentary about a middle-class American family who is torn apart when the father Arnold and son Jesse are accused of sexually abusing numer"
+    }
+  ]
+}

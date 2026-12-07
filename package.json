@@ -22,7 +22,8 @@
     "db:migrate:local": "wrangler d1 migrations apply crimeweb-db --local",
     "db:migrate:remote": "wrangler d1 migrations apply crimeweb-db --remote",
     "cf:types": "wrangler types",
-    "test:integration": "vitest run --config vitest.integration.config.ts"
+    "test:integration": "vitest run --config vitest.integration.config.ts",
+    "ingest:dry-run": "bun scripts/ingest-dry-run.ts"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.1.18",
