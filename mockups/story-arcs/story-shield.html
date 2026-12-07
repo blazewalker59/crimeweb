@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Cold Open — University of Idaho Killings · Spoiler shield</title>
+    <link rel="stylesheet" href="noir.css" />
+    <style>
+      .head {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 40px;
+        align-items: end;
+        padding: 70px 64px 52px;
+        position: relative;
+        z-index: 2;
+      }
+      .head h1 {
+        font-size: 88px;
+      }
+      .head .case {
+        margin-top: 16px;
+        font-family: var(--label);
+        text-transform: uppercase;
+        letter-spacing: 0.26em;
+        font-size: 12px;
+        color: var(--bone-2);
+      }
+      .outcome {
+        text-align: right;
+      }
+      .outcome b {
+        display: block;
+        font-family: var(--display);
+        font-weight: 400;
+        font-size: 30px;
+        margin-top: 6px;
+      }
+
+      .shieldbar {
+        display: grid;
+        grid-template-columns: auto 1fr auto;
+        gap: 28px;
+        align-items: center;
+        margin-top: 36px;
+        padding: 20px 24px;
+        border: 1px solid rgba(227, 162, 59, 0.4);
+        background: linear-gradient(90deg, rgba(227, 162, 59, 0.1), rgba(227, 162, 59, 0.02));
+      }
+      .shield-off .shieldbar {
+        border-color: rgba(226, 87, 74, 0.45);
+        background: linear-gradient(90deg, rgba(192, 57, 43, 0.14), rgba(192, 57, 43, 0.02));
+      }
+      .shieldbar .icon {
+        width: 46px;
+        height: 52px;
+      }
+      .shieldbar h2 {
+        font-family: var(--display);
+        font-weight: 400;
+        font-size: 26px;
+        margin: 0 0 2px;
+      }
+      .shieldbar p {
+        margin: 0;
+        color: var(--bone-2);
+        font-size: 14px;
+      }
+      .seg {
+        display: inline-flex;
+        border: 1px solid var(--line-2);
+      }
+      .seg button {
+        font-family: var(--label);
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        font-size: 11.5px;
+        font-weight: 600;
+        padding: 11px 18px;
+        background: transparent;
+        color: var(--bone-3);
+        border: 0;
+        cursor: pointer;
+      }
+      .shield-on .seg .on-b {
+        background: var(--sodium);
+        color: #1a1006;
+      }
+      .shield-off .seg .off-b {
+        background: var(--crimson);
+        color: #fff;
+      }
+
+      .arc {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 6px;
+        margin-top: 36px;
+      }
+      .arc div {
+        border-top: 3px solid rgba(236, 228, 212, 0.16);
+        padding-top: 10px;
+      }
+      .arc .w {
+        border-color: var(--sodium);
+      }
+      .arc .you {
+        border-color: var(--bone);
+      }
+      .arc span {
+        font-family: var(--label);
+        font-size: 10.5px;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: var(--bone-3);
+      }
+      .arc b {
+        display: block;
+        font-family: var(--display);
+        font-weight: 400;
+        font-size: 20px;
+        margin-top: 4px;
+      }
+      .arc b span.rd {
+        font-family: var(--display);
+        font-size: 20px;
+        letter-spacing: 0;
+        text-transform: none;
+      }
+
+      .chapter {
+        display: grid;
+        grid-template-columns: 92px 1fr 340px;
+        gap: 28px;
+        padding: 30px 0;
+        border-top: 1px solid var(--line);
+      }
+      .chapter .numeral {
+        font-family: var(--display);
+        font-size: 64px;
+        line-height: 0.9;
+        color: var(--sodium);
+        text-align: right;
+      }
+      .chapter.sealed .numeral {
+        color: var(--bone-4);
+      }
+      .chapter h3 {
+        font-family: var(--display);
+        font-weight: 400;
+        font-size: 34px;
+        margin: 6px 0 8px;
+      }
+      .chapter p {
+        margin: 0;
+        font-size: 17px;
+        line-height: 1.5;
+      }
+      .synopsis {
+        border-left: 2px solid var(--line-2);
+        padding-left: 18px;
+        font-size: 13.5px;
+        color: var(--bone-2);
+        line-height: 1.6;
+      }
+      .synopsis .label {
+        display: block;
+        margin-bottom: 6px;
+      }
+      .sealnote {
+        margin-top: 14px;
+        font-size: 13px;
+        color: var(--bone-3);
+        display: flex;
+        gap: 8px;
+        align-items: center;
+      }
+      .cold {
+        margin-top: 40px;
+        display: grid;
+        grid-template-columns: 92px 1fr;
+        gap: 28px;
+        padding: 26px 0;
+      }
+      .cold .when {
+        font-family: var(--display);
+        font-size: 40px;
+        line-height: 1.05;
+      }
+      .gap {
+        margin: 0;
+        padding: 16px 0 16px 120px;
+        border-top: 1px solid var(--line);
+        color: var(--bone-3);
+        font-size: 14px;
+      }
+      .gap b {
+        color: var(--sodium-2);
+        font-weight: 500;
+      }
+    </style>
+  </head>
+  <body class="shield-on">
+    <header class="topbar">
+      <div class="in">
+        <a class="brand" href="index.html">Cold <i>Open</i> <small>Every case is a story</small></a>
+        <nav class="nav">
+          <a href="home.html">Now Following</a>
+          <a class="on" href="story.html">Stories</a>
+          <a href="broke-wide.html">Broke Wide<span class="dot"></span></a>
+          <a href="#">The Reel</a>
+          <a href="#">Cutting Room</a>
+        </nav>
+        <div class="tools">
+          <span class="pill sodium only-on">◐ Spoiler shield on</span
+          ><span class="pill crimson only-off">○ Spoiler shield off</span
+          ><span class="avatar">N</span>
+        </div>
+      </div>
+    </header>
+
+    <section class="letterbox">
+      <div
+        class="frame"
+        style="--grade: radial-gradient(ellipse at 78% 25%, #2c4656 0%, #0f1a20 48%, #040607 100%)"
+      >
+        <div class="ghost-year">2022</div>
+        <div class="head">
+          <div>
+            <div class="label sodium">Following · Chapter III of V seen</div>
+            <h1 class="display" style="margin-top: 12px">University of Idaho Killings</h1>
+            <div class="case">Moscow, Idaho · November 13, 2022 · Dateline, then 20/20</div>
+          </div>
+          <div class="outcome">
+            <div class="label">How it ends</div>
+            <b><span class="rd">Resolved — a guilty plea</span></b>
+          </div>
+        </div>
+      </div>
+      <div class="crop top">
+        <span>Story · University of Idaho killings</span
+        ><span class="only-on">Sealed past Chapter III</span
+        ><span class="only-off">Everything revealed</span>
+      </div>
+      <div class="crop bot"><span>Cold Open</span><span>2.39 : 1</span></div>
+    </section>
+
+    <main class="wrap">
+      <div class="shieldbar">
+        <svg class="icon" viewBox="0 0 46 52" fill="none">
+          <path
+            d="M23 2 43 9v16c0 13-9 21-20 25C12 46 3 38 3 25V9z"
+            stroke="currentColor"
+            stroke-width="1.5"
+            style="color: var(--sodium)"
+          />
+          <path d="M14 26h18" stroke="var(--sodium)" stroke-width="5" class="only-on" />
+          <path d="M15 15l16 22" stroke="var(--crimson-2)" stroke-width="1.5" class="only-off" />
+        </svg>
+        <div class="only-on">
+          <h2>The spoiler shield is up.</h2>
+          <p>
+            You've seen through Chapter III. Anything the programmes reveal after that — chapter
+            names, outcomes, synopsis lines — stays sealed until you mark the next episode watched.
+          </p>
+        </div>
+        <div class="only-off">
+          <h2>Shield down. Everything is on the table.</h2>
+          <p>
+            Highlighted passages are what the shield was holding back: 4 lines from Chapters IV and
+            V, and how the story ends.
+          </p>
+        </div>
+        <div class="seg">
+          <button class="on-b" onclick="setShield(true)">Shield on</button
+          ><button class="off-b" onclick="setShield(false)">Shield off</button>
+        </div>
+      </div>
+
+      <div class="arc">
+        <div class="w"><span>I · seen</span><b>The Terrible Night</b></div>
+        <div class="w"><span>II · seen</span><b>The Trail</b></div>
+        <div class="w you"><span>III · you are here</span><b>The Accused</b></div>
+        <div>
+          <span>IV · up next</span><b><span class="rd">The Plea</span></b>
+        </div>
+        <div>
+          <span>V</span><b><span class="rd">After the Plea</span></b>
+        </div>
+      </div>
+
+      <div class="cold">
+        <div class="label" style="text-align: right; padding-top: 10px">Cold open</div>
+        <div>
+          <div class="when">Early morning, November 13, 2022.</div>
+          <p class="narrator" style="font-size: 18px; margin-top: 10px">
+            An off-campus rental house on King Road, Moscow, Idaho. Four University of Idaho
+            students inside.
+          </p>
+        </div>
+      </div>
+
+      <article class="chapter">
+        <div class="numeral">I</div>
+        <div>
+          <div class="label sodium">Seen · Dateline</div>
+          <h3>The Terrible Night</h3>
+          <p class="narrator">Four students are killed before dawn. A college town wakes to it.</p>
+        </div>
+        <div class="synopsis">
+          <span class="label">Told in</span>Dateline · <i>The Terrible Night on King Road</i> · May
+          9, 2025
+        </div>
+      </article>
+      <article class="chapter">
+        <div class="numeral">II</div>
+        <div>
+          <div class="label sodium">Seen · Dateline</div>
+          <h3>The Trail</h3>
+          <p class="narrator">
+            Video. Photographs. Digital records. Investigators lay the pieces end to end and they
+            make a route.
+          </p>
+        </div>
+        <div class="synopsis">
+          <span class="label">Told in</span>Dateline · <i>The Terrible Night on King Road</i>
+        </div>
+      </article>
+      <article class="chapter">
+        <div class="numeral">III</div>
+        <div>
+          <div class="label sodium">Seen · Dateline</div>
+          <h3>The Accused</h3>
+          <p class="narrator">
+            The route has a name at the end of it: Bryan Kohberger. Dateline shows
+            never-before-reported evidence that investigators say tracks his movements.
+          </p>
+        </div>
+        <div class="synopsis">
+          <span class="label">Told in</span>Dateline · <i>The Terrible Night on King Road</i>
+        </div>
+      </article>
+
+      <p class="gap">
+        The story goes quiet for <b>four months</b>. Then 20/20 comes back for the rest of it — a
+        revival, not a convergence.
+      </p>
+
+      <article class="chapter sealed">
+        <div class="numeral">IV</div>
+        <div>
+          <div class="label">Up next · 20/20 · Sep 5, 2025</div>
+          <h3><span class="rd">The Plea</span></h3>
+          <p class="narrator only-on">
+            20/20 picks the story up where Dateline left it. What happens here is sealed until
+            you've watched it.
+          </p>
+          <p class="narrator only-off">
+            It never reaches a jury's verdict. The accused enters a
+            <span class="rd">shocking guilty plea</span>, and 20/20 walks back through the evidence
+            in that light.
+          </p>
+          <div class="sealnote only-on">◐ 1 chapter name and 1 outcome sealed</div>
+        </div>
+        <div class="synopsis">
+          <span class="label">Synopsis, as published</span>This episode delves into the high-profile
+          case of the University of Idaho murders. It uncovers new details about the crime, the
+          evidence collected, and the <span class="rd">shocking guilty plea</span> entered by the
+          accused, Bryan Kohberger.
+        </div>
+      </article>
+      <article class="chapter sealed">
+        <div class="numeral">V</div>
+        <div>
+          <div class="label">20/20 · Sep 5, 2025</div>
+          <h3><span class="rd">After the Plea</span></h3>
+          <p class="narrator">
+            The families and friends of the four students speak, in exclusive interviews,
+            <span class="rd">about the plea and what it leaves unanswered</span>.
+          </p>
+        </div>
+        <div class="synopsis">
+          <span class="label">Synopsis, as published</span>The episode includes exclusive interviews
+          with the families and friends of the victims.
+        </div>
+      </article>
+    </main>
+
+    <footer class="foot">
+      <div class="wrap">
+        <span
+          >The shield redacts by chapter: anything sourced from an episode past your place in the
+          story is sealed.</span
+        ><span>Mock-up · Story Arcs take</span>
+      </div>
+    </footer>
+    <script>
+      function setShield(on) {
+        document.body.className = on ? "shield-on" : "shield-off";
+      }
+      if (new URLSearchParams(location.search).get("shield") === "off") setShield(false);
+    </script>
+  </body>
+</html>

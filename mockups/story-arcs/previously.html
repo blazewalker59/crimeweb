@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Cold Open — Previously on: The Menendez Killings</title>
+    <link rel="stylesheet" href="noir.css" />
+    <style>
+      .screen {
+        position: relative;
+        background: #000;
+        padding: 46px 0;
+      }
+      .screen .frame {
+        position: relative;
+        overflow: hidden;
+        background: radial-gradient(ellipse at 50% 0%, #3d2a10 0%, #140d05 45%, #050403 100%);
+        padding: 72px 0 64px;
+      }
+      .screen .frame::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: repeating-linear-gradient(
+          0deg,
+          rgba(255, 255, 255, 0.02) 0 1px,
+          transparent 1px 3px
+        );
+        pointer-events: none;
+      }
+      .screen .crop {
+        position: absolute;
+        left: 0;
+        right: 0;
+        height: 46px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 40px;
+      }
+      .screen .crop span {
+        font-family: var(--label);
+        font-size: 10px;
+        letter-spacing: 0.35em;
+        text-transform: uppercase;
+        color: #4a443c;
+      }
+      .screen .top {
+        top: 0;
+      }
+      .screen .bot {
+        bottom: 0;
+      }
+      .inner {
+        position: relative;
+        z-index: 2;
+        max-width: 1040px;
+        margin: 0 auto;
+        padding: 0 40px;
+      }
+      .prev-label {
+        font-family: var(--display);
+        font-style: italic;
+        font-size: 30px;
+        color: var(--sodium-2);
+        text-align: center;
+      }
+      .rule {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        justify-content: center;
+        margin: 14px 0 0;
+      }
+      .rule i {
+        width: 90px;
+        height: 1px;
+        background: rgba(242, 194, 122, 0.4);
+      }
+      h1.display {
+        text-align: center;
+        font-size: 96px;
+        margin-top: 10px;
+      }
+      .sub {
+        text-align: center;
+        margin-top: 14px;
+      }
+      .lengths {
+        display: flex;
+        justify-content: center;
+        margin-top: 30px;
+      }
+      .lengths span {
+        font-family: var(--label);
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        font-size: 11px;
+        padding: 8px 16px;
+        border: 1px solid var(--line-2);
+        color: var(--bone-3);
+        margin-left: -1px;
+      }
+      .lengths span.on {
+        background: var(--bone);
+        color: var(--ink);
+        border-color: var(--bone);
+      }
+
+      .recap {
+        margin: 50px auto 0;
+        max-width: 860px;
+      }
+      .beat {
+        display: grid;
+        grid-template-columns: 1fr 190px;
+        gap: 36px;
+        padding: 18px 0;
+        border-top: 1px solid rgba(236, 228, 212, 0.08);
+        align-items: baseline;
+      }
+      .beat p {
+        margin: 0;
+        font-family: var(--serif);
+        font-size: 26px;
+        line-height: 1.4;
+        color: var(--bone);
+      }
+      .beat p.big {
+        font-family: var(--display);
+        font-size: 46px;
+        line-height: 1;
+      }
+      .beat .from {
+        font-family: var(--label);
+        font-size: 10.5px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--bone-3);
+        line-height: 1.6;
+      }
+      .beat .from b {
+        color: var(--sodium-2);
+        font-weight: 600;
+      }
+
+      .tonight {
+        margin: 54px auto 0;
+        max-width: 860px;
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 30px;
+        align-items: center;
+        border: 1px solid rgba(242, 194, 122, 0.35);
+        background: rgba(11, 10, 9, 0.6);
+        padding: 28px 30px;
+      }
+      .tonight h2 {
+        font-family: var(--display);
+        font-weight: 400;
+        font-size: 40px;
+        margin: 8px 0 6px;
+        line-height: 1.05;
+      }
+      .tonight p {
+        margin: 0;
+        color: var(--bone-2);
+        font-size: 16px;
+        max-width: 520px;
+      }
+      .tonight .facts {
+        display: flex;
+        gap: 22px;
+        margin-top: 16px;
+        font-size: 12.5px;
+        color: var(--bone-3);
+      }
+      .tonight .facts b {
+        display: block;
+        color: var(--bone);
+        font-weight: 500;
+        font-size: 14px;
+      }
+      .tonight .btns {
+        display: grid;
+        gap: 10px;
+      }
+
+      .prov {
+        max-width: 860px;
+        margin: 26px auto 0;
+        display: flex;
+        gap: 22px;
+        font-size: 12px;
+        color: var(--bone-3);
+      }
+      .prov span::before {
+        content: "◆ ";
+        color: var(--bone-4);
+      }
+      .chap-strip {
+        max-width: 860px;
+        margin: 40px auto 0;
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 6px;
+      }
+      .chap-strip div {
+        border-top: 3px solid var(--sodium);
+        padding-top: 8px;
+        font-family: var(--label);
+        font-size: 10.5px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--bone-2);
+      }
+      .chap-strip div.n {
+        border-color: var(--bone);
+        color: var(--bone);
+      }
+    </style>
+  </head>
+  <body class="shield-on">
+    <header class="topbar">
+      <div class="in">
+        <a class="brand" href="index.html">Cold <i>Open</i> <small>Every case is a story</small></a>
+        <nav class="nav">
+          <a class="on" href="home.html">Now Following</a>
+          <a href="story.html">Stories</a>
+          <a href="broke-wide.html">Broke Wide<span class="dot"></span></a>
+          <a href="#">The Reel</a>
+          <a href="#">Cutting Room</a>
+        </nav>
+        <div class="tools">
+          <span class="pill sodium hide-m">◐ Spoiler shield on</span><span class="avatar">N</span>
+        </div>
+      </div>
+    </header>
+
+    <section class="screen">
+      <div class="frame">
+        <div class="inner">
+          <div class="prev-label">Previously on…</div>
+          <div class="rule">
+            <i></i><span class="label sodium">Four chapters in 90 seconds</span><i></i>
+          </div>
+          <h1 class="display">The Menendez Killings</h1>
+          <div class="sub label">Beverly Hills, California · 1989 · Last watched Oct 2024</div>
+          <div class="lengths">
+            <span>30 sec</span><span class="on">90 sec</span><span>Every beat</span>
+          </div>
+
+          <div class="recap">
+            <div class="beat">
+              <p class="big">1989. Beverly Hills.</p>
+              <div class="from">Chapter I<br /><b>20/20</b> · Reversal of Fortune?</div>
+            </div>
+            <div class="beat">
+              <p>
+                Jose and Kitty Menendez are killed in their own home. The people who did it turn out
+                to be their sons, Lyle and Erik.
+              </p>
+              <div class="from">Chapter II · The Sons<br /><b>20/20</b> · Oct 18, 2024</div>
+            </div>
+            <div class="beat">
+              <p>
+                Investigators build the case. The courtroom hears it — and then hears it again, in
+                more than one trial.
+              </p>
+              <div class="from">Chapter III · The Trials<br /><b>20/20</b> · Oct 18, 2024</div>
+            </div>
+            <div class="beat">
+              <p>
+                And under all of it, the question 20/20 kept circling: what happened in that house,
+                long before that night, to bring two sons to this?
+              </p>
+              <div class="from">
+                Chapter IV · The House They Grew Up In<br /><b>20/20</b> · Oct 18, 2024
+              </div>
+            </div>
+          </div>
+
+          <div class="chap-strip">
+            <div>I · 1989</div>
+            <div>II · The Sons</div>
+            <div>III · The Trials</div>
+            <div>IV · The House</div>
+            <div class="n">V · Up next</div>
+          </div>
+
+          <div class="tonight">
+            <div>
+              <div class="label sodium">Now · Chapter V · The final chapter told so far</div>
+              <h2>Chance at Freedom</h2>
+              <p class="narrator">
+                Thirty-five years on, a scripted show has put the brothers back on every screen.
+                Dateline returns with new interviews and the latest developments.
+              </p>
+              <div class="facts">
+                <div><b>Dateline</b>NBC</div>
+                <div><b class="num">Nov 8, 2024</b>Aired</div>
+                <div><b>21 days after 20/20</b>the night it broke wide</div>
+              </div>
+            </div>
+            <div class="btns">
+              <a class="btn sodium" href="#"><span class="tri"></span> Watch Chapter V</a>
+              <a class="btn" href="#">✓ I've seen it</a>
+              <a class="btn" href="home.html">Skip recap</a>
+            </div>
+          </div>
+
+          <div class="prov">
+            <span
+              >Drafted from 1 synopsis you've already watched — nothing past your place in the
+              story</span
+            >
+            <span>Generated once, cached, edited in the Cutting Room</span>
+          </div>
+        </div>
+      </div>
+      <div class="crop top">
+        <span>Cold Open · Previously on</span><span>Story 02 of 5 you follow</span>
+      </div>
+      <div class="crop bot"><span>Narration: Cold Open</span><span>2.39 : 1</span></div>
+    </section>
+
+    <footer class="foot">
+      <div class="wrap">
+        <span
+          >Recaps are written from episodes you've marked watched, never from what comes next.</span
+        ><span>Mock-up · Story Arcs take</span>
+      </div>
+    </footer>
+  </body>
+</html>

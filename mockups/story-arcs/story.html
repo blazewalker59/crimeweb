@@ -1,0 +1,663 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Cold Open — The Man of Many Faces</title>
+    <link rel="stylesheet" href="noir.css" />
+    <style>
+      .titlecard {
+        display: grid;
+        grid-template-columns: 1.4fr 0.6fr;
+        gap: 40px;
+        padding: 80px 64px 60px;
+        position: relative;
+        z-index: 2;
+        min-height: 430px;
+        align-items: end;
+      }
+      .titlecard h1 {
+        font-size: 104px;
+      }
+      .titlecard .case {
+        margin-top: 18px;
+        font-family: var(--label);
+        text-transform: uppercase;
+        letter-spacing: 0.26em;
+        font-size: 12px;
+        color: var(--bone-2);
+      }
+      .titlecard .logline {
+        font-size: 21px;
+        max-width: 640px;
+        margin: 18px 0 0;
+        line-height: 1.42;
+      }
+      .titlecard .ctas {
+        margin-top: 28px;
+        display: flex;
+        gap: 10px;
+      }
+      .facts {
+        border-left: 1px solid var(--line-2);
+        padding-left: 28px;
+        display: grid;
+        gap: 16px;
+      }
+      .facts div {
+        font-size: 12.5px;
+        color: var(--bone-3);
+      }
+      .facts b {
+        display: block;
+        font-family: var(--display);
+        font-weight: 400;
+        font-size: 26px;
+        color: var(--bone);
+        line-height: 1.1;
+      }
+
+      .section-title {
+        display: flex;
+        align-items: baseline;
+        gap: 16px;
+        margin: 64px 0 20px;
+      }
+      .section-title h2 {
+        font-family: var(--display);
+        font-weight: 400;
+        font-size: 36px;
+        margin: 0;
+      }
+      .section-title em {
+        font-family: var(--serif);
+        color: var(--bone-3);
+      }
+
+      /* air order vs story order */
+      .orders {
+        border: 1px solid var(--line);
+        background: linear-gradient(180deg, rgba(236, 228, 212, 0.025), transparent);
+        padding: 28px 32px 24px;
+        display: grid;
+        grid-template-columns: 170px 1fr;
+        row-gap: 0;
+      }
+      .orders .lane-l {
+        padding-top: 10px;
+      }
+      .orders svg {
+        width: 100%;
+        height: 210px;
+        display: block;
+      }
+      .orders .note {
+        grid-column: 2;
+        margin-top: 4px;
+        font-size: 16px;
+      }
+
+      .cols {
+        display: grid;
+        grid-template-columns: 1fr 400px;
+        gap: 56px;
+        align-items: start;
+      }
+      .chapter {
+        display: grid;
+        grid-template-columns: 92px 1fr;
+        gap: 24px;
+        padding: 30px 0;
+        border-top: 1px solid var(--line);
+      }
+      .chapter .numeral {
+        font-family: var(--display);
+        font-size: 64px;
+        line-height: 0.9;
+        color: var(--bone-4);
+        text-align: right;
+      }
+      .chapter.watched .numeral {
+        color: var(--sodium);
+      }
+      .chapter.next .numeral {
+        color: var(--bone);
+      }
+      .chapter h3 {
+        font-family: var(--display);
+        font-weight: 400;
+        font-size: 34px;
+        margin: 6px 0 8px;
+      }
+      .chapter p {
+        margin: 0;
+        font-size: 17px;
+        line-height: 1.5;
+        max-width: 620px;
+      }
+      .told {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 16px;
+      }
+      .told a {
+        display: inline-flex;
+        gap: 10px;
+        align-items: center;
+        border: 1px solid var(--line-2);
+        padding: 8px 12px;
+        font-size: 13px;
+        color: var(--bone-2);
+      }
+      .told a b {
+        font-family: var(--label);
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        font-size: 10.5px;
+        color: var(--bone);
+        font-weight: 600;
+      }
+      .told a.seen {
+        border-color: rgba(227, 162, 59, 0.35);
+      }
+      .told a.seen::after {
+        content: "✓ watched";
+        font-family: var(--label);
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        font-size: 10px;
+        color: var(--sodium);
+      }
+      .told a.new {
+        border-color: var(--crimson-2);
+        background: rgba(192, 57, 43, 0.1);
+      }
+      .chapter.untold h3 {
+        color: var(--bone-3);
+      }
+      .untold-box {
+        margin-top: 16px;
+        border: 1px dashed var(--line-2);
+        padding: 14px 16px;
+        font-size: 13.5px;
+        color: var(--bone-3);
+        display: flex;
+        gap: 14px;
+        align-items: center;
+      }
+
+      .rail {
+        position: sticky;
+        top: 88px;
+      }
+      .order {
+        border: 1px solid var(--line-2);
+        background: var(--ink-2);
+      }
+      .order header {
+        padding: 18px 20px 14px;
+        border-bottom: 1px solid var(--line);
+      }
+      .order header h3 {
+        font-family: var(--display);
+        font-weight: 400;
+        font-size: 26px;
+        margin: 4px 0 0;
+      }
+      .ep {
+        display: grid;
+        grid-template-columns: 34px 1fr;
+        gap: 14px;
+        padding: 18px 20px;
+        border-bottom: 1px solid var(--line);
+      }
+      .ep .n {
+        font-family: var(--display);
+        font-size: 34px;
+        line-height: 1;
+        color: var(--bone-3);
+      }
+      .ep.next {
+        background: linear-gradient(90deg, rgba(227, 162, 59, 0.1), transparent);
+        box-shadow: inset 3px 0 0 var(--sodium);
+      }
+      .ep.next .n {
+        color: var(--sodium);
+      }
+      .ep h4 {
+        margin: 2px 0 2px;
+        font-family: var(--serif);
+        font-weight: 400;
+        font-size: 18px;
+      }
+      .ep .m {
+        font-size: 12.5px;
+        color: var(--bone-3);
+      }
+      .ep .cov {
+        display: flex;
+        gap: 3px;
+        margin-top: 10px;
+      }
+      .ep .cov i {
+        width: 26px;
+        height: 4px;
+        background: rgba(236, 228, 212, 0.12);
+      }
+      .ep .cov i.c {
+        background: var(--bone-2);
+      }
+      .ep.next .cov i.c {
+        background: var(--sodium);
+      }
+      .ep .cov span {
+        font-family: var(--label);
+        font-size: 9.5px;
+        letter-spacing: 0.14em;
+        color: var(--bone-3);
+        margin-left: 8px;
+        text-transform: uppercase;
+      }
+      .ep .where {
+        margin-top: 10px;
+        font-size: 11.5px;
+        color: var(--bone-4);
+      }
+      .order footer {
+        padding: 16px 20px;
+        display: grid;
+        gap: 10px;
+      }
+      .toggle {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 13.5px;
+        color: var(--bone-2);
+      }
+      .sw {
+        width: 34px;
+        height: 19px;
+        border-radius: 10px;
+        background: var(--sodium);
+        position: relative;
+      }
+      .sw::after {
+        content: "";
+        position: absolute;
+        right: 3px;
+        top: 3px;
+        width: 13px;
+        height: 13px;
+        border-radius: 50%;
+        background: var(--ink);
+      }
+      .sw.off {
+        background: var(--ink-3);
+        border: 1px solid var(--line-2);
+      }
+      .sw.off::after {
+        left: 3px;
+        right: auto;
+        background: var(--bone-3);
+      }
+      .people {
+        margin-top: 18px;
+        border: 1px solid var(--line);
+        padding: 16px 20px;
+        font-size: 13.5px;
+      }
+      .people div {
+        display: flex;
+        justify-content: space-between;
+        padding: 6px 0;
+        border-bottom: 1px solid var(--line);
+      }
+      .people div:last-child {
+        border: 0;
+      }
+    </style>
+  </head>
+  <body class="shield-on">
+    <header class="topbar">
+      <div class="in">
+        <a class="brand" href="index.html">Cold <i>Open</i> <small>Every case is a story</small></a>
+        <nav class="nav">
+          <a href="home.html">Now Following</a>
+          <a class="on" href="story.html">Stories</a>
+          <a href="broke-wide.html">Broke Wide<span class="dot"></span></a>
+          <a href="#">The Reel</a>
+          <a href="#">Cutting Room</a>
+        </nav>
+        <div class="tools">
+          <span class="pill sodium hide-m">◐ Spoiler shield on</span><span class="avatar">N</span>
+        </div>
+      </div>
+    </header>
+
+    <section class="letterbox">
+      <div
+        class="frame"
+        style="--grade: radial-gradient(ellipse at 80% 20%, #2c5a46 0%, #0e1d17 50%, #030504 100%)"
+      >
+        <div class="light-leak"></div>
+        <div class="ghost-year" style="font-size: 300px">?</div>
+        <div class="titlecard">
+          <div>
+            <div class="label sodium">A story in five chapters · told by 20/20 and Dateline</div>
+            <h1 class="display" style="margin-top: 14px">The Man of<br />Many Faces</h1>
+            <div class="case">Case · Nicholas Rossi fugitive case · Location unrecorded</div>
+            <p class="logline narrator">
+              He arrived as Mr. Right. By the time investigators finished counting, he was a man
+              with many names, a reported death that wasn't, and an international warrant.
+            </p>
+            <div class="ctas">
+              <a class="btn sodium" href="#"><span class="tri"></span> Watch Chapter I</a>
+              <a class="btn">✓ Following</a>
+              <a class="btn" href="previously.html">Previously on…</a>
+            </div>
+          </div>
+          <div class="facts">
+            <div><b>4 of 5</b>chapters told on TV</div>
+            <div><b>3 of 5</b>chapters you've seen</div>
+            <div><b class="num">13 months</b>between the two tellings</div>
+            <div><b>Still open</b>no programme has told the ending</div>
+          </div>
+        </div>
+      </div>
+      <div class="crop top">
+        <span>Story · Nicholas Rossi</span><span>Updated Jan 16, 2026 — new chapter</span>
+      </div>
+      <div class="crop bot"><span>Cold Open</span><span>2.39 : 1</span></div>
+    </section>
+
+    <main class="wrap">
+      <div class="section-title">
+        <h2>Story order, not air order</h2>
+        <em>the newest episode tells the oldest part of the story</em>
+      </div>
+      <div class="orders">
+        <div class="lane-l">
+          <div class="label">As it aired</div>
+          <div style="height: 118px"></div>
+          <div class="label sodium">As it happened</div>
+        </div>
+        <svg
+          viewBox="0 0 1000 210"
+          preserveAspectRatio="none"
+          aria-label="Dateline aired first but covers chapters II to IV; 20/20 aired 13 months later but covers chapters I and II"
+        >
+          <line x1="0" y1="26" x2="1000" y2="26" stroke="rgba(236,228,212,.15)" />
+          <text
+            x="0"
+            y="14"
+            fill="#7a7266"
+            font-family="Avenir Next Condensed, Arial Narrow"
+            font-size="11"
+            letter-spacing="2"
+          >
+            DEC 2024
+          </text>
+          <text
+            x="1000"
+            y="14"
+            text-anchor="end"
+            fill="#7a7266"
+            font-family="Avenir Next Condensed, Arial Narrow"
+            font-size="11"
+            letter-spacing="2"
+          >
+            JAN 2026
+          </text>
+          <rect
+            x="120"
+            y="16"
+            width="220"
+            height="20"
+            fill="#1b1815"
+            stroke="rgba(227,162,59,.6)"
+          />
+          <text x="130" y="30" fill="#ece4d4" font-family="Avenir Next" font-size="11.5">
+            Dateline · The Man of Many Faces
+          </text>
+          <rect x="720" y="16" width="230" height="20" fill="rgba(192,57,43,.2)" stroke="#e2574a" />
+          <text x="730" y="30" fill="#fff" font-family="Avenir Next" font-size="11.5">
+            20/20 · The Hunt for Mr. Right
+          </text>
+          <!-- story lane -->
+          <line x1="0" y1="168" x2="1000" y2="168" stroke="rgba(236,228,212,.15)" />
+          <g font-family="Didot, Georgia" font-size="20" fill="#ece4d4">
+            <rect
+              x="0"
+              y="150"
+              width="190"
+              height="36"
+              fill="rgba(192,57,43,.2)"
+              stroke="#e2574a"
+            />
+            <text x="14" y="175">I · Mr. Right</text>
+            <rect
+              x="202"
+              y="150"
+              width="190"
+              height="36"
+              fill="#1b1815"
+              stroke="rgba(227,162,59,.6)"
+            />
+            <text x="216" y="175">II · Most Wanted</text>
+            <rect
+              x="404"
+              y="150"
+              width="190"
+              height="36"
+              fill="#1b1815"
+              stroke="rgba(227,162,59,.6)"
+            />
+            <text x="414" y="175" font-size="17">III · A Death, Reported</text>
+            <rect
+              x="606"
+              y="150"
+              width="190"
+              height="36"
+              fill="#1b1815"
+              stroke="rgba(227,162,59,.6)"
+            />
+            <text x="620" y="175">IV · Many Faces</text>
+            <rect
+              x="808"
+              y="150"
+              width="190"
+              height="36"
+              fill="none"
+              stroke="rgba(236,228,212,.3)"
+              stroke-dasharray="4 4"
+            />
+            <text x="822" y="175" fill="#7a7266">V · Justice?</text>
+          </g>
+          <!-- links -->
+          <path
+            d="M835 36 C 835 100, 95 90, 95 150"
+            fill="none"
+            stroke="#e2574a"
+            stroke-width="1.5"
+          />
+          <path
+            d="M835 36 C 835 100, 297 100, 297 150"
+            fill="none"
+            stroke="#e2574a"
+            stroke-width="1.5"
+            stroke-dasharray="3 3"
+          />
+          <path
+            d="M230 36 C 230 100, 297 100, 297 150"
+            fill="none"
+            stroke="#e3a23b"
+            stroke-width="1.5"
+          />
+          <path
+            d="M230 36 C 230 100, 499 100, 499 150"
+            fill="none"
+            stroke="#e3a23b"
+            stroke-width="1.5"
+          />
+          <path
+            d="M230 36 C 230 100, 701 100, 701 150"
+            fill="none"
+            stroke="#e3a23b"
+            stroke-width="1.5"
+          />
+        </svg>
+        <p class="note narrator">
+          Dateline got there first, in December 2024 — but it picked the story up in the middle,
+          with a man already on the run. Thirteen months later, 20/20 went back to the beginning.
+          Watch it first.
+        </p>
+      </div>
+
+      <div class="cols">
+        <div>
+          <div class="section-title">
+            <h2>The chapters</h2>
+            <em>written from each episode's synopsis, then fixed by an editor</em>
+          </div>
+
+          <article class="chapter next">
+            <div class="numeral">I</div>
+            <div>
+              <div class="label crimson">New chapter · arrived Jan 16, 2026</div>
+              <h3>Mr. Right</h3>
+              <p class="narrator">
+                He presents as the perfect man. It is only later — much later — that investigators
+                go back and start counting the lives he was living at the same time.
+              </p>
+              <div class="told">
+                <a class="new" href="#"><b>20/20</b> The Hunt for Mr. Right · Jan 16, 2026</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="chapter watched">
+            <div class="numeral">II</div>
+            <div>
+              <div class="label sodium">Told twice</div>
+              <h3>Most Wanted</h3>
+              <p class="narrator">
+                Allegations of rape and of fraud. The charming man becomes a wanted one, and both
+                programmes slow down here to show how.
+              </p>
+              <div class="told">
+                <a class="new" href="#"><b>20/20</b> The Hunt for Mr. Right</a
+                ><a class="seen" href="#"><b>Dateline</b> The Man of Many Faces</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="chapter watched">
+            <div class="numeral">III</div>
+            <div>
+              <div class="label sodium">Seen</div>
+              <h3>A Death, Reported</h3>
+              <p class="narrator">
+                As law enforcement closes in, word goes round that he has died. He has not.
+              </p>
+              <div class="told">
+                <a class="seen" href="#"><b>Dateline</b> The Man of Many Faces · Dec 13, 2024</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="chapter watched">
+            <div class="numeral">IV</div>
+            <div>
+              <div class="label sodium">Seen</div>
+              <h3>Many Faces</h3>
+              <p class="narrator">
+                An international fugitive, more identities than anyone can keep straight, and —
+                Andrea Canning reports — dramatic updates.
+              </p>
+              <div class="told">
+                <a class="seen" href="#"><b>Dateline</b> The Man of Many Faces · Dec 13, 2024</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="chapter untold">
+            <div class="numeral">V</div>
+            <div>
+              <div class="label">Untold</div>
+              <h3>Justice?</h3>
+              <p class="narrator">
+                Dateline ended on a question: will the man with many identities finally face
+                justice? No programme has answered it yet.
+              </p>
+              <div class="untold-box">
+                <span class="pill">Following</span>You'll hear the night a programme tells this
+                chapter. Court records would let us tell it sooner.
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <aside class="rail">
+          <div class="section-title" style="margin-top: 64px">
+            <h2 style="font-size: 28px">Watch it in order</h2>
+          </div>
+          <div class="order">
+            <header>
+              <div class="label">2 episodes · 2 programmes</div>
+              <h3>Your path through the story</h3>
+            </header>
+            <div class="ep next">
+              <div class="n">1</div>
+              <div>
+                <div class="src" style="color: var(--crimson-2)">20/20 · New · Up next</div>
+                <h4>The Hunt for Mr. Right</h4>
+                <div class="m">Aired Jan 16, 2026 · ABC</div>
+                <div class="cov">
+                  <i class="c"></i><i class="c"></i><i></i><i></i><i></i><span>Ch. I–II</span>
+                </div>
+                <div class="where">Where to watch — needs streaming data</div>
+              </div>
+            </div>
+            <div class="ep">
+              <div class="n">2</div>
+              <div>
+                <div class="src" style="color: var(--sodium)">Dateline · ✓ Watched</div>
+                <h4>The Man of Many Faces</h4>
+                <div class="m">Aired Dec 13, 2024 · NBC</div>
+                <div class="cov">
+                  <i></i><i class="c"></i><i class="c"></i><i class="c"></i><i></i
+                  ><span>Ch. II–IV</span>
+                </div>
+              </div>
+            </div>
+            <footer>
+              <div class="toggle">Spoiler shield <span class="sw"></span></div>
+              <div class="toggle">Tell me when a new chapter airs <span class="sw"></span></div>
+              <div class="toggle">Tell me if it breaks wide <span class="sw"></span></div>
+            </footer>
+          </div>
+          <div class="people">
+            <div class="label" style="border: 0; padding-bottom: 10px">In this story</div>
+            <div>
+              <span>Nicholas Rossi</span><span style="color: var(--bone-3)">the accused</span>
+            </div>
+            <div>
+              <a href="#" style="color: var(--sodium-2)">Open the case file →</a
+              ><span style="color: var(--bone-3)">coverage lanes, waves</span>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </main>
+
+    <footer class="foot">
+      <div class="wrap">
+        <span
+          >Chapters are drafted from TMDb synopses, cached, and editable in the Cutting Room.</span
+        ><span>Mock-up · Story Arcs take</span>
+      </div>
+    </footer>
+  </body>
+</html>

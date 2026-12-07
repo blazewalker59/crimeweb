@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Cold Open — Story Arcs · mock-ups</title>
+    <link rel="stylesheet" href="noir.css" />
+    <style>
+      .cover {
+        padding: 90px 64px 70px;
+        position: relative;
+        z-index: 2;
+      }
+      .cover h1 {
+        font-size: 150px;
+      }
+      .cover h1 i {
+        font-style: normal;
+        color: var(--sodium);
+      }
+      .cover p {
+        font-size: 24px;
+        max-width: 780px;
+        margin: 22px 0 0;
+        line-height: 1.4;
+      }
+      .screens {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 20px;
+        margin-top: 56px;
+      }
+      .screen {
+        border: 1px solid var(--line-2);
+        padding: 26px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        min-height: 230px;
+        background: linear-gradient(160deg, rgba(236, 228, 212, 0.04), transparent 60%);
+      }
+      .screen:hover {
+        border-color: var(--sodium);
+      }
+      .screen .n {
+        font-family: var(--display);
+        font-size: 54px;
+        line-height: 1;
+        color: var(--sodium);
+      }
+      .screen h2 {
+        font-family: var(--display);
+        font-weight: 400;
+        font-size: 30px;
+        margin: 0;
+      }
+      .screen p {
+        margin: 0;
+        color: var(--bone-2);
+        font-size: 14.5px;
+      }
+      .screen .go {
+        margin-top: auto;
+        font-family: var(--label);
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        font-size: 11px;
+        color: var(--bone-3);
+      }
+      .lex {
+        margin-top: 64px;
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 0;
+        border-top: 1px solid var(--line);
+      }
+      .lex div {
+        padding: 18px 20px 18px 0;
+        border-bottom: 1px solid var(--line);
+      }
+      .lex b {
+        display: block;
+        font-family: var(--display);
+        font-weight: 400;
+        font-size: 22px;
+      }
+      .lex span {
+        font-size: 13px;
+        color: var(--bone-3);
+      }
+    </style>
+  </head>
+  <body>
+    <section class="letterbox">
+      <div
+        class="frame"
+        style="--grade: radial-gradient(ellipse at 75% 25%, #4a3313 0%, #160f06 48%, #040302 100%)"
+      >
+        <div class="light-leak"></div>
+        <div class="ghost-year">I–V</div>
+        <div class="cover">
+          <div class="label sodium">CrimeWeb, reimagined · Take: Story Arcs</div>
+          <h1 class="display" style="margin-top: 16px">Cold <i>Open</i></h1>
+          <p class="narrator">
+            Every case is a story that's still being told — across years, across programmes, out of
+            order. Cold Open puts the chapters back in sequence, tells you what you missed, and
+            never tells you how it ends before you get there.
+          </p>
+        </div>
+      </div>
+      <div class="crop top">
+        <span>Mock-ups · static HTML · real seed data</span><span>2.39 : 1</span>
+      </div>
+      <div class="crop bot"><span>Five screens</span><span>Open each below</span></div>
+    </section>
+    <main class="wrap">
+      <div class="screens">
+        <a class="screen" href="home.html"
+          ><span class="n">01</span>
+          <h2>Now Following</h2>
+          <p>
+            The home shelf: continue the story you're in, a new chapter that just aired (and goes at
+            the start), stories that broke wide, premieres, and stories still waiting for an ending.
+          </p>
+          <span class="go">Desktop + mobile →</span></a
+        >
+        <a class="screen" href="story.html"
+          ><span class="n">02</span>
+          <h2>A story, in chapters</h2>
+          <p>
+            Nicholas Rossi as five chapters. Story order vs air order: the newest episode tells the
+            oldest part. A watch-it-in-order path with what each episode covers.
+          </p>
+          <span class="go">Open story →</span></a
+        >
+        <a class="screen" href="story-shield.html"
+          ><span class="n">03</span>
+          <h2>Spoiler shield</h2>
+          <p>
+            University of Idaho killings, sealed past Chapter III. Toggle the shield to see exactly
+            which chapter names, outcomes and synopsis lines it was holding back.
+          </p>
+          <span class="go">Toggle inside · or add ?shield=off →</span></a
+        >
+        <a class="screen" href="previously.html"
+          ><span class="n">04</span>
+          <h2>Previously on…</h2>
+          <p>
+            The Menendez killings, recapped in 90 seconds from the one episode you've watched — then
+            straight into the final chapter, the night the story broke wide.
+          </p>
+          <span class="go">Open recap →</span></a
+        >
+        <a class="screen" href="broke-wide.html"
+          ><span class="n">05</span>
+          <h2>The night it broke wide</h2>
+          <p>
+            Convergence, retold: the moment a second programme picks a story up. Karen Read's
+            verdict, told twice in two nights — pick your telling. Plus who opens, who follows.
+          </p>
+          <span class="go">Open Broke Wide →</span></a
+        >
+        <a class="screen" href="home.html"
+          ><span class="n">06</span>
+          <h2>On the phone</h2>
+          <p>
+            The same shelf at 390px: letterboxed hero, swipeable rows, a four-tab bar — Following,
+            Stories, Broke Wide, Find.
+          </p>
+          <span class="go">Resize to 390 →</span></a
+        >
+      </div>
+      <div class="lex">
+        <div><b>Story</b><span>a Case, told as chapters</span></div>
+        <div>
+          <b>Chapter</b><span>a phase: crime → trail → accused → trial → verdict → after</span>
+        </div>
+        <div><b>Telling</b><span>a Media Item's version of a chapter</span></div>
+        <div><b>Watch order</b><span>tellings sequenced by story, not air date</span></div>
+        <div><b>Broke wide</b><span>Convergence: a second programme within 90 days</span></div>
+        <div><b>Revival</b><span>the story went quiet, then came back</span></div>
+        <div><b>Untold chapter</b><span>a phase no programme has covered</span></div>
+        <div><b>Spoiler shield</b><span>seals anything past your place in the story</span></div>
+      </div>
+    </main>
+    <footer class="foot">
+      <div class="wrap">
+        <span
+          >All cases, programmes, dates and synopses are from CrimeWeb's local seed (TMDb). Chapter
+          titles and narration are hand-written from those synopses.</span
+        ><span>Story Arcs take</span>
+      </div>
+    </footer>
+  </body>
+</html>
