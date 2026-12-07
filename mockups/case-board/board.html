@@ -1,0 +1,946 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>The Board — CrimeWeb Case Room</title>
+    <link rel="stylesheet" href="assets/board.css" />
+    <style>
+      .shift {
+        display: grid;
+        grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+        gap: 28px;
+        align-items: start;
+      }
+
+      .memo {
+        padding: 26px 30px 24px;
+        transform: rotate(-0.6deg);
+      }
+
+      .memo__head {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        border-bottom: 2px solid var(--ink);
+        padding-bottom: 8px;
+        font-family: var(--mono);
+        font-weight: 700;
+        font-size: 12.5px;
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+      }
+
+      .memo h1 {
+        font-family: var(--type);
+        font-weight: 400;
+        font-size: 34px;
+        line-height: 1.12;
+        margin: 16px 0 10px;
+      }
+
+      .memo p {
+        font-family: var(--mono);
+        font-size: 16px;
+        line-height: 1.55;
+        margin: 0 0 10px;
+        color: var(--ink);
+      }
+
+      .memo strong {
+        background: linear-gradient(transparent 55%, rgba(226, 164, 58, 0.45) 55%);
+      }
+
+      .memo .stamp {
+        position: absolute;
+        right: 26px;
+        bottom: 22px;
+      }
+
+      .tallies {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 18px;
+        padding-top: 8px;
+      }
+
+      .tally {
+        padding: 46px 16px 14px;
+        min-height: 128px;
+      }
+
+      .tally:nth-child(1) {
+        transform: rotate(1.2deg);
+      }
+      .tally:nth-child(2) {
+        transform: rotate(-1.4deg);
+      }
+      .tally:nth-child(3) {
+        transform: rotate(-0.6deg);
+      }
+      .tally:nth-child(4) {
+        transform: rotate(1.6deg);
+      }
+
+      .tally__label {
+        position: absolute;
+        top: 11px;
+        left: 16px;
+        font-family: var(--mono);
+        font-weight: 700;
+        font-size: 11.5px;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: var(--ink-2);
+      }
+
+      .tally__n {
+        font-family: var(--type);
+        font-size: 44px;
+        line-height: 1;
+      }
+
+      .tally__n .hand {
+        font-size: 20px;
+        color: var(--stamp-red);
+        margin-left: 8px;
+        font-weight: 700;
+      }
+
+      .tally__sub {
+        margin-top: 6px;
+        font-size: 14px;
+        color: var(--ink-2);
+        line-height: 1.3;
+      }
+
+      .main {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 372px;
+        gap: 32px;
+        margin-top: 46px;
+      }
+
+      .section-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 26px;
+      }
+
+      .section-head .chalk-muted {
+        font-size: 14.5px;
+      }
+
+      .caseload {
+        height: 940px;
+        border: 1px dashed rgba(255, 255, 255, 0.07);
+        border-radius: 6px;
+      }
+
+      .caseload .polaroid {
+        position: absolute;
+      }
+
+      .theory {
+        position: absolute;
+        width: 230px;
+        padding: 12px 16px 14px;
+        z-index: 2;
+      }
+
+      .theory__kind,
+      .theory__meta {
+        display: block;
+        font-family: var(--mono);
+        font-weight: 700;
+        font-size: 11px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--stamp-red);
+        height: 26px;
+      }
+
+      .theory__meta {
+        color: var(--ink-3);
+        height: auto;
+        margin-top: 6px;
+      }
+
+      .theory p {
+        margin: 0;
+        font-size: 17px;
+        line-height: 26px;
+      }
+
+      .empty-slot {
+        position: absolute;
+        width: 210px;
+        height: 230px;
+        border: 2px dashed rgba(243, 237, 225, 0.25);
+        border-radius: 4px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        text-decoration: none;
+        color: var(--chalk-2);
+        text-align: center;
+        padding: 16px;
+      }
+
+      .empty-slot .hand {
+        font-size: 19px;
+      }
+
+      .empty-slot small {
+        font-family: var(--mono);
+        font-size: 12px;
+        color: var(--chalk-3);
+      }
+
+      .legend {
+        display: flex;
+        gap: 18px;
+        flex-wrap: wrap;
+        margin-top: 14px;
+        font-family: var(--mono);
+        font-size: 12.5px;
+        color: var(--chalk-2);
+      }
+
+      .legend span {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+      }
+
+      .swatch-string {
+        width: 26px;
+        height: 3px;
+        background: var(--string);
+        display: inline-block;
+      }
+
+      .rail > * + * {
+        margin-top: 34px;
+      }
+
+      .rail .board-label {
+        margin-bottom: 18px;
+      }
+
+      .unassigned {
+        padding: 50px 18px 10px;
+      }
+
+      .unassigned li {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 4px 10px;
+        align-items: center;
+        padding: 9px 0;
+        border-bottom: 1px solid rgba(60, 110, 170, 0.22);
+        min-height: 52px;
+      }
+
+      .unassigned li:last-child {
+        border-bottom: 0;
+      }
+
+      .unassigned b {
+        font-family: var(--sans);
+        font-size: 15.5px;
+        font-weight: 600;
+      }
+
+      .unassigned small {
+        display: block;
+        font-family: var(--mono);
+        font-size: 12px;
+        color: var(--ink-2);
+        margin-top: 2px;
+      }
+
+      .card-label {
+        position: absolute;
+        top: 9px;
+        left: 18px;
+        font-family: var(--mono);
+        font-weight: 700;
+        font-size: 12px;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: var(--stamp-red);
+      }
+
+      .corrob {
+        padding: 18px;
+        transform: rotate(0.8deg);
+      }
+
+      .corrob h3 {
+        font-family: var(--type);
+        font-weight: 400;
+        font-size: 21px;
+        margin: 8px 0 4px;
+      }
+
+      .relay {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-wrap: wrap;
+        margin-top: 10px;
+        font-family: var(--mono);
+        font-size: 13px;
+      }
+
+      .relay .src {
+        border: 1.5px solid var(--ink);
+        padding: 3px 7px;
+        font-weight: 700;
+      }
+
+      .relay .src--lead {
+        background: var(--ink);
+        color: var(--paper);
+      }
+
+      ul.plain {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+
+      @media (max-width: 1180px) {
+        .main {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      @media (max-width: 760px) {
+        .shift {
+          grid-template-columns: 1fr;
+          gap: 18px;
+        }
+
+        .memo {
+          padding: 18px 18px 20px;
+          transform: none;
+        }
+
+        .memo h1 {
+          font-size: 24px;
+          margin: 12px 0 8px;
+        }
+
+        .memo p {
+          font-size: 14.5px;
+        }
+
+        .memo .stamp {
+          right: 16px;
+          bottom: 14px;
+        }
+
+        .tallies {
+          gap: 12px;
+        }
+
+        .tally {
+          padding: 40px 12px 12px;
+          min-height: 112px;
+        }
+
+        .tally__n {
+          font-size: 36px;
+        }
+
+        .tally__sub {
+          font-size: 13px;
+        }
+
+        .main {
+          margin-top: 34px;
+        }
+
+        .section-head {
+          flex-direction: column;
+          align-items: flex-start;
+          margin-bottom: 22px;
+        }
+
+        .caseload {
+          height: auto;
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 26px 14px;
+          border: 0;
+          padding-top: 6px;
+        }
+
+        .caseload .polaroid {
+          position: relative;
+          left: auto !important;
+          top: auto !important;
+          width: 100%;
+          padding: 7px 7px 0;
+        }
+
+        .caseload .polaroid .stamp {
+          top: 64px;
+          font-size: 11px;
+          right: 5px;
+        }
+
+        .polaroid__title {
+          font-size: 15.5px;
+        }
+
+        .polaroid__meta {
+          font-size: 11px;
+        }
+
+        .new-flag {
+          font-size: 11px;
+          top: 10px;
+        }
+
+        .legend {
+          display: none;
+        }
+
+        .theory,
+        .empty-slot {
+          position: relative;
+          left: auto !important;
+          top: auto !important;
+          width: 100%;
+          transform: none !important;
+        }
+
+        .empty-slot {
+          height: auto;
+          min-height: 150px;
+        }
+
+        .theory p {
+          font-size: 15px;
+        }
+
+        .mobile-hide {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="desk-bar">
+      <div class="desk-bar__inner">
+        <a class="brand" href="index.html" aria-label="CrimeWeb Case Room — mock-up index">
+          <span class="brand__mark" aria-hidden="true"></span>
+          <span class="brand__name">CrimeWeb<small>Case Room</small></span>
+        </a>
+        <nav aria-label="Primary">
+          <ul class="drawer-tabs">
+            <li><a href="board.html" aria-current="page">The Board</a></li>
+            <li>
+              <a href="evidence.html">New Evidence <span class="count-tag">5</span></a>
+            </li>
+            <li><a href="wall.html">The Wall</a></li>
+            <li><a href="#">Cabinet</a></li>
+            <li><a href="#">Wire Room</a></li>
+            <li>
+              <a href="#">Intake <span class="count-tag">3</span></a>
+            </li>
+          </ul>
+        </nav>
+        <div class="desk-search" role="search">
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            aria-hidden="true"
+          >
+            <circle cx="11" cy="11" r="7" />
+            <path d="m20 20-3.5-3.5" />
+          </svg>
+          Run a name, place, show…
+          <kbd>/</kbd>
+        </div>
+        <span class="badge-id" title="Your badge">D</span>
+      </div>
+    </header>
+
+    <main class="page">
+      <!-- ── Shift report ─────────────────────────────────────────────── -->
+      <section class="shift" aria-labelledby="shift-title">
+        <article class="memo paper paper--grain">
+          <span class="tape" style="top: -10px; left: 36px; transform: rotate(-4deg)"></span>
+          <span class="tape" style="top: -10px; right: 36px; transform: rotate(5deg)"></span>
+          <div class="memo__head">
+            <span>Shift report</span>
+            <span>Mon 26 Jan · 07:00</span>
+          </div>
+          <h1 id="shift-title">
+            Four files moved while you were off. One came back from the dead.
+          </h1>
+          <p>
+            <strong>5 new exhibits</strong> landed in your caseload since Friday.
+            <strong>Nicholas Rossi</strong> went quiet for 13 months — 20/20 just put him back on
+            air. <strong>Deborah Atrops</strong>, a 1988 case, got its first coverage on your desk:
+            48 Hours, Saturday night.
+          </p>
+          <p class="mobile-hide">
+            One exhibit needs your eyes: the pipeline thinks a 20/20 hour is about
+            <strong>Kristil Krug</strong>. Verify it and that file is corroborated.
+          </p>
+          <div class="row wrap" style="margin-top: 16px">
+            <a class="btn btn--red" href="evidence.html">Work the tray →</a>
+            <a class="btn btn--ghost mobile-hide" href="case.html">Open last file</a>
+          </div>
+          <span class="stamp stamp--arrest mobile-hide">Priority</span>
+        </article>
+
+        <div class="tallies" aria-label="Your desk at a glance">
+          <div class="tally index-card">
+            <span class="pin pin--brass"></span>
+            <span class="tally__label">On your desk</span>
+            <div class="tally__n">9</div>
+            <div class="tally__sub">case files taken · 3 cold</div>
+          </div>
+          <div class="tally index-card">
+            <span class="pin"></span>
+            <span class="tally__label">New evidence</span>
+            <div class="tally__n">5<span class="hand">since Fri</span></div>
+            <div class="tally__sub">in 5 files · 1 to verify</div>
+          </div>
+          <div class="tally index-card">
+            <span class="pin pin--blue"></span>
+            <span class="tally__label">Back on air</span>
+            <div class="tally__n">1</div>
+            <div class="tally__sub">Rossi · quiet 13 months</div>
+          </div>
+          <div class="tally index-card">
+            <span class="pin pin--brass"></span>
+            <span class="tally__label">Corroborated</span>
+            <div class="tally__n">0<span class="hand">1 pending</span></div>
+            <div class="tally__sub">in the last 90 days</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── Caseload + rail ──────────────────────────────────────────── -->
+      <div class="main">
+        <section aria-labelledby="caseload-title">
+          <div class="section-head">
+            <h2 class="board-label" id="caseload-title">Your caseload</h2>
+            <span class="chalk-muted">Red string joins files that share a place or a name.</span>
+          </div>
+
+          <div
+            class="caseload"
+            data-strings
+            data-links='[
+              {"a":"read","b":"bish","label":"Massachusetts","kind":"place"},
+              {"a":"idaho","b":"vallow","label":"Idaho","kind":"place"},
+              {"a":"krug","b":"ramsey","label":"Colorado","kind":"place"}
+            ]'
+          >
+            <a
+              class="polaroid"
+              data-file="read"
+              href="case.html"
+              style="left: 10px; top: 30px; transform: rotate(-2.5deg)"
+            >
+              <span class="pin"></span>
+              <img
+                class="polaroid__img"
+                src="https://image.tmdb.org/t/p/w300/tvJUau2DeTqFI5EybwiZawmOAco.jpg"
+                alt=""
+              />
+              <span class="stamp stamp--verdict">Verdict</span>
+              <div class="polaroid__cap">
+                <p class="polaroid__title">Death of John O'Keefe</p>
+                <div class="polaroid__meta">Canton, MA · 2022<br />3 exhibits · corroborated</div>
+              </div>
+            </a>
+
+            <a
+              class="polaroid"
+              data-file="bish"
+              href="#"
+              style="left: 238px; top: 48px; transform: rotate(2deg)"
+            >
+              <span class="pin"></span>
+              <span class="new-flag">+1 new</span>
+              <img
+                class="polaroid__img"
+                src="https://image.tmdb.org/t/p/w300/A7ENVUuKUe6p9tJEhzoQhu7qvhA.jpg"
+                alt=""
+              />
+              <span class="stamp stamp--cold stamp--inferred">Cold</span>
+              <div class="polaroid__cap">
+                <p class="polaroid__title">Murder of Molly Bish</p>
+                <div class="polaroid__meta">Warren, MA · 2000<br />1 exhibit · 48 Hours</div>
+              </div>
+            </a>
+
+            <a
+              class="polaroid"
+              data-file="idaho"
+              href="#"
+              style="left: 470px; top: 24px; transform: rotate(1.6deg)"
+            >
+              <span class="pin"></span>
+              <img
+                class="polaroid__img"
+                src="https://image.tmdb.org/t/p/w300/2dNX0L72Ljq3n0U1uglInKC9ri0.jpg"
+                alt=""
+              />
+              <span class="stamp stamp--arrest stamp--inferred">Arrest</span>
+              <div class="polaroid__cap">
+                <p class="polaroid__title">University of Idaho killings</p>
+                <div class="polaroid__meta">Moscow, ID · 2022<br />2 exhibits · 2 waves</div>
+              </div>
+            </a>
+
+            <a
+              class="polaroid"
+              data-file="vallow"
+              href="#"
+              style="left: 696px; top: 46px; transform: rotate(-2deg)"
+            >
+              <span class="pin"></span>
+              <img
+                class="polaroid__img"
+                src="https://image.tmdb.org/t/p/w300/wOzpevBdRifeL3D6reL5CILWcan.jpg"
+                alt=""
+              />
+              <span class="stamp stamp--arrest stamp--inferred">Arrest</span>
+              <div class="polaroid__cap">
+                <p class="polaroid__title">Lori Vallow Daybell murders</p>
+                <div class="polaroid__meta">Idaho<br />1 exhibit · Dateline</div>
+              </div>
+            </a>
+
+            <a
+              class="polaroid"
+              data-file="krug"
+              href="evidence.html"
+              style="left: 14px; top: 340px; transform: rotate(-1.5deg)"
+            >
+              <span class="pin"></span>
+              <span class="new-flag flag--quiet">1 to verify</span>
+              <img
+                class="polaroid__img"
+                src="https://image.tmdb.org/t/p/w300/qAxNk2sisFITM7ASYhOM65ptSUA.jpg"
+                alt=""
+              />
+              <span class="stamp stamp--open stamp--inferred">Open</span>
+              <div class="polaroid__cap">
+                <p class="polaroid__title">Murder of Kristil Krug</p>
+                <div class="polaroid__meta">Colorado<br />1 exhibit + 1 unverified</div>
+              </div>
+            </a>
+
+            <a
+              class="polaroid"
+              data-file="ramsey"
+              href="#"
+              style="left: 242px; top: 360px; transform: rotate(2.6deg)"
+            >
+              <span class="pin"></span>
+              <img
+                class="polaroid__img"
+                src="https://image.tmdb.org/t/p/w300/7yqwWNUpzlpLqxH6MXozmLTJPxd.jpg"
+                alt=""
+              />
+              <span class="stamp stamp--cold stamp--inferred">Cold</span>
+              <div class="polaroid__cap">
+                <p class="polaroid__title">Murder of JonBenét Ramsey</p>
+                <div class="polaroid__meta">Boulder, CO · 1996<br />2 exhibits · corroborated</div>
+              </div>
+            </a>
+
+            <a
+              class="polaroid"
+              data-file="rossi"
+              href="evidence.html"
+              style="left: 474px; top: 336px; transform: rotate(2deg)"
+            >
+              <span class="pin pin--blue"></span>
+              <span class="new-flag">+1 · back on air</span>
+              <img
+                class="polaroid__img"
+                src="https://image.tmdb.org/t/p/w300/rYzgbNM4ITytZe2yPlmfAaxTsRp.jpg"
+                alt=""
+              />
+              <span class="stamp stamp--arrest stamp--inferred">Arrest</span>
+              <div class="polaroid__cap">
+                <p class="polaroid__title">Nicholas Rossi fugitive case</p>
+                <div class="polaroid__meta">Location unknown<br />2 exhibits · 2 waves</div>
+              </div>
+            </a>
+
+            <a
+              class="polaroid"
+              data-file="hartsfield"
+              href="evidence.html"
+              style="left: 700px; top: 358px; transform: rotate(-2.4deg)"
+            >
+              <span class="pin pin--brass"></span>
+              <span class="new-flag">+1 new</span>
+              <img
+                class="polaroid__img"
+                src="https://image.tmdb.org/t/p/w300/DmLIwoSR18sks28XWjZOoD9XAO.jpg"
+                alt=""
+              />
+              <span class="stamp stamp--open stamp--inferred">Open</span>
+              <div class="polaroid__cap">
+                <p class="polaroid__title">Death of Joseph Hartsfield</p>
+                <div class="polaroid__meta">2023 · suspect named<br />1 exhibit · Dateline</div>
+              </div>
+            </a>
+
+            <a
+              class="polaroid"
+              data-file="atrops"
+              href="evidence.html"
+              style="left: 18px; top: 650px; transform: rotate(-3deg)"
+            >
+              <span class="pin"></span>
+              <span class="new-flag">+1 new</span>
+              <img
+                class="polaroid__img"
+                src="https://image.tmdb.org/t/p/w300/kkYt4YjxHaOPU0nUxUFSiYlQjlZ.jpg"
+                alt=""
+              />
+              <span class="stamp stamp--reopened">Reopened</span>
+              <div class="polaroid__cap">
+                <p class="polaroid__title">Murder of Deborah Atrops</p>
+                <div class="polaroid__meta">1988 · stamped by you<br />1 exhibit · 48 Hours</div>
+              </div>
+            </a>
+            <div
+              class="theory index-card"
+              style="left: 262px; top: 672px; transform: rotate(1.8deg)"
+            >
+              <span class="pin pin--brass"></span>
+              <span class="theory__kind">Theory · O'Keefe file</span>
+              <p class="hand">
+                June wave is verdict-driven, not new evidence — 20/20 and Dateline aired within 24
+                hours of each other.
+              </p>
+              <span class="theory__meta">pinned by you · private</span>
+            </div>
+
+            <a class="empty-slot" href="#" style="left: 520px; top: 668px">
+              <span class="hand">+ Pull a file from the cabinet</span>
+              <small>28 cases · 19 unassigned</small>
+            </a>
+          </div>
+
+          <div class="legend">
+            <span><i class="swatch-string"></i> red string: shared place</span>
+            <span>Solid stamp: set by a member</span>
+            <span>Dashed stamp: inferred by the board from who's named and when</span>
+          </div>
+        </section>
+
+        <aside class="rail">
+          <section aria-labelledby="wire-title">
+            <h2 class="board-label" id="wire-title" style="transform: rotate(1deg)">On the wire</h2>
+            <div class="teletype">
+              <div class="wire-row">
+                <span class="wire-row__date">JAN 24</span>
+                <div>
+                  <div class="wire-row__src">48 Hours</div>
+                  <div class="wire-row__title">The Mother I Wish I Knew</div>
+                  <div class="wire-row__case">
+                    → Murder of Deborah Atrops · <span class="mark-red">your file</span>
+                  </div>
+                </div>
+              </div>
+              <div class="wire-row">
+                <span class="wire-row__date">JAN 23</span>
+                <div>
+                  <div class="wire-row__src">Dateline</div>
+                  <div class="wire-row__title">Secrets in the Ashes</div>
+                  <div class="wire-row__case">→ Death of Patricia Leigh Mills · unassigned</div>
+                </div>
+              </div>
+              <div class="wire-row">
+                <span class="wire-row__date">JAN 17</span>
+                <div>
+                  <div class="wire-row__src">48 Hours</div>
+                  <div class="wire-row__title">Melissa Rocuba's Final Moments</div>
+                  <div class="wire-row__case">→ Death of Melissa Rocuba · unassigned</div>
+                </div>
+              </div>
+              <div class="wire-row">
+                <span class="wire-row__date">JAN 16</span>
+                <div>
+                  <div class="wire-row__src">20/20</div>
+                  <div class="wire-row__title">The Hunt for Mr. Right</div>
+                  <div class="wire-row__case">
+                    → Nicholas Rossi · <span class="mark-red">↺ back after 13 months</span>
+                  </div>
+                </div>
+              </div>
+              <div class="wire-row">
+                <span class="wire-row__date">JAN 16</span>
+                <div>
+                  <div class="wire-row__src">Dateline</div>
+                  <div class="wire-row__title">The Trouble with Sarah</div>
+                  <div class="wire-row__case">
+                    → Death of Joseph Hartsfield · <span class="mark-red">your file</span>
+                  </div>
+                </div>
+              </div>
+              <div class="wire-row mobile-hide">
+                <span class="wire-row__date">JAN 10</span>
+                <div>
+                  <div class="wire-row__src">48 Hours</div>
+                  <div class="wire-row__title">The Gaslighting of Hannah Pettey</div>
+                  <div class="wire-row__case">→ Poisoning of Hannah Pettey · unassigned</div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section aria-labelledby="unassigned-title">
+            <div class="unassigned index-card">
+              <span class="pin pin--brass"></span>
+              <h2 class="card-label" id="unassigned-title">Nobody's working these</h2>
+              <ul class="plain">
+                <li>
+                  <div>
+                    <b>Death of Patricia Leigh Mills</b
+                    ><small>South Texas · Dateline, Jan 23</small>
+                  </div>
+                  <button class="btn btn--ink btn--sm">Take it</button>
+                </li>
+                <li>
+                  <div><b>Death of Melissa Rocuba</b><small>48 Hours, Jan 17</small></div>
+                  <button class="btn btn--ink btn--sm">Take it</button>
+                </li>
+                <li>
+                  <div><b>Poisoning of Hannah Pettey</b><small>48 Hours, Jan 10</small></div>
+                  <button class="btn btn--ink btn--sm">Take it</button>
+                </li>
+                <li>
+                  <div>
+                    <b>Murder of Leslie Preer</b
+                    ><small>Chevy Chase, MD · <span class="mark-red">corroborated</span></small>
+                  </div>
+                  <button class="btn btn--ink btn--sm">Take it</button>
+                </li>
+              </ul>
+            </div>
+          </section>
+
+          <section aria-labelledby="corrob-title" class="mobile-hide">
+            <article class="corrob paper paper--grain">
+              <span class="tape" style="top: -10px; left: 40%; transform: rotate(-3deg)"></span>
+              <div class="kicker kicker--red" id="corrob-title">Last corroboration on the wire</div>
+              <h3>Murder of Leslie Preer</h3>
+              <div class="muted" style="font-size: 14.5px">
+                Chevy Chase, Maryland · converged 17 Oct 2025
+              </div>
+              <div class="relay" aria-label="20/20 first, Dateline 5 weeks later">
+                <span class="src src--lead">20/20 · first</span>
+                <span aria-hidden="true">→</span>
+                <span class="src">Dateline +5 weeks</span>
+              </div>
+              <p class="mono" style="font-size: 13px; margin: 12px 0 0">
+                Two outlets, independently, in one wave. That's the signal — roughly one case in
+                twenty gets it.
+              </p>
+            </article>
+          </section>
+        </aside>
+      </div>
+    </main>
+
+    <nav class="tabbar" aria-label="Primary">
+      <a href="board.html" aria-current="page">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          aria-hidden="true"
+        >
+          <rect x="3" y="4" width="18" height="16" rx="1" />
+          <circle cx="8" cy="9" r="1.5" fill="currentColor" />
+          <circle cx="16" cy="13" r="1.5" fill="currentColor" />
+          <path d="M8 9l8 4" />
+        </svg>
+        Board
+      </a>
+      <a href="evidence.html">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          aria-hidden="true"
+        >
+          <path d="M4 13h4l2 3h4l2-3h4" />
+          <path d="M4 13 6 5h12l2 8v6H4z" />
+        </svg>
+        Evidence<span class="count-tag">5</span>
+      </a>
+      <a href="wall.html">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          aria-hidden="true"
+        >
+          <circle cx="5" cy="6" r="2" />
+          <circle cx="19" cy="6" r="2" />
+          <circle cx="12" cy="18" r="2" />
+          <path d="M7 7l4 9M17 7l-4 9M7 6h10" />
+        </svg>
+        Wall
+      </a>
+      <a href="#">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          aria-hidden="true"
+        >
+          <rect x="4" y="3" width="16" height="18" rx="1" />
+          <path d="M4 9h16M4 15h16M10 6h4M10 12h4M10 18h4" />
+        </svg>
+        Cabinet
+      </a>
+      <a href="#">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          aria-hidden="true"
+        >
+          <circle cx="11" cy="11" r="7" />
+          <path d="m20 20-3.5-3.5" />
+        </svg>
+        Search
+      </a>
+    </nav>
+
+    <script src="assets/board.js"></script>
+  </body>
+</html>

@@ -1,0 +1,952 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>The Wall — CrimeWeb Case Room</title>
+    <link rel="stylesheet" href="assets/board.css" />
+    <style>
+      .wall-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        gap: 20px;
+        flex-wrap: wrap;
+      }
+
+      .wall-head h1 {
+        font-family: var(--type);
+        font-weight: 400;
+        font-size: 44px;
+        margin: 6px 0 4px;
+      }
+
+      .wall-head p {
+        margin: 0;
+        color: var(--chalk-2);
+        font-size: 17px;
+        max-width: 64ch;
+      }
+
+      .toggles {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+
+      .toggle {
+        font-family: var(--mono);
+        font-weight: 700;
+        font-size: 12.5px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        padding: 8px 12px;
+        border-radius: 999px;
+        border: 1.5px solid #5a4836;
+        color: var(--chalk-2);
+        background: rgba(0, 0, 0, 0.3);
+        cursor: pointer;
+        display: inline-flex;
+        gap: 8px;
+        align-items: center;
+      }
+
+      .toggle[aria-pressed="true"] {
+        border-color: var(--manila);
+        color: var(--chalk);
+        background: rgba(217, 191, 133, 0.14);
+      }
+
+      .toggle i {
+        width: 18px;
+        height: 3px;
+        background: var(--string);
+        display: inline-block;
+      }
+
+      .layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 340px;
+        gap: 28px;
+        margin-top: 26px;
+      }
+
+      .wall {
+        height: 1420px;
+        border-radius: 8px;
+        background:
+          radial-gradient(ellipse at 50% 30%, rgba(255, 196, 120, 0.06), transparent 60%),
+          rgba(0, 0, 0, 0.12);
+        box-shadow:
+          inset 0 0 0 10px #2b1f15,
+          inset 0 0 0 12px #47331f,
+          inset 0 0 60px rgba(0, 0, 0, 0.6);
+      }
+
+      .wall .polaroid {
+        position: absolute;
+        width: 146px;
+        padding: 7px 7px 0;
+        cursor: pointer;
+      }
+
+      .wall .polaroid__cap {
+        min-height: 54px;
+        padding: 6px 1px 8px;
+      }
+
+      .wall .polaroid__title {
+        font-size: 14.5px;
+      }
+
+      .wall .polaroid__meta {
+        font-size: 10.5px;
+        margin-top: 3px;
+      }
+
+      .wall .polaroid .stamp {
+        top: 62px;
+        right: 4px;
+        font-size: 9.5px;
+        padding: 3px 5px 2px;
+        border-width: 2px;
+      }
+
+      .wall .pin {
+        width: 15px;
+        height: 15px;
+        margin-left: -7.5px;
+      }
+
+      .wall.is-selecting .polaroid {
+        opacity: 0.35;
+        filter: saturate(0.4);
+      }
+
+      .wall.is-selecting .polaroid.is-lit {
+        opacity: 1;
+        filter: none;
+      }
+
+      .wall .polaroid.is-selected {
+        outline: 3px solid var(--amber);
+        outline-offset: 3px;
+      }
+
+      .wall.desk-only .polaroid:not([data-desk]) {
+        opacity: 0.25;
+      }
+
+      .region {
+        position: absolute;
+        font-family: var(--hand);
+        font-size: 22px;
+        color: rgba(243, 237, 225, 0.55);
+        transform: rotate(-3deg);
+        pointer-events: none;
+      }
+
+      .unplaced-label {
+        position: absolute;
+        left: 24px;
+        right: 24px;
+        top: 1204px;
+        border-top: 2px dashed rgba(243, 237, 225, 0.22);
+        padding-top: 10px;
+        display: flex;
+        justify-content: space-between;
+        font-family: var(--mono);
+        font-size: 13px;
+        color: var(--chalk-2);
+        letter-spacing: 0.06em;
+      }
+
+      .unplaced-label b {
+        color: var(--chalk);
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+      }
+
+      /* the dossier panel */
+      .panel {
+        position: sticky;
+        top: 92px;
+        align-self: start;
+      }
+
+      .panel__card {
+        padding: 22px 22px 20px;
+      }
+
+      .panel__card img {
+        width: 100%;
+        aspect-ratio: 16/9;
+        object-fit: cover;
+        border: 7px solid #fff;
+        box-shadow: 0 3px 8px rgba(0, 0, 0, 0.3);
+        display: block;
+        filter: sepia(0.2);
+      }
+
+      .panel h2 {
+        font-family: var(--type);
+        font-weight: 400;
+        font-size: 28px;
+        line-height: 1.1;
+        margin: 14px 0 4px;
+      }
+
+      .panel .meta {
+        font-family: var(--mono);
+        font-size: 13px;
+        color: var(--ink-2);
+      }
+
+      .panel h3 {
+        font-family: var(--mono);
+        font-weight: 700;
+        font-size: 12px;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: var(--ink-2);
+        margin: 18px 0 6px;
+        border-bottom: 1.5px solid var(--ink);
+        padding-bottom: 4px;
+      }
+
+      .panel ul {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+
+      .panel li {
+        padding: 7px 0;
+        border-bottom: 1px dashed #b9ad92;
+        font-size: 15px;
+      }
+
+      .panel li:last-child {
+        border-bottom: 0;
+      }
+
+      .panel li small {
+        display: block;
+        font-family: var(--mono);
+        font-size: 12px;
+        color: var(--ink-2);
+      }
+
+      .names {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+
+      .names span {
+        font-family: var(--hand);
+        font-weight: 700;
+        font-size: 15px;
+        background: #fff6d9;
+        padding: 2px 8px;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+      }
+
+      .hint {
+        margin-top: 18px;
+        font-family: var(--mono);
+        font-size: 12.5px;
+        line-height: 1.5;
+        color: var(--chalk-2);
+        border-left: 3px solid var(--string);
+        padding-left: 12px;
+      }
+
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+        margin-top: 18px;
+      }
+
+      .stats div {
+        background: rgba(0, 0, 0, 0.35);
+        border: 1px solid #3a2c1f;
+        padding: 10px;
+        border-radius: 4px;
+        text-align: center;
+      }
+
+      .stats b {
+        display: block;
+        font-family: var(--type);
+        font-size: 28px;
+        font-weight: 400;
+      }
+
+      .stats span {
+        font-family: var(--mono);
+        font-size: 11px;
+        color: var(--chalk-3);
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+      }
+    </style>
+  </head>
+  <body>
+    <header class="desk-bar">
+      <div class="desk-bar__inner">
+        <a class="brand" href="index.html" aria-label="CrimeWeb Case Room — mock-up index">
+          <span class="brand__mark" aria-hidden="true"></span>
+          <span class="brand__name">CrimeWeb<small>Case Room</small></span>
+        </a>
+        <nav aria-label="Primary">
+          <ul class="drawer-tabs">
+            <li><a href="board.html">The Board</a></li>
+            <li>
+              <a href="evidence.html">New Evidence <span class="count-tag">5</span></a>
+            </li>
+            <li><a href="wall.html" aria-current="page">The Wall</a></li>
+            <li><a href="#">Cabinet</a></li>
+            <li><a href="#">Wire Room</a></li>
+            <li>
+              <a href="#">Intake <span class="count-tag">3</span></a>
+            </li>
+          </ul>
+        </nav>
+        <div class="desk-search" role="search">
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            aria-hidden="true"
+          >
+            <circle cx="11" cy="11" r="7" />
+            <path d="m20 20-3.5-3.5" />
+          </svg>
+          Run a name, place, show…
+          <kbd>/</kbd>
+        </div>
+        <span class="badge-id" title="Your badge">D</span>
+      </div>
+    </header>
+
+    <main class="page">
+      <div class="wall-head">
+        <div>
+          <div class="kicker kicker--red">Every open file · grouped by where it happened</div>
+          <h1 class="h-type">The Wall</h1>
+          <p>
+            Every case file on one wall. Red string runs between files that share a place or a
+            person. Click a file to pull its strings.
+          </p>
+        </div>
+        <div class="toggles" role="group" aria-label="What to show">
+          <button class="toggle" aria-pressed="true" data-t="place"><i></i> Place strings</button>
+          <button class="toggle" aria-pressed="true" data-t="person">
+            <i style="background: #e0313b; height: 4px"></i> Name strings
+          </button>
+          <button class="toggle" aria-pressed="false" data-t="desk">Only my desk</button>
+          <button class="toggle" aria-pressed="false" data-t="corr">Only corroborated</button>
+        </div>
+      </div>
+
+      <div class="layout">
+        <div
+          class="wall"
+          id="wall"
+          data-strings
+          data-links='[
+            {"a":"menendez","b":"han","label":"California","kind":"place"},
+            {"a":"menendez","b":"sementilli","label":"California","kind":"place"},
+            {"a":"han","b":"sementilli","label":"California","kind":"place"},
+            {"a":"ramsey","b":"krug","label":"Colorado","kind":"place"},
+            {"a":"idaho","b":"vallow","label":"Idaho","kind":"place"},
+            {"a":"read","b":"bish","label":"Massachusetts","kind":"place"},
+            {"a":"benefield","b":"schwartz","label":"Florida","kind":"place"},
+            {"a":"murdaugh","b":"fourshots","label":"South Carolina","kind":"place"}
+          ]'
+        >
+          <span class="region" style="left: 30px; top: 14px">the West Coast</span>
+          <span class="region" style="left: 494px; top: 14px">the Rockies</span>
+          <span class="region" style="left: 30px; top: 412px">New England</span>
+          <span class="region" style="left: 356px; top: 412px">Florida</span>
+          <span class="region" style="left: 30px; top: 694px">the Lowcountry</span>
+          <span class="region" style="left: 356px; top: 694px">one file to a state</span>
+
+          <!-- California -->
+          <a
+            class="polaroid"
+            data-file="menendez"
+            data-corr
+            style="left: 30px; top: 60px; transform: rotate(-2deg)"
+          >
+            <span class="pin pin--brass"></span>
+            <img
+              class="polaroid__img"
+              src="https://image.tmdb.org/t/p/w185/fe76I9FcrgXPkR7WtPYWYNnIqWN.jpg"
+              alt=""
+            />
+            <span class="stamp stamp--arrest stamp--inferred">Arrest</span>
+            <div class="polaroid__cap">
+              <p class="polaroid__title">Menendez killings</p>
+              <div class="polaroid__meta">
+                Beverly Hills · 1989 · <span class="mark-red">corr.</span>
+              </div>
+            </div>
+          </a>
+          <a
+            class="polaroid"
+            data-file="han"
+            style="left: 170px; top: 48px; transform: rotate(1.6deg)"
+          >
+            <span class="pin pin--brass"></span>
+            <img
+              class="polaroid__img"
+              src="https://image.tmdb.org/t/p/w185/myMV2shvY4XuCuMfDVYsHJmoLDX.jpg"
+              alt=""
+            />
+            <span class="stamp stamp--open stamp--inferred">Open</span>
+            <div class="polaroid__cap">
+              <p class="polaroid__title">Han family murders</p>
+              <div class="polaroid__meta">Santa Barbara</div>
+            </div>
+          </a>
+          <a
+            class="polaroid"
+            data-file="sementilli"
+            data-corr
+            style="left: 108px; top: 222px; transform: rotate(-1.2deg)"
+          >
+            <span class="pin pin--brass"></span>
+            <img
+              class="polaroid__img"
+              src="https://image.tmdb.org/t/p/w185/neknimeuDHRsJ4xLRWqzzlDqamx.jpg"
+              alt=""
+            />
+            <span class="stamp stamp--open stamp--inferred">Open</span>
+            <div class="polaroid__cap">
+              <p class="polaroid__title">Fabio Sementilli</p>
+              <div class="polaroid__meta">Woodland Hills · <span class="mark-red">corr.</span></div>
+            </div>
+          </a>
+
+          <!-- Rockies -->
+          <a
+            class="polaroid"
+            data-file="ramsey"
+            data-desk
+            data-corr
+            style="left: 457px; top: 56px; transform: rotate(2.2deg)"
+          >
+            <span class="pin"></span>
+            <img
+              class="polaroid__img"
+              src="https://image.tmdb.org/t/p/w185/7yqwWNUpzlpLqxH6MXozmLTJPxd.jpg"
+              alt=""
+            />
+            <span class="stamp stamp--cold stamp--inferred">Cold</span>
+            <div class="polaroid__cap">
+              <p class="polaroid__title">JonBenét Ramsey</p>
+              <div class="polaroid__meta">Boulder · 1996 · <span class="mark-red">corr.</span></div>
+            </div>
+          </a>
+          <a
+            class="polaroid"
+            data-file="krug"
+            data-desk
+            style="left: 597px; top: 70px; transform: rotate(-2.4deg)"
+          >
+            <span class="pin"></span>
+            <img
+              class="polaroid__img"
+              src="https://image.tmdb.org/t/p/w185/qAxNk2sisFITM7ASYhOM65ptSUA.jpg"
+              alt=""
+            />
+            <span class="stamp stamp--open stamp--inferred">Open</span>
+            <div class="polaroid__cap">
+              <p class="polaroid__title">Kristil Krug</p>
+              <div class="polaroid__meta">Colorado · 1 to verify</div>
+            </div>
+          </a>
+          <a
+            class="polaroid"
+            data-file="idaho"
+            data-desk
+            style="left: 735px; top: 50px; transform: rotate(1deg)"
+          >
+            <span class="pin"></span>
+            <img
+              class="polaroid__img"
+              src="https://image.tmdb.org/t/p/w185/2dNX0L72Ljq3n0U1uglInKC9ri0.jpg"
+              alt=""
+            />
+            <span class="stamp stamp--arrest stamp--inferred">Arrest</span>
+            <div class="polaroid__cap">
+              <p class="polaroid__title">Univ. of Idaho killings</p>
+              <div class="polaroid__meta">Moscow · 2022</div>
+            </div>
+          </a>
+          <a
+            class="polaroid"
+            data-file="vallow"
+            data-desk
+            style="left: 735px; top: 440px; transform: rotate(-1.8deg)"
+          >
+            <span class="pin"></span>
+            <img
+              class="polaroid__img"
+              src="https://image.tmdb.org/t/p/w185/wOzpevBdRifeL3D6reL5CILWcan.jpg"
+              alt=""
+            />
+            <span class="stamp stamp--arrest stamp--inferred">Arrest</span>
+            <div class="polaroid__cap">
+              <p class="polaroid__title">Lori Vallow Daybell</p>
+              <div class="polaroid__meta">Idaho</div>
+            </div>
+          </a>
+
+          <!-- New England -->
+          <a
+            class="polaroid"
+            data-file="read"
+            data-desk
+            data-corr
+            style="left: 30px; top: 456px; transform: rotate(1.4deg)"
+          >
+            <span class="pin"></span>
+            <img
+              class="polaroid__img"
+              src="https://image.tmdb.org/t/p/w185/tvJUau2DeTqFI5EybwiZawmOAco.jpg"
+              alt=""
+            />
+            <span class="stamp stamp--verdict">Verdict</span>
+            <div class="polaroid__cap">
+              <p class="polaroid__title">John O'Keefe</p>
+              <div class="polaroid__meta">Canton · 2022 · <span class="mark-red">corr.</span></div>
+            </div>
+          </a>
+          <a
+            class="polaroid"
+            data-file="bish"
+            data-desk
+            style="left: 170px; top: 470px; transform: rotate(-2deg)"
+          >
+            <span class="pin"></span>
+            <img
+              class="polaroid__img"
+              src="https://image.tmdb.org/t/p/w185/A7ENVUuKUe6p9tJEhzoQhu7qvhA.jpg"
+              alt=""
+            />
+            <span class="stamp stamp--cold stamp--inferred">Cold</span>
+            <div class="polaroid__cap">
+              <p class="polaroid__title">Molly Bish</p>
+              <div class="polaroid__meta">Warren · 2000</div>
+            </div>
+          </a>
+
+          <!-- South -->
+          <a
+            class="polaroid"
+            data-file="benefield"
+            style="left: 330px; top: 452px; transform: rotate(2deg)"
+          >
+            <span class="pin pin--brass"></span>
+            <img
+              class="polaroid__img"
+              src="https://image.tmdb.org/t/p/w185/49jD0O78h8Vm92nr3OWm7mFBbpu.jpg"
+              alt=""
+            />
+            <span class="stamp stamp--arrest stamp--inferred">Arrest</span>
+            <div class="polaroid__cap">
+              <p class="polaroid__title">Doug Benefield</p>
+              <div class="polaroid__meta">Florida · 2 waves</div>
+            </div>
+          </a>
+          <a
+            class="polaroid"
+            data-file="schwartz"
+            style="left: 468px; top: 468px; transform: rotate(-1.6deg)"
+          >
+            <span class="pin pin--brass"></span>
+            <img
+              class="polaroid__img"
+              src="https://image.tmdb.org/t/p/w185/uuX3tx62TYwaqywD5WwzkvKxXQN.jpg"
+              alt=""
+            />
+            <span class="stamp stamp--cold stamp--inferred">Cold</span>
+            <div class="polaroid__cap">
+              <p class="polaroid__title">Dr. Steven Schwartz</p>
+              <div class="polaroid__meta">Tarpon Springs · 2014</div>
+            </div>
+          </a>
+          <a
+            class="polaroid"
+            data-file="murdaugh"
+            style="left: 30px; top: 736px; transform: rotate(1.2deg)"
+          >
+            <span class="pin pin--brass"></span>
+            <img
+              class="polaroid__img"
+              src="https://image.tmdb.org/t/p/w185/AoovBdRyuSIuE0ewisuNeYhLjgI.jpg"
+              alt=""
+            />
+            <span class="stamp stamp--arrest stamp--inferred">Arrest</span>
+            <div class="polaroid__cap">
+              <p class="polaroid__title">Murdaugh murders</p>
+              <div class="polaroid__meta">South Carolina · 2021</div>
+            </div>
+          </a>
+          <a
+            class="polaroid"
+            data-file="fourshots"
+            style="left: 170px; top: 750px; transform: rotate(-1.4deg)"
+          >
+            <span class="pin pin--brass"></span>
+            <div class="polaroid__noimg">no still</div>
+            <span class="stamp stamp--open stamp--inferred">Open</span>
+            <div class="polaroid__cap">
+              <p class="polaroid__title">Trailer park shooting</p>
+              <div class="polaroid__meta">N. Charleston · provisional</div>
+            </div>
+          </a>
+
+          <!-- singletons -->
+          <a
+            class="polaroid"
+            data-file="preer"
+            data-corr
+            style="left: 330px; top: 732px; transform: rotate(2deg)"
+          >
+            <span class="pin pin--brass"></span>
+            <img
+              class="polaroid__img"
+              src="https://image.tmdb.org/t/p/w185/feqZWxiF0ObL54heDJFb8P4ytPy.jpg"
+              alt=""
+            />
+            <span class="stamp stamp--open stamp--inferred">Open</span>
+            <div class="polaroid__cap">
+              <p class="polaroid__title">Leslie Preer</p>
+              <div class="polaroid__meta">
+                Chevy Chase, MD · <span class="mark-red">corr.</span>
+              </div>
+            </div>
+          </a>
+          <a
+            class="polaroid"
+            data-file="lawrence"
+            style="left: 468px; top: 750px; transform: rotate(-2.2deg)"
+          >
+            <span class="pin pin--brass"></span>
+            <img
+              class="polaroid__img"
+              src="https://image.tmdb.org/t/p/w185/arKxYX9EoyJHHDuk7W6NiZd59C2.jpg"
+              alt=""
+            />
+            <span class="stamp stamp--open stamp--inferred">Open</span>
+            <div class="polaroid__cap">
+              <p class="polaroid__title">Robin Lawrence</p>
+              <div class="polaroid__meta">Springfield, VA</div>
+            </div>
+          </a>
+          <a
+            class="polaroid"
+            data-file="cooper"
+            style="left: 606px; top: 734px; transform: rotate(1.6deg)"
+          >
+            <span class="pin pin--brass"></span>
+            <img
+              class="polaroid__img"
+              src="https://image.tmdb.org/t/p/w185/vGDjOBEQ1b1yBhNIN1SwTece4km.jpg"
+              alt=""
+            />
+            <span class="stamp stamp--open stamp--inferred">Open</span>
+            <div class="polaroid__cap">
+              <p class="polaroid__title">Ryan Cooper</p>
+              <div class="polaroid__meta">Traer, IA</div>
+            </div>
+          </a>
+          <a
+            class="polaroid"
+            data-file="wimunc"
+            style="left: 735px; top: 750px; transform: rotate(-1deg)"
+          >
+            <span class="pin pin--brass"></span>
+            <img
+              class="polaroid__img"
+              src="https://image.tmdb.org/t/p/w185/vn6VSTowfmgwTRKQYiUIowGADAE.jpg"
+              alt=""
+            />
+            <span class="stamp stamp--cold stamp--inferred">Cold</span>
+            <div class="polaroid__cap">
+              <p class="polaroid__title">Holly Wimunc</p>
+              <div class="polaroid__meta">Fort Bragg, NC · 2008</div>
+            </div>
+          </a>
+          <a
+            class="polaroid"
+            data-file="swift"
+            data-corr
+            style="left: 330px; top: 990px; transform: rotate(2.4deg)"
+          >
+            <span class="pin pin--brass"></span>
+            <img
+              class="polaroid__img"
+              src="https://image.tmdb.org/t/p/w185/gcCPcHQLuRs6ZYOwmrfoFcJxK73.jpg"
+              alt=""
+            />
+            <span class="stamp stamp--open stamp--inferred">Open</span>
+            <div class="polaroid__cap">
+              <p class="polaroid__title">Karen Swift</p>
+              <div class="polaroid__meta">Kentucky · <span class="mark-red">corr.</span></div>
+            </div>
+          </a>
+
+          <a
+            class="polaroid"
+            data-file="mills"
+            style="left: 468px; top: 1002px; transform: rotate(-1.8deg)"
+          >
+            <span class="pin pin--brass"></span>
+            <img
+              class="polaroid__img"
+              src="https://image.tmdb.org/t/p/w185/yzheVTG0VMhJW7b37xomCPqNy3.jpg"
+              alt=""
+            />
+            <span class="stamp stamp--open stamp--inferred">Open</span>
+            <div class="polaroid__cap">
+              <p class="polaroid__title">Patricia Leigh Mills</p>
+              <div class="polaroid__meta">South Texas · new</div>
+            </div>
+          </a>
+          <a
+            class="polaroid"
+            data-file="bloodbrothers"
+            style="left: 606px; top: 988px; transform: rotate(1.2deg)"
+          >
+            <span class="pin pin--brass"></span>
+            <div class="polaroid__noimg">no still</div>
+            <span class="stamp stamp--open stamp--inferred">Open</span>
+            <div class="polaroid__cap">
+              <p class="polaroid__title">Tulsa shooting</p>
+              <div class="polaroid__meta">Tulsa, OK · provisional</div>
+            </div>
+          </a>
+
+          <div class="unplaced-label">
+            <b>Unplaced files</b><span>no location on file yet, so no place strings · 8 files</span>
+          </div>
+
+          <a
+            class="polaroid"
+            data-file="atrops"
+            data-desk
+            style="left: 28px; top: 1252px; transform: rotate(1deg); width: 100px"
+            ><span class="pin"></span
+            ><img
+              class="polaroid__img"
+              src="https://image.tmdb.org/t/p/w185/kkYt4YjxHaOPU0nUxUFSiYlQjlZ.jpg"
+              alt=""
+            />
+            <div class="polaroid__cap"><p class="polaroid__title">D. Atrops</p></div></a
+          >
+          <a
+            class="polaroid"
+            data-file="rossi"
+            data-desk
+            style="left: 133px; top: 1262px; transform: rotate(-1.6deg); width: 100px"
+            ><span class="pin"></span
+            ><img
+              class="polaroid__img"
+              src="https://image.tmdb.org/t/p/w185/rYzgbNM4ITytZe2yPlmfAaxTsRp.jpg"
+              alt=""
+            />
+            <div class="polaroid__cap"><p class="polaroid__title">N. Rossi</p></div></a
+          >
+          <a
+            class="polaroid"
+            data-file="hartsfield"
+            data-desk
+            style="left: 238px; top: 1252px; transform: rotate(2deg); width: 100px"
+            ><span class="pin"></span
+            ><img
+              class="polaroid__img"
+              src="https://image.tmdb.org/t/p/w185/DmLIwoSR18sks28XWjZOoD9XAO.jpg"
+              alt=""
+            />
+            <div class="polaroid__cap"><p class="polaroid__title">J. Hartsfield</p></div></a
+          >
+          <a
+            class="polaroid"
+            data-file="rocuba"
+            style="left: 343px; top: 1262px; transform: rotate(-1deg); width: 100px"
+            ><span class="pin pin--brass"></span
+            ><img
+              class="polaroid__img"
+              src="https://image.tmdb.org/t/p/w185/CEkFC8uTyN6nm4943rx0T4kndM.jpg"
+              alt=""
+            />
+            <div class="polaroid__cap"><p class="polaroid__title">M. Rocuba</p></div></a
+          >
+          <a
+            class="polaroid"
+            data-file="pettey"
+            style="left: 448px; top: 1252px; transform: rotate(1.4deg); width: 100px"
+            ><span class="pin pin--brass"></span
+            ><img
+              class="polaroid__img"
+              src="https://image.tmdb.org/t/p/w185/dAuU6gSHErP0jgPszOGlv85T7Pq.jpg"
+              alt=""
+            />
+            <div class="polaroid__cap"><p class="polaroid__title">H. Pettey</p></div></a
+          >
+          <a
+            class="polaroid"
+            data-file="hunter"
+            style="left: 553px; top: 1262px; transform: rotate(-2deg); width: 100px"
+            ><span class="pin pin--brass"></span
+            ><img
+              class="polaroid__img"
+              src="https://image.tmdb.org/t/p/w185/3dmfiFPnXWoCmaGnZzlDrzKkE9g.jpg"
+              alt=""
+            />
+            <div class="polaroid__cap"><p class="polaroid__title">J. Hunter</p></div></a
+          >
+          <a
+            class="polaroid"
+            data-file="howard"
+            style="left: 658px; top: 1252px; transform: rotate(1deg); width: 100px"
+            ><span class="pin pin--brass"></span
+            ><img
+              class="polaroid__img"
+              src="https://image.tmdb.org/t/p/w185/tFMboJrtgjKyL9GgiR1yyXmxkhy.jpg"
+              alt=""
+            />
+            <div class="polaroid__cap"><p class="polaroid__title">K. Howard</p></div></a
+          >
+          <a
+            class="polaroid"
+            data-file="petito"
+            style="left: 762px; top: 1262px; transform: rotate(-1.2deg); width: 100px"
+            ><span class="pin pin--brass"></span
+            ><img
+              class="polaroid__img"
+              src="https://image.tmdb.org/t/p/w185/tbZNjU41TzbQM9GLZPuHtJiv9gI.jpg"
+              alt=""
+            />
+            <div class="polaroid__cap"><p class="polaroid__title">G. Petito</p></div></a
+          >
+        </div>
+
+        <aside class="panel">
+          <article class="panel__card paper paper--grain" aria-live="polite">
+            <span class="pin"></span>
+            <img src="https://image.tmdb.org/t/p/w300/fe76I9FcrgXPkR7WtPYWYNnIqWN.jpg" alt="" />
+            <div class="row" style="margin-top: 14px; justify-content: space-between">
+              <span class="kicker" style="color: var(--ink-3)">Case No. 1989 · unassigned</span>
+              <span class="stamp stamp--arrest stamp--inferred">Arrest</span>
+            </div>
+            <h2>Menendez killings</h2>
+            <div class="meta">Beverly Hills, California · 1989</div>
+
+            <h3>Red string · 2</h3>
+            <ul>
+              <li>
+                <span class="via mark-red mono" style="font-size: 11px; letter-spacing: 0.14em"
+                  >— CALIFORNIA</span
+                ><br />Han family murders<small>Santa Barbara · 48 Hours · Nov 2025</small>
+              </li>
+              <li>
+                <span class="via mark-red mono" style="font-size: 11px; letter-spacing: 0.14em"
+                  >— CALIFORNIA</span
+                ><br />Murder of Fabio Sementilli<small
+                  >Woodland Hills · corroborated same night, Apr 2025</small
+                >
+              </li>
+            </ul>
+
+            <h3>Names in the file</h3>
+            <div class="names">
+              <span>Jose Menendez · victim</span><span>Kitty Menendez · victim</span
+              ><span>Lyle Menendez · perp.</span><span>Erik Menendez · perp.</span>
+            </div>
+            <p class="mono" style="font-size: 12px; color: var(--ink-2); margin: 8px 0 0">
+              No name here appears in another file.
+            </p>
+
+            <h3>Corroborated</h3>
+            <div class="mono" style="font-size: 13.5px">
+              20/20 <b>first</b> 18 Oct 2024 → Dateline <b>+3 weeks</b>
+            </div>
+
+            <div class="row" style="margin-top: 18px">
+              <button class="btn btn--red btn--sm">Take the case</button>
+              <a class="btn btn--ghost btn--sm" href="case.html">Open file</a>
+            </div>
+          </article>
+
+          <div class="stats" aria-label="Wall totals">
+            <div><b>28</b><span>files</span></div>
+            <div><b>8</b><span>strings</span></div>
+            <div><b>6</b><span>corrob.</span></div>
+          </div>
+
+          <p class="hint">
+            Place strings are loose ties. Name strings are the ones that crack cases, and there are
+            none yet: TV episodes name victims and the accused. Podcasts, court dockets and local
+            news would add detectives, attorneys and witnesses who turn up in more than one file.
+          </p>
+        </aside>
+      </div>
+    </main>
+
+    <nav class="tabbar" aria-label="Primary">
+      <a href="board.html">Board</a><a href="evidence.html">Evidence</a
+      ><a href="wall.html" aria-current="page">Wall</a><a href="#">Cabinet</a><a href="#">Search</a>
+    </nav>
+
+    <script src="assets/board.js"></script>
+    <script>
+      const wall = document.getElementById("wall");
+      function select(id) {
+        const links = JSON.parse(wall.dataset.links);
+        const lit = new Set([id]);
+        links.forEach((l) => {
+          if (l.a === id) lit.add(l.b);
+          if (l.b === id) lit.add(l.a);
+        });
+        wall.classList.add("is-selecting", "dim-others");
+        wall.querySelectorAll(".polaroid").forEach((p) => {
+          p.classList.toggle("is-lit", lit.has(p.dataset.file));
+          p.classList.toggle("is-selected", p.dataset.file === id);
+        });
+        wall.querySelectorAll(".string, .string-tag").forEach((s) => {
+          s.classList.toggle("is-lit", s.dataset.a === id || s.dataset.b === id);
+        });
+      }
+      wall.addEventListener("click", (e) => {
+        const p = e.target.closest(".polaroid");
+        if (p) {
+          e.preventDefault();
+          select(p.dataset.file);
+        }
+      });
+      document.querySelectorAll(".toggle").forEach((t) =>
+        t.addEventListener("click", () => {
+          const on = t.getAttribute("aria-pressed") !== "true";
+          t.setAttribute("aria-pressed", String(on));
+          if (t.dataset.t === "desk") wall.classList.toggle("desk-only", on);
+        }),
+      );
+      // ?select=<file> opens the wall with a file's strings pulled (used for the mock-up shots).
+      const pre = new URLSearchParams(location.search).get("select");
+      if (pre) {
+        window.addEventListener("load", () => setTimeout(() => select(pre), 60));
+        if (document.fonts) document.fonts.ready.then(() => setTimeout(() => select(pre), 90));
+      }
+    </script>
+  </body>
+</html>

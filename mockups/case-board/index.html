@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>The Case Board — a CrimeWeb take (mock-ups)</title>
+    <link rel="stylesheet" href="assets/board.css" />
+    <style>
+      .hero {
+        display: grid;
+        grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+        gap: 40px;
+        align-items: center;
+        padding: 40px 0 20px;
+      }
+
+      .hero h1 {
+        font-family: var(--type);
+        font-weight: 400;
+        font-size: 64px;
+        line-height: 1;
+        margin: 10px 0 18px;
+      }
+
+      .hero p {
+        font-size: 19px;
+        line-height: 1.5;
+        color: var(--chalk-2);
+        max-width: 54ch;
+      }
+
+      .hero .memo {
+        padding: 26px 28px;
+        transform: rotate(1.2deg);
+        font-family: var(--mono);
+        font-size: 15.5px;
+        line-height: 1.6;
+      }
+
+      .hero .memo h2 {
+        font-family: var(--mono);
+        font-size: 12.5px;
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+        border-bottom: 2px solid var(--ink);
+        padding-bottom: 6px;
+        margin: 0 0 12px;
+      }
+
+      .hero .memo ol {
+        margin: 0;
+        padding-left: 22px;
+      }
+
+      .screens {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 34px 28px;
+        margin-top: 50px;
+      }
+
+      .screen {
+        display: block;
+        text-decoration: none;
+        background: #f4f0e6;
+        color: var(--ink);
+        padding: 12px 12px 16px;
+        box-shadow: var(--shadow-paper);
+        position: relative;
+        transition: transform 0.18s;
+      }
+
+      .screen:nth-child(odd) {
+        transform: rotate(-1deg);
+      }
+
+      .screen:nth-child(even) {
+        transform: rotate(1.2deg);
+      }
+
+      .screen:hover {
+        transform: translateY(-4px) rotate(0);
+      }
+
+      .screen__num {
+        font-family: var(--mono);
+        font-weight: 700;
+        font-size: 12px;
+        letter-spacing: 0.2em;
+        color: var(--stamp-red);
+      }
+
+      .screen h3 {
+        font-family: var(--type);
+        font-weight: 400;
+        font-size: 24px;
+        margin: 6px 0 6px;
+      }
+
+      .screen p {
+        margin: 0;
+        font-size: 15px;
+        line-height: 1.45;
+        color: var(--ink-2);
+      }
+
+      .glossary {
+        margin-top: 60px;
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 18px;
+      }
+
+      .glossary div {
+        padding: 46px 16px 14px;
+      }
+
+      .glossary b {
+        position: absolute;
+        top: 10px;
+        left: 16px;
+        font-family: var(--mono);
+        font-size: 12px;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: var(--stamp-red);
+      }
+
+      .glossary p {
+        margin: 0;
+        font-size: 15px;
+        line-height: 26px;
+      }
+
+      footer {
+        margin-top: 50px;
+        font-family: var(--mono);
+        font-size: 12.5px;
+        color: var(--chalk-3);
+      }
+
+      @media (max-width: 900px) {
+        .hero,
+        .screens,
+        .glossary {
+          grid-template-columns: 1fr;
+        }
+
+        .hero h1 {
+          font-size: 44px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="page">
+      <section class="hero">
+        <div>
+          <div class="kicker kicker--red">CrimeWeb · take 3 of 4 · mock-ups</div>
+          <h1>The Case Board</h1>
+          <p>
+            You aren't browsing a catalogue of episodes. You're working cases. Every case is a file
+            on your desk, every new episode is evidence landing in it, and red string runs between
+            files that share a person or a place.
+          </p>
+          <p>
+            Same data, same core insight: cases, not releases, and the moment a second outlet
+            corroborates one. Now it reads as an investigation.
+          </p>
+        </div>
+        <article class="memo paper paper--grain">
+          <span class="tape" style="top: -10px; left: 40px; transform: rotate(-4deg)"></span>
+          <h2>The core loop</h2>
+          <ol>
+            <li><b>Take</b> a case off the wire or out of the cabinet.</li>
+            <li><b>New evidence</b> lands in your tray when it airs.</li>
+            <li><b>Read and file</b> it; verify anything the pipeline wasn't sure about.</li>
+            <li><b>Watch the fuse</b>: 90 days for a second outlet to corroborate.</li>
+            <li>
+              <b>Stamp</b> the status, <b>pin</b> a theory, <b>follow the string</b> to the next
+              file.
+            </li>
+          </ol>
+        </article>
+      </section>
+
+      <section class="screens" aria-label="Screens">
+        <a class="screen" href="board.html">
+          <span class="pin"></span>
+          <span class="screen__num">01 · HOME</span>
+          <h3>The Board</h3>
+          <p>
+            Shift report, your caseload pinned to cork with red string, the wire, and unassigned
+            files.
+          </p>
+        </a>
+        <a class="screen" href="case.html">
+          <span class="pin pin--brass"></span>
+          <span class="screen__num">02 · A CASE</span>
+          <h3>Case file: John O'Keefe</h3>
+          <p>
+            Status stamp, people pinned, case clock, witness lanes, exhibits by wave, private notes.
+          </p>
+        </a>
+        <a class="screen" href="evidence.html">
+          <span class="pin"></span>
+          <span class="screen__num">03 · TRACKING</span>
+          <h3>New Evidence</h3>
+          <p>The tray: what changed in your files, what it means, and the corroboration fuses.</p>
+        </a>
+        <a class="screen" href="wall.html">
+          <span class="pin pin--blue"></span>
+          <span class="screen__num">04 · SIGNATURE</span>
+          <h3>The Wall</h3>
+          <p>All 28 files, clustered by place. Click any file to pull its strings.</p>
+        </a>
+        <a class="screen" href="case.html#stamp">
+          <span class="pin"></span>
+          <span class="screen__num">05 · INTERACTION</span>
+          <h3>Stamp the status</h3>
+          <p>
+            On a case file, pick Open / Cold / Arrest / Trial / Verdict / Reopened and the stamp
+            comes down. Shared and undoable.
+          </p>
+        </a>
+        <a class="screen" href="board.html">
+          <span class="pin pin--brass"></span>
+          <span class="screen__num">06 · MOBILE</span>
+          <h3>The Board, pocket-sized</h3>
+          <p>
+            Open the board at phone width: polaroid grid, bottom tab bar, the tray one tap away.
+          </p>
+        </a>
+      </section>
+
+      <section class="glossary" aria-label="New names">
+        <div class="index-card">
+          <b>Case file</b>
+          <p>A Case, seen from your desk. Docket number, status stamp, exhibits.</p>
+        </div>
+        <div class="index-card">
+          <b>Exhibit</b>
+          <p>One piece of coverage in a file, lettered A, B, C as it lands.</p>
+        </div>
+        <div class="index-card">
+          <b>Corroborated</b>
+          <p>Convergence. A second outlet covers the case within the same 90-day wave.</p>
+        </div>
+        <div class="index-card">
+          <b>Red string</b>
+          <p>Two files share a named person or a place.</p>
+        </div>
+      </section>
+
+      <footer>
+        Static mock-ups. All case, show and date content comes from CrimeWeb's local seed
+        (scripts/seed-local-cases.sql, scripts/import-v1-catalogue.sql). Stills come from TMDb.
+        "Today" is set to Mon 26 Jan 2026, just after the newest seeded coverage. Statuses, notes
+        and teammates are illustrative.
+      </footer>
+    </main>
+  </body>
+</html>

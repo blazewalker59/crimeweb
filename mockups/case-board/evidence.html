@@ -1,0 +1,718 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>New Evidence — CrimeWeb Case Room</title>
+    <link rel="stylesheet" href="assets/board.css" />
+    <style>
+      .tray-head {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 24px;
+        flex-wrap: wrap;
+      }
+
+      .tray-head h1 {
+        font-family: var(--type);
+        font-weight: 400;
+        font-size: 44px;
+        margin: 6px 0 4px;
+      }
+
+      .tray-head p {
+        margin: 0;
+        color: var(--chalk-2);
+        font-size: 17px;
+        max-width: 60ch;
+      }
+
+      .chips {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-top: 22px;
+      }
+
+      .chip {
+        font-family: var(--mono);
+        font-weight: 700;
+        font-size: 12.5px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        padding: 8px 12px;
+        border-radius: 999px;
+        border: 1.5px solid #5a4836;
+        color: var(--chalk-2);
+        background: rgba(0, 0, 0, 0.3);
+        cursor: pointer;
+      }
+
+      .chip[aria-pressed="true"] {
+        background: var(--manila);
+        border-color: var(--manila);
+        color: var(--ink);
+      }
+
+      .chip b {
+        margin-left: 6px;
+        opacity: 0.7;
+      }
+
+      .layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 380px;
+        gap: 34px;
+        margin-top: 30px;
+      }
+
+      /* the tray itself: a wire in-tray under the paper */
+      .tray {
+        border: 3px solid #4b3b2b;
+        border-top: 0;
+        border-radius: 0 0 10px 10px;
+        padding: 22px 22px 26px;
+        background: linear-gradient(180deg, rgba(0, 0, 0, 0.15), rgba(0, 0, 0, 0.4));
+        position: relative;
+      }
+
+      .tray::before {
+        content: "IN";
+        position: absolute;
+        top: -14px;
+        left: 22px;
+        font-family: var(--type);
+        font-size: 18px;
+        background: #4b3b2b;
+        color: var(--manila);
+        padding: 2px 12px;
+        border-radius: 3px;
+      }
+
+      .bag {
+        display: grid;
+        grid-template-columns: 200px minmax(0, 1fr);
+        gap: 22px;
+        padding: 22px 22px 20px;
+        margin-bottom: 22px;
+        position: relative;
+      }
+
+      .bag:last-child {
+        margin-bottom: 0;
+      }
+
+      .bag:nth-child(odd) {
+        transform: rotate(-0.35deg);
+      }
+
+      .bag:nth-child(even) {
+        transform: rotate(0.3deg);
+      }
+
+      .bag__still {
+        position: relative;
+        align-self: start;
+      }
+
+      .bag__still img {
+        width: 200px;
+        aspect-ratio: 16/10;
+        object-fit: cover;
+        display: block;
+        border: 7px solid #fff;
+        border-bottom-width: 26px;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
+        filter: sepia(0.2) brightness(0.95);
+        transform: rotate(-2deg);
+      }
+
+      .bag__still .src-cap {
+        position: absolute;
+        left: 12px;
+        bottom: 6px;
+        font-family: var(--hand);
+        font-weight: 700;
+        font-size: 14px;
+        transform: rotate(-2deg);
+      }
+
+      .bag__top {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+
+      .bag__file {
+        font-family: var(--mono);
+        font-weight: 700;
+        font-size: 12.5px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--ink-2);
+        text-decoration: none;
+      }
+
+      .bag h2 {
+        font-family: var(--type);
+        font-weight: 400;
+        font-size: 27px;
+        line-height: 1.1;
+        margin: 8px 0 4px;
+      }
+
+      .bag__ex {
+        font-family: var(--mono);
+        font-size: 14px;
+        color: var(--ink-2);
+      }
+
+      .bag__ex b {
+        color: var(--ink);
+      }
+
+      .bag__ov {
+        font-size: 15px;
+        line-height: 1.45;
+        color: var(--ink-2);
+        margin: 8px 0 0;
+      }
+
+      .means {
+        margin-top: 12px;
+        padding: 10px 12px;
+        background: rgba(255, 255, 255, 0.5);
+        border-left: 4px solid var(--string);
+        font-family: var(--mono);
+        font-size: 14px;
+        line-height: 1.45;
+      }
+
+      .means--amber {
+        border-left-color: var(--amber);
+      }
+
+      .means--quiet {
+        border-left-color: var(--ink-3);
+      }
+
+      .bag__actions {
+        display: flex;
+        gap: 10px;
+        margin-top: 14px;
+        flex-wrap: wrap;
+      }
+
+      .bag .stamp {
+        position: absolute;
+        bottom: 22px;
+        right: 24px;
+        font-size: 16px;
+        padding: 6px 10px 5px;
+        border-width: 3px;
+      }
+
+      .bag--verify {
+        background: #f6efd8;
+        outline: 3px dashed rgba(122, 79, 5, 0.55);
+        outline-offset: -10px;
+      }
+
+      .confidence {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-family: var(--mono);
+        font-size: 13px;
+        font-weight: 700;
+      }
+
+      .confidence i {
+        display: inline-block;
+        width: 90px;
+        height: 8px;
+        background: rgba(0, 0, 0, 0.12);
+        position: relative;
+      }
+
+      .confidence i::after {
+        content: "";
+        position: absolute;
+        inset: 0 38% 0 0;
+        background: var(--amber);
+      }
+
+      /* right rail: the corroboration watch */
+      .watch {
+        padding: 50px 20px 18px;
+      }
+
+      .watch h2 {
+        position: absolute;
+        top: 9px;
+        left: 20px;
+        margin: 0;
+        font-family: var(--mono);
+        font-weight: 700;
+        font-size: 12.5px;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: var(--stamp-red);
+      }
+
+      .watch__intro {
+        font-size: 14px;
+        line-height: 26px;
+        color: var(--ink-2);
+        margin: 0 0 4px;
+      }
+
+      .fuse {
+        padding: 10px 0 12px;
+        border-top: 1px solid rgba(60, 110, 170, 0.22);
+      }
+
+      .fuse__row {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        font-size: 15px;
+      }
+
+      .fuse__row b {
+        font-weight: 600;
+      }
+
+      .fuse__row span {
+        font-family: var(--mono);
+        font-weight: 700;
+        font-size: 13px;
+        white-space: nowrap;
+      }
+
+      .fuse__bar {
+        margin-top: 7px;
+        height: 8px;
+        background: repeating-linear-gradient(
+          90deg,
+          rgba(0, 0, 0, 0.12) 0 6px,
+          transparent 6px 9px
+        );
+        position: relative;
+      }
+
+      .fuse__bar i {
+        position: absolute;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        background: linear-gradient(90deg, #7d1218, var(--string));
+      }
+
+      .fuse__bar i::after {
+        /* the burning end */
+        content: "";
+        position: absolute;
+        right: -6px;
+        top: -4px;
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background: radial-gradient(circle, #ffe08a 0 3px, #ff8a3a 5px, transparent 8px);
+      }
+
+      .fuse__sub {
+        font-family: var(--mono);
+        font-size: 12px;
+        color: var(--ink-2);
+        margin-top: 5px;
+      }
+
+      .rail > * + * {
+        margin-top: 30px;
+      }
+
+      .leads {
+        padding: 20px;
+        transform: rotate(0.6deg);
+      }
+
+      .leads li {
+        list-style: none;
+        display: grid;
+        grid-template-columns: 1fr auto;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 0;
+        border-top: 1px dashed #b9ad92;
+      }
+
+      .leads ul {
+        margin: 10px 0 0;
+        padding: 0;
+      }
+
+      .leads b {
+        font-size: 15.5px;
+        font-weight: 600;
+      }
+
+      .leads small {
+        display: block;
+        font-family: var(--mono);
+        font-size: 12px;
+        color: var(--ink-2);
+      }
+
+      .filed {
+        font-family: var(--mono);
+        color: var(--chalk-2);
+        font-size: 13.5px;
+        text-align: center;
+        margin-top: 18px;
+      }
+
+      @media (max-width: 1100px) {
+        .layout {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      @media (max-width: 760px) {
+        .tray-head h1 {
+          font-size: 32px;
+        }
+
+        .tray {
+          padding: 18px 10px;
+        }
+
+        .bag {
+          grid-template-columns: 1fr;
+          padding: 16px;
+        }
+
+        .bag__still img {
+          width: 100%;
+        }
+
+        .bag .stamp {
+          bottom: auto;
+          top: 28px;
+          right: 26px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="desk-bar">
+      <div class="desk-bar__inner">
+        <a class="brand" href="index.html" aria-label="CrimeWeb Case Room — mock-up index">
+          <span class="brand__mark" aria-hidden="true"></span>
+          <span class="brand__name">CrimeWeb<small>Case Room</small></span>
+        </a>
+        <nav aria-label="Primary">
+          <ul class="drawer-tabs">
+            <li><a href="board.html">The Board</a></li>
+            <li>
+              <a href="evidence.html" aria-current="page"
+                >New Evidence <span class="count-tag">5</span></a
+              >
+            </li>
+            <li><a href="wall.html">The Wall</a></li>
+            <li><a href="#">Cabinet</a></li>
+            <li><a href="#">Wire Room</a></li>
+            <li>
+              <a href="#">Intake <span class="count-tag">3</span></a>
+            </li>
+          </ul>
+        </nav>
+        <div class="desk-search" role="search">
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            aria-hidden="true"
+          >
+            <circle cx="11" cy="11" r="7" />
+            <path d="m20 20-3.5-3.5" />
+          </svg>
+          Run a name, place, show…
+          <kbd>/</kbd>
+        </div>
+        <span class="badge-id" title="Your badge">D</span>
+      </div>
+    </header>
+
+    <main class="page">
+      <div class="tray-head">
+        <div>
+          <div class="kicker kicker--red">Your caseload · since you last read each file</div>
+          <h1 class="h-type">New evidence</h1>
+          <p>
+            Five exhibits in five files. Read them, file them, and keep an eye on the windows: a
+            second outlet within 90 days means the case is corroborated.
+          </p>
+        </div>
+        <button class="btn btn--ghost-chalk">File all as read</button>
+      </div>
+
+      <div class="chips" role="group" aria-label="Filter the tray">
+        <button class="chip" aria-pressed="true">All<b>5</b></button>
+        <button class="chip" aria-pressed="false">Back on air<b>1</b></button>
+        <button class="chip" aria-pressed="false">First coverage<b>2</b></button>
+        <button class="chip" aria-pressed="false">Needs verifying<b>1</b></button>
+        <button class="chip" aria-pressed="false">Unread &gt; 30 days<b>1</b></button>
+      </div>
+
+      <div class="layout">
+        <section class="tray" aria-label="Exhibits in your tray">
+          <!-- 1. Atrops -->
+          <article class="bag paper paper--grain">
+            <span class="stamp stamp--reopened">Reopened</span>
+            <div class="bag__still">
+              <img src="https://image.tmdb.org/t/p/w300/kkYt4YjxHaOPU0nUxUFSiYlQjlZ.jpg" alt="" />
+              <span class="src-cap">48 Hours</span>
+            </div>
+            <div>
+              <div class="bag__top">
+                <a class="bag__file" href="#">Case No. 2093 · Murder of Deborah Atrops</a>
+                <span class="tag tag--red">New · aired Sat</span>
+              </div>
+              <h2>The Mother I Wish I Knew</h2>
+              <div class="bag__ex"><b>Exhibit A</b> · 48 Hours · 24 Jan 2026 · episode</div>
+              <p class="bag__ov">
+                Rhianna Stephens is convinced her father is innocent of the 1988 murder of her
+                mother, Deborah Atrops.
+              </p>
+              <div class="means">
+                First coverage of a 1988 case, <b>38 years</b> on. You stamped it Reopened. The
+                corroboration window is open for 88 days.
+              </div>
+              <div class="bag__actions">
+                <button class="btn btn--ink btn--sm">File it</button>
+                <a class="btn btn--ghost btn--sm" href="#">Open the file</a>
+                <button class="btn btn--ghost btn--sm">Pin a note</button>
+              </div>
+            </div>
+          </article>
+
+          <!-- 2. Rossi -->
+          <article class="bag paper paper--grain">
+            <span class="stamp stamp--arrest stamp--inferred">Arrest</span>
+            <div class="bag__still">
+              <img src="https://image.tmdb.org/t/p/w300/rYzgbNM4ITytZe2yPlmfAaxTsRp.jpg" alt="" />
+              <span class="src-cap">20/20</span>
+            </div>
+            <div>
+              <div class="bag__top">
+                <a class="bag__file" href="#">Case No. 8810 · Nicholas Rossi fugitive case</a>
+                <span class="tag tag--amber">↺ Back on air</span>
+              </div>
+              <h2>The Hunt for Mr. Right</h2>
+              <div class="bag__ex"><b>Exhibit B</b> · 20/20 · 16 Jan 2026 · episode</div>
+              <p class="bag__ov">
+                From Mr. Right to most wanted: investigators uncover the double life of an
+                international fugitive.
+              </p>
+              <div class="means means--amber">
+                Quiet for <b>13 months</b> since Dateline's "The Man of Many Faces" (13 Dec 2024). A
+                new wave has opened. 20/20 is alone in it so far.
+              </div>
+              <div class="bag__actions">
+                <button class="btn btn--ink btn--sm">File it</button>
+                <a class="btn btn--ghost btn--sm" href="#">Open the file</a>
+                <button class="btn btn--ghost btn--sm">Pin a note</button>
+              </div>
+            </div>
+          </article>
+
+          <!-- 3. Krug — verify -->
+          <article class="bag bag--verify paper">
+            <span class="stamp stamp--open stamp--inferred">Open</span>
+            <div class="bag__still">
+              <img src="https://image.tmdb.org/t/p/w300/vVVy36si6SbyGkZRIQOB8WK4fYs.jpg" alt="" />
+              <span class="src-cap">20/20 · unverified</span>
+            </div>
+            <div>
+              <div class="bag__top">
+                <a class="bag__file" href="#">Case No. 5127 · Murder of Kristil Krug</a>
+                <span class="tag tag--amber">Needs your eyes</span>
+                <span class="confidence">pipeline 62% sure <i aria-hidden="true"></i></span>
+              </div>
+              <h2>He's Right Behind You</h2>
+              <div class="bag__ex"><b>Proposed exhibit</b> · 20/20 · 26 Sep 2025 · episode</div>
+              <p class="bag__ov">
+                Who would want to kill Kristil Krug, a mom of three kids? Follow the clues in a race
+                against time to catch a deadly stalker.
+              </p>
+              <div class="means">
+                Verify this and the file is <b>corroborated</b>: 20/20 first, 48 Hours 50 days later
+                ("The Setup Murder of Kristil Krug"). Reject it and it never counts.
+              </div>
+              <div class="bag__actions">
+                <button class="btn btn--red btn--sm">✓ Same case</button>
+                <button class="btn btn--ghost btn--sm">✕ Not this case</button>
+                <button class="btn btn--ghost btn--sm">Compare side by side</button>
+              </div>
+            </div>
+          </article>
+
+          <!-- 4. Hartsfield -->
+          <article class="bag paper paper--grain">
+            <span class="stamp stamp--open stamp--inferred">Open</span>
+            <div class="bag__still">
+              <img src="https://image.tmdb.org/t/p/w300/DmLIwoSR18sks28XWjZOoD9XAO.jpg" alt="" />
+              <span class="src-cap">Dateline</span>
+            </div>
+            <div>
+              <div class="bag__top">
+                <a class="bag__file" href="#">Case No. 3364 · Death of Joseph Hartsfield</a>
+                <span class="tag tag--red">New</span>
+              </div>
+              <h2>The Trouble with Sarah</h2>
+              <div class="bag__ex"><b>Exhibit A</b> · Dateline · 16 Jan 2026 · episode</div>
+              <p class="bag__ov">
+                Sarah Hartsfield's husband Joseph died in 2023 after being hospitalized in critical
+                condition for hypoglycemia, a dangerous drop in blood sugar. Investigators would
+                soon find a web of suspicious deaths.
+              </p>
+              <div class="means">
+                First coverage, <b>3 years</b> after the death. Suspect named: Sarah Hartsfield.
+                Nobody else on the board shares the name.
+              </div>
+              <div class="bag__actions">
+                <button class="btn btn--ink btn--sm">File it</button>
+                <a class="btn btn--ghost btn--sm" href="#">Open the file</a>
+                <button class="btn btn--ghost btn--sm">Pin a note</button>
+              </div>
+            </div>
+          </article>
+
+          <!-- 5. Bish -->
+          <article class="bag paper paper--grain">
+            <span class="stamp stamp--cold stamp--inferred">Cold</span>
+            <div class="bag__still">
+              <img src="https://image.tmdb.org/t/p/w300/A7ENVUuKUe6p9tJEhzoQhu7qvhA.jpg" alt="" />
+              <span class="src-cap">48 Hours</span>
+            </div>
+            <div>
+              <div class="bag__top">
+                <a class="bag__file" href="#">Case No. 0618 · Murder of Molly Bish</a>
+                <span class="tag">Unread 7 weeks</span>
+              </div>
+              <h2>Help Find Molly Bish's Killer</h2>
+              <div class="bag__ex"><b>Exhibit A</b> · 48 Hours · 6 Dec 2025 · episode</div>
+              <p class="bag__ov">
+                With her sister's murder long unsolved, a woman turns to TikTok pleading for leads.
+              </p>
+              <div class="means means--quiet">
+                Cold since 2000. Red string to <b>Death of John O'Keefe</b> (Massachusetts). The
+                window closes in 39 days and no second outlet has picked it up yet.
+              </div>
+              <div class="bag__actions">
+                <button class="btn btn--ink btn--sm">File it</button>
+                <a class="btn btn--ghost btn--sm" href="#">Open the file</a>
+                <button class="btn btn--ghost btn--sm">Pin a note</button>
+              </div>
+            </div>
+          </article>
+        </section>
+
+        <aside class="rail">
+          <section class="watch index-card" aria-labelledby="watch-h">
+            <span class="pin"></span>
+            <h2 id="watch-h">Corroboration watch</h2>
+            <p class="watch__intro">
+              Open windows on your desk. If a second outlet airs before the fuse runs out, the file
+              is corroborated.
+            </p>
+
+            <div class="fuse">
+              <div class="fuse__row"><b>Deborah Atrops</b><span>88 days left</span></div>
+              <div class="fuse__bar"><i style="width: 98%"></i></div>
+              <div class="fuse__sub">48 Hours alone · opened 24 Jan</div>
+            </div>
+            <div class="fuse">
+              <div class="fuse__row"><b>Nicholas Rossi</b><span>80 days left</span></div>
+              <div class="fuse__bar"><i style="width: 89%"></i></div>
+              <div class="fuse__sub">20/20 alone · revival · opened 16 Jan</div>
+            </div>
+            <div class="fuse">
+              <div class="fuse__row"><b>Joseph Hartsfield</b><span>80 days left</span></div>
+              <div class="fuse__bar"><i style="width: 89%"></i></div>
+              <div class="fuse__sub">Dateline alone · opened 16 Jan</div>
+            </div>
+            <div class="fuse">
+              <div class="fuse__row"><b>Molly Bish</b><span>39 days left</span></div>
+              <div class="fuse__bar"><i style="width: 43%"></i></div>
+              <div class="fuse__sub">48 Hours alone · opened 6 Dec</div>
+            </div>
+            <div class="fuse">
+              <div class="fuse__row">
+                <b>Kristil Krug</b><span class="mark-red">verify to close</span>
+              </div>
+              <div class="fuse__bar">
+                <i
+                  style="
+                    width: 100%;
+                    background: repeating-linear-gradient(
+                      90deg,
+                      var(--amber) 0 8px,
+                      transparent 8px 12px
+                    );
+                  "
+                ></i>
+              </div>
+              <div class="fuse__sub">48 Hours confirmed · 20/20 waiting on you</div>
+            </div>
+          </section>
+
+          <section class="leads paper paper--grain" aria-labelledby="leads-h">
+            <span class="tape" style="top: -10px; left: 42%; transform: rotate(3deg)"></span>
+            <div class="kicker kicker--red" id="leads-h">Fresh off the wire · unassigned</div>
+            <ul>
+              <li>
+                <div>
+                  <b>Death of Patricia Leigh Mills</b><small>Dateline · 23 Jan · South Texas</small>
+                </div>
+                <button class="btn btn--ink btn--sm">Take it</button>
+              </li>
+              <li>
+                <div><b>Death of Melissa Rocuba</b><small>48 Hours · 17 Jan</small></div>
+                <button class="btn btn--ink btn--sm">Take it</button>
+              </li>
+              <li>
+                <div><b>Poisoning of Hannah Pettey</b><small>48 Hours · 10 Jan</small></div>
+                <button class="btn btn--ink btn--sm">Take it</button>
+              </li>
+            </ul>
+          </section>
+
+          <p class="filed">Filed this week: 0 · Last tray cleared Fri 23 Jan</p>
+        </aside>
+      </div>
+    </main>
+
+    <nav class="tabbar" aria-label="Primary">
+      <a href="board.html">Board</a><a href="evidence.html" aria-current="page">Evidence</a
+      ><a href="wall.html">Wall</a><a href="#">Cabinet</a><a href="#">Search</a>
+    </nav>
+
+    <script>
+      document.querySelectorAll(".chip").forEach((c) =>
+        c.addEventListener("click", () => {
+          document
+            .querySelectorAll(".chip")
+            .forEach((x) => x.setAttribute("aria-pressed", "false"));
+          c.setAttribute("aria-pressed", "true");
+        }),
+      );
+    </script>
+  </body>
+</html>

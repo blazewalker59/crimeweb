@@ -1,0 +1,989 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Case No. 4471 · Death of John O'Keefe — CrimeWeb Case Room</title>
+    <link rel="stylesheet" href="assets/board.css" />
+    <style>
+      .crumbs {
+        font-family: var(--mono);
+        font-size: 13px;
+        color: var(--chalk-3);
+        letter-spacing: 0.06em;
+        margin-bottom: 18px;
+      }
+
+      .crumbs a {
+        color: var(--chalk-2);
+      }
+
+      /* The manila folder */
+      .folder {
+        position: relative;
+        margin-top: 58px;
+        background: var(--manila);
+        border-radius: 0 10px 10px 10px;
+        padding: 26px;
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.35),
+          0 20px 50px -18px rgba(0, 0, 0, 0.9);
+        background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.12), rgba(0, 0, 0, 0.06));
+      }
+
+      .folder__tab {
+        position: absolute;
+        top: -34px;
+        left: 0;
+        height: 36px;
+        padding: 9px 22px 0;
+        background: var(--manila);
+        border-radius: 10px 10px 0 0;
+        font-family: var(--mono);
+        font-weight: 700;
+        font-size: 13.5px;
+        letter-spacing: 0.16em;
+        color: var(--ink);
+        text-transform: uppercase;
+      }
+
+      .folder__grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 360px;
+        gap: 26px;
+      }
+
+      .sheet {
+        padding: 30px 34px 30px;
+      }
+
+      .sheet h1 {
+        font-family: var(--type);
+        font-weight: 400;
+        font-size: 42px;
+        line-height: 1.05;
+        margin: 10px 0 8px;
+        max-width: 15ch;
+      }
+
+      .fields {
+        display: grid;
+        grid-template-columns: repeat(4, auto);
+        justify-content: start;
+        gap: 4px 34px;
+        margin: 16px 0 4px;
+        font-family: var(--mono);
+      }
+
+      .fields dt {
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: var(--ink-3);
+      }
+
+      .fields dd {
+        margin: 0;
+        font-size: 16px;
+        font-weight: 700;
+      }
+
+      .big-stamp {
+        position: absolute;
+        top: 34px;
+        right: 34px;
+        text-align: center;
+      }
+
+      .big-stamp .stamp {
+        font-size: 34px;
+        padding: 10px 16px 8px;
+        border-width: 5px;
+        transform: rotate(-9deg);
+      }
+
+      .big-stamp small {
+        display: block;
+        margin-top: 14px;
+        font-family: var(--mono);
+        font-size: 12px;
+        color: var(--ink-2);
+      }
+
+      @keyframes thunk {
+        0% {
+          transform: rotate(-9deg) scale(2.2);
+          opacity: 0;
+        }
+        60% {
+          transform: rotate(-9deg) scale(0.92);
+          opacity: 1;
+        }
+        100% {
+          transform: rotate(-9deg) scale(1);
+        }
+      }
+
+      .big-stamp .stamp.is-thunk {
+        animation: thunk 0.32s cubic-bezier(0.3, 1.4, 0.6, 1);
+      }
+
+      .people {
+        display: flex;
+        gap: 16px;
+        flex-wrap: wrap;
+        margin-top: 22px;
+      }
+
+      .person {
+        width: 170px;
+        background: #f6f2e8;
+        padding: 10px 10px 12px;
+        box-shadow: var(--shadow-paper);
+        position: relative;
+      }
+
+      .person__silhouette {
+        height: 92px;
+        background:
+          radial-gradient(circle at 50% 38%, #8c8170 18px, transparent 19px),
+          radial-gradient(ellipse 46px 34px at 50% 104%, #8c8170 98%, transparent 100%),
+          repeating-linear-gradient(180deg, #d8d0bf 0 11px, #cfc6b3 11px 12px);
+      }
+
+      .person__name {
+        font-family: var(--hand);
+        font-weight: 700;
+        font-size: 18px;
+        margin-top: 8px;
+        line-height: 1.1;
+      }
+
+      .person__role {
+        font-family: var(--mono);
+        font-size: 11.5px;
+        font-weight: 700;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: var(--stamp-red);
+        margin-top: 3px;
+      }
+
+      .person__role--suspect {
+        color: #8a4a12;
+      }
+
+      .person__ties {
+        font-size: 13px;
+        color: var(--ink-2);
+        margin-top: 4px;
+      }
+
+      .section-title {
+        font-family: var(--mono);
+        font-weight: 700;
+        font-size: 12.5px;
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+        color: var(--ink-2);
+        border-bottom: 2px solid var(--ink);
+        padding-bottom: 6px;
+        margin: 34px 0 16px;
+        display: flex;
+        justify-content: space-between;
+      }
+
+      /* Case clock */
+      .clock {
+        display: grid;
+        grid-template-columns: 1fr 2.2fr 1.4fr;
+        position: relative;
+        margin-top: 6px;
+      }
+
+      .clock::before {
+        content: "";
+        position: absolute;
+        left: 8px;
+        right: 8px;
+        top: 11px;
+        border-top: 3px solid var(--ink);
+      }
+
+      .clock__stop {
+        position: relative;
+        padding-top: 30px;
+        padding-right: 14px;
+      }
+
+      .clock__stop::before {
+        content: "";
+        position: absolute;
+        top: 3px;
+        left: 0;
+        width: 19px;
+        height: 19px;
+        border-radius: 50%;
+        background: var(--paper);
+        border: 3px solid var(--ink);
+      }
+
+      .clock__stop--hot::before {
+        background: var(--string);
+        border-color: var(--string-dark);
+      }
+
+      .clock__when {
+        font-family: var(--mono);
+        font-weight: 700;
+        font-size: 14px;
+      }
+
+      .clock__what {
+        font-size: 14.5px;
+        color: var(--ink-2);
+        line-height: 1.35;
+        margin-top: 2px;
+      }
+
+      .gap-note {
+        position: absolute;
+        top: -12px;
+        font-family: var(--hand);
+        font-size: 15px;
+        color: var(--stamp-red);
+        background: var(--paper);
+        padding: 0 6px;
+        font-weight: 700;
+      }
+
+      /* lanes */
+      .lanes {
+        margin-top: 34px;
+      }
+
+      .lanes__axis {
+        display: grid;
+        grid-template-columns: 96px 1fr;
+        font-size: 12px;
+        color: var(--ink-3);
+        margin-top: 4px;
+      }
+
+      .lanes__axis div {
+        display: flex;
+        justify-content: space-between;
+      }
+
+      .lanes__quiet {
+        position: absolute;
+        top: 50%;
+        left: 12%;
+        right: 12%;
+        text-align: center;
+        transform: translateY(-50%);
+        font-family: var(--mono);
+        font-size: 12px;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: var(--ink-3);
+        pointer-events: none;
+      }
+
+      /* evidence log */
+      .wave-head {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin: 26px 0 10px;
+      }
+
+      .wave-head b {
+        font-family: var(--type);
+        font-weight: 400;
+        font-size: 20px;
+      }
+
+      .exhibit {
+        display: grid;
+        grid-template-columns: 70px 190px minmax(0, 1fr);
+        gap: 18px;
+        padding: 16px 0;
+        border-top: 1px dashed #b9ad92;
+        align-items: start;
+      }
+
+      .exhibit__tag {
+        position: relative;
+        background: #f9f3df;
+        border: 1.5px solid #a4977b;
+        border-radius: 4px 4px 4px 4px;
+        padding: 16px 6px 8px;
+        text-align: center;
+        font-family: var(--mono);
+        font-weight: 700;
+        box-shadow: 0 2px 3px rgba(0, 0, 0, 0.18);
+        transform: rotate(-4deg);
+      }
+
+      .exhibit__tag::before {
+        content: "";
+        position: absolute;
+        top: 5px;
+        left: 50%;
+        width: 8px;
+        height: 8px;
+        margin-left: -4px;
+        border-radius: 50%;
+        border: 1.5px solid #8b7f66;
+        background: var(--manila);
+      }
+
+      .exhibit__tag small {
+        display: block;
+        font-size: 9.5px;
+        letter-spacing: 0.18em;
+        color: var(--ink-3);
+      }
+
+      .exhibit__tag span {
+        font-size: 28px;
+        line-height: 1;
+      }
+
+      .exhibit img {
+        width: 190px;
+        aspect-ratio: 16/9;
+        object-fit: cover;
+        display: block;
+        filter: sepia(0.2) brightness(0.95);
+        border: 6px solid #fff;
+        box-shadow: 0 3px 8px rgba(0, 0, 0, 0.3);
+      }
+
+      .exhibit__meta {
+        font-family: var(--mono);
+        font-size: 13px;
+        color: var(--ink-2);
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+
+      .exhibit__meta b {
+        color: var(--ink);
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+      }
+
+      .exhibit h3 {
+        font-family: var(--sans);
+        font-size: 19px;
+        font-weight: 600;
+        margin: 4px 0 4px;
+      }
+
+      .exhibit p {
+        margin: 0;
+        font-size: 15px;
+        line-height: 1.45;
+        color: var(--ink-2);
+      }
+
+      /* right column */
+      .side > * + * {
+        margin-top: 22px;
+      }
+
+      .desk-card {
+        padding: 18px 18px 16px;
+      }
+
+      .desk-card h2 {
+        font-family: var(--mono);
+        font-weight: 700;
+        font-size: 12.5px;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        margin: 0 0 10px;
+        color: var(--ink-2);
+      }
+
+      .status-picker {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+
+      .status-picker button {
+        font: inherit;
+        text-align: left;
+        cursor: pointer;
+        background: rgba(255, 255, 255, 0.45);
+        border: 1.5px solid #b5a684;
+        border-radius: 3px;
+        padding: 8px 9px;
+        color: var(--ink);
+      }
+
+      .status-picker button b {
+        display: block;
+        font-family: var(--mono);
+        font-size: 13px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+      }
+
+      .status-picker button span {
+        font-size: 12.5px;
+        color: var(--ink-2);
+        line-height: 1.2;
+        display: block;
+        margin-top: 2px;
+      }
+
+      .status-picker button[aria-pressed="true"] {
+        background: var(--ink);
+        color: var(--paper);
+        border-color: var(--ink);
+      }
+
+      .status-picker button[aria-pressed="true"] span {
+        color: #cfc4ad;
+      }
+
+      .log {
+        list-style: none;
+        padding: 0;
+        margin: 14px 0 0;
+        font-family: var(--mono);
+        font-size: 12.5px;
+        color: var(--ink-2);
+      }
+
+      .log li {
+        padding: 6px 0 6px 16px;
+        border-left: 2px solid #b5a684;
+        position: relative;
+      }
+
+      .log li::before {
+        content: "";
+        position: absolute;
+        left: -5px;
+        top: 11px;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--ink-2);
+      }
+
+      .log b {
+        color: var(--ink);
+      }
+
+      .string-link {
+        display: grid;
+        grid-template-columns: 54px 1fr;
+        gap: 12px;
+        align-items: center;
+        text-decoration: none;
+        padding: 10px 0;
+        border-top: 1px solid rgba(60, 110, 170, 0.22);
+      }
+
+      .string-link img {
+        width: 54px;
+        height: 40px;
+        object-fit: cover;
+        border: 3px solid #fff;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+      }
+
+      .string-link b {
+        font-size: 15.5px;
+        font-weight: 600;
+        display: block;
+      }
+
+      .string-link small {
+        font-family: var(--mono);
+        font-size: 12px;
+        color: var(--ink-2);
+      }
+
+      .via {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-family: var(--mono);
+        font-weight: 700;
+        font-size: 11px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--stamp-red);
+      }
+
+      .via::before {
+        content: "";
+        width: 20px;
+        height: 2.5px;
+        background: var(--string);
+      }
+
+      .note {
+        padding: 10px 16px 14px;
+        position: relative;
+      }
+
+      .note__kind {
+        display: block;
+        height: 28px;
+        font-family: var(--mono);
+        font-weight: 700;
+        font-size: 11px;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: var(--stamp-red);
+        padding-top: 4px;
+      }
+
+      .note p {
+        margin: 0;
+        font-family: var(--hand);
+        font-size: 17px;
+        line-height: 26px;
+      }
+
+      .note--sticky {
+        color: var(--ink);
+        background: #f3d867;
+        background-image: none;
+        box-shadow:
+          0 2px 3px rgba(0, 0, 0, 0.3),
+          0 14px 24px -12px rgba(0, 0, 0, 0.6);
+      }
+
+      .note--sticky::before {
+        display: none;
+      }
+
+      .composer {
+        display: flex;
+        gap: 8px;
+        margin-top: 12px;
+      }
+
+      .composer select,
+      .composer input {
+        font: inherit;
+        font-size: 14px;
+        border: 1.5px solid #b5a684;
+        background: #fffdf5;
+        padding: 8px 9px;
+        border-radius: 3px;
+        color: var(--ink);
+      }
+
+      .composer input {
+        flex: 1;
+        min-width: 0;
+        font-family: var(--hand);
+        font-size: 16px;
+      }
+
+      .take-banner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        background: var(--ink);
+        color: var(--paper);
+        padding: 12px 16px;
+        font-family: var(--mono);
+        font-size: 13px;
+      }
+
+      .take-banner b {
+        color: #fff;
+        letter-spacing: 0.08em;
+      }
+
+      @media (max-width: 1100px) {
+        .folder__grid {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="desk-bar">
+      <div class="desk-bar__inner">
+        <a class="brand" href="index.html" aria-label="CrimeWeb Case Room — mock-up index">
+          <span class="brand__mark" aria-hidden="true"></span>
+          <span class="brand__name">CrimeWeb<small>Case Room</small></span>
+        </a>
+        <nav aria-label="Primary">
+          <ul class="drawer-tabs">
+            <li><a href="board.html">The Board</a></li>
+            <li>
+              <a href="evidence.html">New Evidence <span class="count-tag">5</span></a>
+            </li>
+            <li><a href="wall.html">The Wall</a></li>
+            <li><a href="#" aria-current="page">Cabinet</a></li>
+            <li><a href="#">Wire Room</a></li>
+            <li>
+              <a href="#">Intake <span class="count-tag">3</span></a>
+            </li>
+          </ul>
+        </nav>
+        <div class="desk-search" role="search">
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            aria-hidden="true"
+          >
+            <circle cx="11" cy="11" r="7" />
+            <path d="m20 20-3.5-3.5" />
+          </svg>
+          Run a name, place, show…
+          <kbd>/</kbd>
+        </div>
+        <span class="badge-id" title="Your badge">D</span>
+      </div>
+    </header>
+
+    <main class="page">
+      <div class="crumbs">
+        <a href="board.html">The Board</a> / <a href="#">Cabinet</a> / Case No. 4471
+      </div>
+
+      <div class="folder">
+        <div class="folder__tab">Case No. 4471 · O'Keefe, J.</div>
+        <div class="folder__grid">
+          <!-- ── Left: the file itself ─────────────────────────────── -->
+          <div>
+            <article class="sheet paper paper--grain">
+              <span class="kicker" style="color: var(--ink-3)"
+                >Case file · on your desk since 18 Oct 2024</span
+              >
+              <h1>Death of John O'Keefe</h1>
+              <dl class="fields">
+                <div>
+                  <dt>Where</dt>
+                  <dd>Canton, Massachusetts</dd>
+                </div>
+                <div>
+                  <dt>When</dt>
+                  <dd>2022</dd>
+                </div>
+                <div>
+                  <dt>Exhibits</dt>
+                  <dd>3 · 2 outlets</dd>
+                </div>
+                <div>
+                  <dt>Waves</dt>
+                  <dd>2 · 1 corroborated</dd>
+                </div>
+              </dl>
+
+              <div class="big-stamp">
+                <span class="stamp stamp--verdict" id="bigStamp">Verdict</span>
+                <small id="stampBy">stamped by you · 19 Jun 2025</small>
+              </div>
+
+              <div class="people" aria-label="People in this file">
+                <div class="person">
+                  <span class="pin"></span>
+                  <div class="person__silhouette" aria-hidden="true"></div>
+                  <div class="person__name">John O'Keefe</div>
+                  <div class="person__role">Victim</div>
+                  <div class="person__ties">In 1 file</div>
+                </div>
+                <div class="person">
+                  <span class="pin pin--brass"></span>
+                  <div class="person__silhouette" aria-hidden="true"></div>
+                  <div class="person__name">Karen Read</div>
+                  <div class="person__role person__role--suspect">Suspect</div>
+                  <div class="person__ties">In 1 file · 3 exhibits</div>
+                </div>
+              </div>
+
+              <!-- Case clock -->
+              <h2 class="section-title">
+                <span>Case clock</span><span>incident → first air → corroboration</span>
+              </h2>
+              <div class="clock">
+                <div class="clock__stop">
+                  <div class="clock__when">2022</div>
+                  <div class="clock__what">Incident, Canton, MA</div>
+                </div>
+                <div class="clock__stop">
+                  <span class="gap-note" style="left: -6%">≈ 2 years to first coverage</span>
+                  <div class="clock__when">18 Oct 2024 · Exhibit A</div>
+                  <div class="clock__what">
+                    Dateline is first on air. Single outlet; the file goes quiet for 8 months.
+                  </div>
+                </div>
+                <div class="clock__stop clock__stop--hot">
+                  <span class="gap-note" style="left: -30%">↺ revived after 8 months</span>
+                  <div class="clock__when">18–19 Jun 2025 · B, C</div>
+                  <div class="clock__what">
+                    <b class="mark-red">Corroborated.</b> 20/20, then Dateline the next day.
+                  </div>
+                </div>
+              </div>
+
+              <!-- Witness lanes -->
+              <h2 class="section-title" style="margin-top: 40px">
+                <span>Witness lanes</span><span>one lane per outlet</span>
+              </h2>
+              <div
+                class="lanes"
+                role="img"
+                aria-label="Dateline covered the case in October 2024 and June 2025; 20/20 in June 2025, one day before Dateline's second hour."
+              >
+                <div class="lane">
+                  <div class="lane__name">Dateline</div>
+                  <div class="lane__track">
+                    <div class="wave-band" style="left: 4.6%; width: 2%">
+                      <span class="wave-band__label">Wave 1</span>
+                    </div>
+                    <div class="wave-band wave-band--corroborated" style="left: 93.2%; width: 2.4%">
+                      <span class="wave-band__label" style="left: auto; right: 4px"
+                        >Wave 2 · corroborated</span
+                      >
+                    </div>
+                    <span class="lane__pin" style="left: 5.6%">A</span>
+                    <span class="lane__pin" style="left: 94.8%">C</span>
+                    <span class="lanes__quiet">— 8 months quiet —</span>
+                  </div>
+                </div>
+                <div class="lane">
+                  <div class="lane__name">20/20</div>
+                  <div class="lane__track">
+                    <div class="wave-band" style="left: 4.6%; width: 2%"></div>
+                    <div
+                      class="wave-band wave-band--corroborated"
+                      style="left: 93.2%; width: 2.4%"
+                    ></div>
+                    <span class="lane__pin" style="left: 93.6%">B</span>
+                  </div>
+                </div>
+                <div class="lanes__axis mono">
+                  <span></span>
+                  <div><span>Oct 2024</span><span>Jun 2025</span></div>
+                </div>
+              </div>
+
+              <!-- Evidence log -->
+              <h2 class="section-title" style="margin-top: 40px">
+                <span>Evidence log</span><span>3 exhibits · newest first</span>
+              </h2>
+
+              <div class="wave-head">
+                <b>Wave 2</b>
+                <span class="tag tag--red">Corroborated 19 Jun 2025</span>
+                <span class="tag tag--amber">↺ Revived after 8 months</span>
+                <span class="tag">20/20 first → Dateline +1 day</span>
+              </div>
+
+              <div class="exhibit">
+                <div class="exhibit__tag"><small>Exhibit</small><span>C</span></div>
+                <img src="https://image.tmdb.org/t/p/w300/astut8aRkN1VFuYx4jf2615k7Sw.jpg" alt="" />
+                <div>
+                  <div class="exhibit__meta">
+                    <b>Dateline</b> 19 Jun 2025 · episode <span class="tag">+1 day</span>
+                  </div>
+                  <h3>Center of the Storm</h3>
+                  <p>
+                    Andrea Canning reports on the verdict in the retrial of Karen Read in Dedham,
+                    Massachusetts.
+                  </p>
+                </div>
+              </div>
+
+              <div class="exhibit">
+                <div class="exhibit__tag"><small>Exhibit</small><span>B</span></div>
+                <img src="https://image.tmdb.org/t/p/w300/tvJUau2DeTqFI5EybwiZawmOAco.jpg" alt="" />
+                <div>
+                  <div class="exhibit__meta">
+                    <b>20/20</b> 18 Jun 2025 · episode
+                    <span class="tag tag--red">led the wave</span>
+                  </div>
+                  <h3>Karen Read: The Verdict</h3>
+                  <p>
+                    The girlfriend of a beloved Boston police officer learns her fate in the murder
+                    case that captivated the country across two high-profile trials.
+                  </p>
+                </div>
+              </div>
+
+              <div class="wave-head">
+                <b>Wave 1</b>
+                <span class="tag">Single outlet · 18 Oct 2024</span>
+              </div>
+
+              <div class="exhibit">
+                <div class="exhibit__tag"><small>Exhibit</small><span>A</span></div>
+                <img src="https://image.tmdb.org/t/p/w300/vteQbFCehsnDE4897FymtWjMWOC.jpg" alt="" />
+                <div>
+                  <div class="exhibit__meta">
+                    <b>Dateline</b> 18 Oct 2024 · episode <span class="tag">first on air</span>
+                  </div>
+                  <h3>The Night of the Nor'easter</h3>
+                  <p>
+                    A monster storm had rolled into Canton, Massachusetts, and Karen Read's
+                    boyfriend, police officer John O'Keefe, was dead, his body discovered in front
+                    of another officer's house.
+                  </p>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <!-- ── Right: your desk ──────────────────────────────────── -->
+          <aside class="side">
+            <div class="take-banner">
+              <span><b>ON YOUR DESK</b><br />file read 2 days ago · nothing new</span>
+              <button class="btn btn--ghost-chalk btn--sm" style="white-space: nowrap">
+                Drop it
+              </button>
+            </div>
+
+            <section class="desk-card paper paper--grain" aria-labelledby="status-h">
+              <h2 id="status-h">Stamp the status</h2>
+              <div class="status-picker" role="group" aria-label="Case status">
+                <button data-s="open" aria-pressed="false">
+                  <b>Open</b><span>Investigating, nobody charged</span>
+                </button>
+                <button data-s="cold" aria-pressed="false">
+                  <b>Cold</b><span>Quiet, no answer</span>
+                </button>
+                <button data-s="arrest" aria-pressed="false">
+                  <b>Arrest</b><span>Charged or in custody</span>
+                </button>
+                <button data-s="trial" aria-pressed="false">
+                  <b>Trial</b><span>Before a court</span>
+                </button>
+                <button data-s="verdict" aria-pressed="true">
+                  <b>Verdict</b><span>A court has ruled</span>
+                </button>
+                <button data-s="reopened" aria-pressed="false">
+                  <b>Reopened</b><span>Back on the table</span>
+                </button>
+              </div>
+              <ul class="log" aria-label="Status history">
+                <li><b>VERDICT</b> · stamped by you · 19 Jun 2025</li>
+                <li><b>TRIAL</b> · stamped by M. · 18 Oct 2024</li>
+                <li><b>OPEN</b> · inferred: a suspect is named, nobody as perpetrator</li>
+              </ul>
+              <p class="mono" style="font-size: 12px; color: var(--ink-3); margin: 10px 0 0">
+                Stamps are shared with everyone on the invite list and can be undone.
+              </p>
+            </section>
+
+            <section
+              class="desk-card index-card"
+              aria-labelledby="string-h"
+              style="padding-top: 10px"
+            >
+              <span class="pin"></span>
+              <h2 id="string-h" style="height: 28px; padding-top: 2px; color: var(--stamp-red)">
+                Red string · 1 link
+              </h2>
+              <a class="string-link" href="#">
+                <img src="https://image.tmdb.org/t/p/w185/A7ENVUuKUe6p9tJEhzoQhu7qvhA.jpg" alt="" />
+                <span>
+                  <span class="via">Massachusetts</span>
+                  <b>Murder of Molly Bish</b>
+                  <small>Warren, MA · 2000 · on your desk · +1 new</small>
+                </span>
+              </a>
+              <p
+                class="mono"
+                style="
+                  font-size: 12.5px;
+                  color: var(--ink-2);
+                  margin: 10px 0 0;
+                  border-top: 1px solid rgba(60, 110, 170, 0.22);
+                  padding-top: 10px;
+                "
+              >
+                Nobody named in this file appears in any other file yet.
+              </p>
+              <a class="btn btn--ghost btn--sm" href="wall.html" style="margin-top: 10px"
+                >See it on the wall →</a
+              >
+            </section>
+
+            <section aria-labelledby="notes-h">
+              <h2 id="notes-h" class="board-label" style="font-size: 17px">Your notes · private</h2>
+              <div style="display: grid; gap: 18px; margin-top: 18px">
+                <div class="note index-card" style="transform: rotate(-1.2deg)">
+                  <span class="note__kind">Theory</span>
+                  <p>
+                    June wave is verdict-driven, not new evidence — 20/20 and Dateline aired within
+                    24 hours.
+                  </p>
+                </div>
+                <div class="note note--sticky" style="transform: rotate(1.5deg)">
+                  <span class="note__kind" style="color: #6b3d00">Question</span>
+                  <p>Does "Center of the Storm" use retrial footage Exhibit A didn't have?</p>
+                </div>
+                <div class="note index-card" style="transform: rotate(-0.4deg)">
+                  <span class="note__kind">Lead</span>
+                  <p>Watch for a civil suit — that'd bring a third wave.</p>
+                </div>
+              </div>
+              <form class="composer" onsubmit="return false;">
+                <label class="sr-only" for="kind">Note type</label>
+                <select id="kind">
+                  <option>Theory</option>
+                  <option>Question</option>
+                  <option>Lead</option>
+                  <option>Note</option>
+                </select>
+                <label class="sr-only" for="note">Note</label>
+                <input id="note" placeholder="Pin a thought to this file…" />
+                <button class="btn btn--red btn--sm">Pin</button>
+              </form>
+            </section>
+          </aside>
+        </div>
+      </div>
+    </main>
+
+    <nav class="tabbar" aria-label="Primary">
+      <a href="board.html">Board</a><a href="evidence.html">Evidence</a><a href="wall.html">Wall</a
+      ><a href="#" aria-current="page">Cabinet</a><a href="#">Search</a>
+    </nav>
+
+    <script>
+      // Signature interaction: click a status and the stamp comes down.
+      const stamp = document.getElementById("bigStamp");
+      const by = document.getElementById("stampBy");
+      document.querySelectorAll(".status-picker button").forEach((b) => {
+        b.addEventListener("click", () => {
+          document
+            .querySelectorAll(".status-picker button")
+            .forEach((x) => x.setAttribute("aria-pressed", "false"));
+          b.setAttribute("aria-pressed", "true");
+          const s = b.dataset.s;
+          stamp.className = `stamp stamp--${s}`;
+          stamp.textContent = s;
+          void stamp.offsetWidth;
+          stamp.classList.add("is-thunk");
+          by.textContent = "stamped by you · just now · undo";
+        });
+      });
+    </script>
+  </body>
+</html>
