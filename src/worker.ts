@@ -18,14 +18,12 @@ const fetch = createStartHandler(defaultStreamHandler);
 /** Must match the weekly entry in wrangler.toml [triggers]. */
 const WEEKLY_CRON = "0 7 * * 1";
 
-interface Env {
-  TMDB_API_KEY: string;
-}
-
 export default {
   fetch,
 
-  async scheduled(controller: ScheduledController, env: Env, ctx: ExecutionContext) {
+  // Not async: all the work is handed to waitUntil, so there is nothing to
+  // await here and the cron invocation returns immediately.
+  scheduled(controller: ScheduledController, env: Cloudflare.Env, ctx: ExecutionContext) {
     ctx.waitUntil(
       (async () => {
         if (!env.TMDB_API_KEY) {

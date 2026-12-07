@@ -14,6 +14,7 @@
  */
 declare namespace Cloudflare {
   interface Env {
+    TMDB_API_KEY: string;
     BETTER_AUTH_SECRET: string;
     GOOGLE_CLIENT_ID: string;
     GOOGLE_CLIENT_SECRET: string;
