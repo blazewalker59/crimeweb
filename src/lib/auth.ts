@@ -4,6 +4,7 @@ import { APIError } from "better-auth/api";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { tanstackStartCookies } from "better-auth/tanstack-start";
 import { db } from "@/db";
+import { isAllowed, parseAllowlist } from "@/lib/allowlist";
 
 /**
  * Auth for CrimeWeb v2 — Google sign-in restricted to an invite allowlist.
@@ -14,13 +15,9 @@ import { db } from "@/db";
  * mechanism. That is only defensible while the allowlist stays small.
  */
 
-function allowlist(): Set<string> {
-  return new Set(
-    (env.ALLOWLIST_EMAILS ?? "")
-      .split(",")
-      .map((e) => e.trim().toLowerCase())
-      .filter(Boolean),
-  );
+/** Whether `email` is on the invite list. Fails closed — see lib/allowlist. */
+export function isInvited(email: string | null | undefined): boolean {
+  return isAllowed(email, parseAllowlist(env.ALLOWLIST_EMAILS));
 }
 
 // Built per request: the D1 client is an I/O binding and must be created
@@ -43,8 +40,7 @@ export function createAuth() {
           // is enforced here — after Google resolves the email, before the
           // user row is created. A disallowed email never gets a row.
           before: async (newUser: { email: string }) => {
-            const allowed = allowlist();
-            if (allowed.size > 0 && !allowed.has(newUser.email.toLowerCase())) {
+            if (!isInvited(newUser.email)) {
               throw new APIError("FORBIDDEN", {
                 message: "This email is not on the CrimeWeb invite list.",
               });

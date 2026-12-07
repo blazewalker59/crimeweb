@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { desc, isNull, sql } from "drizzle-orm";
+import { requireUser } from "./auth";
 import { db } from "@/db";
 import { cases } from "@/db/schema";
 
@@ -14,6 +15,7 @@ import { cases } from "@/db/schema";
  * Merged-away cases are excluded; reads follow `merged_into`.
  */
 export const listCasesByHeat = createServerFn({ method: "GET" }).handler(async () => {
+  await requireUser();
   const rows = await db()
     .select({
       id: cases.id,

@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { and, eq, isNull, ne, sql } from "drizzle-orm";
-import { currentUser } from "./auth";
+import { requireUser } from "./auth";
 import { db } from "@/db";
 import { casePeople, cases, coverage, graphAudit, mediaItems, sources } from "@/db/schema";
 
@@ -45,12 +45,6 @@ export interface MergePair {
   sharedName: string;
   left: MergeCandidate;
   right: MergeCandidate;
-}
-
-async function requireUser() {
-  const user = await currentUser();
-  if (!user) throw new Error("Not signed in");
-  return user;
 }
 
 async function candidate(caseId: string): Promise<MergeCandidate | null> {
@@ -116,6 +110,7 @@ async function candidate(caseId: string): Promise<MergeCandidate | null> {
  */
 export const listMergeCandidates = createServerFn({ method: "GET" }).handler(
   async (): Promise<Array<MergePair>> => {
+    await requireUser();
     const rows = await db().all<{ nm: string; ids: string }>(sql`
       SELECT lower(cp.name) AS nm, group_concat(DISTINCT cp.case_id) AS ids
       FROM case_people cp
@@ -139,6 +134,7 @@ export const listMergeCandidates = createServerFn({ method: "GET" }).handler(
 
 export const listProvisionalCases = createServerFn({ method: "GET" }).handler(
   async (): Promise<Array<MergeCandidate>> => {
+    await requireUser();
     const rows = await db()
       .select({ id: cases.id })
       .from(cases)

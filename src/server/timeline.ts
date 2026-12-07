@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { desc, eq, isNull } from "drizzle-orm";
+import { requireUser } from "./auth";
 import { db } from "@/db";
 import { cases, coverage, mediaItems, sources } from "@/db/schema";
 
@@ -42,6 +43,7 @@ const iso = (d: Date | null) => (d ? d.toISOString().slice(0, 10) : null);
 export const listTimeline = createServerFn({ method: "GET" })
   .inputValidator((sourceId: string | undefined) => sourceId)
   .handler(async ({ data: sourceId }): Promise<Array<TimelineEvent>> => {
+    await requireUser();
     const rows = await db()
       .select({
         coverageId: coverage.id,

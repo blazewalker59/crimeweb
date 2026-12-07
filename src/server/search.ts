@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { sql } from "drizzle-orm";
+import { requireUser } from "./auth";
 import { db } from "@/db";
 
 /**
@@ -44,6 +45,7 @@ function toMatchQuery(raw: string): string | null {
 export const search = createServerFn({ method: "GET" })
   .inputValidator((q: string) => String(q))
   .handler(async ({ data }): Promise<{ cases: Array<CaseHit>; media: Array<MediaHit> }> => {
+    await requireUser();
     const match = toMatchQuery(data);
     if (!match) return { cases: [], media: [] };
     const d = db();
