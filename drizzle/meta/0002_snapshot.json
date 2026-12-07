@@ -105,12 +105,8 @@
           "name": "account_user_id_user_id_fk",
           "tableFrom": "account",
           "tableTo": "user",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -161,9 +157,7 @@
       "indexes": {
         "case_people_case_idx": {
           "name": "case_people_case_idx",
-          "columns": [
-            "case_id"
-          ],
+          "columns": ["case_id"],
           "isUnique": false
         }
       },
@@ -172,12 +166,8 @@
           "name": "case_people_case_id_cases_id_fk",
           "tableFrom": "case_people",
           "tableTo": "cases",
-          "columnsFrom": [
-            "case_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["case_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -231,12 +221,8 @@
           "name": "case_series_created_by_user_id_fk",
           "tableFrom": "case_series",
           "tableTo": "user",
-          "columnsFrom": [
-            "created_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["created_by"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -283,12 +269,8 @@
           "name": "case_series_members_series_id_case_series_id_fk",
           "tableFrom": "case_series_members",
           "tableTo": "case_series",
-          "columnsFrom": [
-            "series_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["series_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -296,12 +278,8 @@
           "name": "case_series_members_case_id_cases_id_fk",
           "tableFrom": "case_series_members",
           "tableTo": "cases",
-          "columnsFrom": [
-            "case_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["case_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -309,22 +287,15 @@
           "name": "case_series_members_added_by_user_id_fk",
           "tableFrom": "case_series_members",
           "tableTo": "user",
-          "columnsFrom": [
-            "added_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["added_by"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
         "case_series_members_series_id_case_id_pk": {
-          "columns": [
-            "series_id",
-            "case_id"
-          ],
+          "columns": ["series_id", "case_id"],
           "name": "case_series_members_series_id_case_id_pk"
         }
       },
@@ -453,24 +424,17 @@
       "indexes": {
         "cases_heat_idx": {
           "name": "cases_heat_idx",
-          "columns": [
-            "last_coverage_at",
-            "source_count_90d"
-          ],
+          "columns": ["last_coverage_at", "source_count_90d"],
           "isUnique": false
         },
         "cases_provisional_idx": {
           "name": "cases_provisional_idx",
-          "columns": [
-            "is_provisional"
-          ],
+          "columns": ["is_provisional"],
           "isUnique": false
         },
         "cases_merged_idx": {
           "name": "cases_merged_idx",
-          "columns": [
-            "merged_into"
-          ],
+          "columns": ["merged_into"],
           "isUnique": false
         }
       },
@@ -479,12 +443,8 @@
           "name": "cases_created_by_user_id_fk",
           "tableFrom": "cases",
           "tableTo": "user",
-          "columnsFrom": [
-            "created_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["created_by"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -577,24 +537,17 @@
       "indexes": {
         "coverage_case_idx": {
           "name": "coverage_case_idx",
-          "columns": [
-            "case_id"
-          ],
+          "columns": ["case_id"],
           "isUnique": false
         },
         "coverage_media_idx": {
           "name": "coverage_media_idx",
-          "columns": [
-            "media_item_id"
-          ],
+          "columns": ["media_item_id"],
           "isUnique": false
         },
         "coverage_status_idx": {
           "name": "coverage_status_idx",
-          "columns": [
-            "status",
-            "confidence"
-          ],
+          "columns": ["status", "confidence"],
           "isUnique": false
         }
       },
@@ -603,12 +556,8 @@
           "name": "coverage_media_item_id_media_items_id_fk",
           "tableFrom": "coverage",
           "tableTo": "media_items",
-          "columnsFrom": [
-            "media_item_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["media_item_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -616,12 +565,8 @@
           "name": "coverage_case_id_cases_id_fk",
           "tableFrom": "coverage",
           "tableTo": "cases",
-          "columnsFrom": [
-            "case_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["case_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -629,12 +574,8 @@
           "name": "coverage_series_id_case_series_id_fk",
           "tableFrom": "coverage",
           "tableTo": "case_series",
-          "columnsFrom": [
-            "series_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["series_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -642,12 +583,8 @@
           "name": "coverage_created_by_user_id_fk",
           "tableFrom": "coverage",
           "tableTo": "user",
-          "columnsFrom": [
-            "created_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["created_by"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -655,12 +592,8 @@
           "name": "coverage_reviewed_by_user_id_fk",
           "tableFrom": "coverage",
           "tableTo": "user",
-          "columnsFrom": [
-            "reviewed_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["reviewed_by"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -725,10 +658,7 @@
       "indexes": {
         "audit_entity_idx": {
           "name": "audit_entity_idx",
-          "columns": [
-            "entity_type",
-            "entity_id"
-          ],
+          "columns": ["entity_type", "entity_id"],
           "isUnique": false
         }
       },
@@ -737,12 +667,8 @@
           "name": "graph_audit_actor_id_user_id_fk",
           "tableFrom": "graph_audit",
           "tableTo": "user",
-          "columnsFrom": [
-            "actor_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["actor_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -871,24 +797,17 @@
       "indexes": {
         "media_released_idx": {
           "name": "media_released_idx",
-          "columns": [
-            "released_at"
-          ],
+          "columns": ["released_at"],
           "isUnique": false
         },
         "media_extraction_idx": {
           "name": "media_extraction_idx",
-          "columns": [
-            "extraction_status"
-          ],
+          "columns": ["extraction_status"],
           "isUnique": false
         },
         "media_tmdb_kind": {
           "name": "media_tmdb_kind",
-          "columns": [
-            "tmdb_id",
-            "kind"
-          ],
+          "columns": ["tmdb_id", "kind"],
           "isUnique": true
         }
       },
@@ -897,12 +816,8 @@
           "name": "media_items_source_id_sources_id_fk",
           "tableFrom": "media_items",
           "tableTo": "sources",
-          "columnsFrom": [
-            "source_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["source_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -974,9 +889,7 @@
       "indexes": {
         "session_token_unique": {
           "name": "session_token_unique",
-          "columns": [
-            "token"
-          ],
+          "columns": ["token"],
           "isUnique": true
         }
       },
@@ -985,12 +898,8 @@
           "name": "session_user_id_user_id_fk",
           "tableFrom": "session",
           "tableTo": "user",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -1049,9 +958,7 @@
       "indexes": {
         "sources_tmdb_id_unique": {
           "name": "sources_tmdb_id_unique",
-          "columns": [
-            "tmdb_id"
-          ],
+          "columns": ["tmdb_id"],
           "isUnique": true
         }
       },
@@ -1117,9 +1024,7 @@
       "indexes": {
         "user_email_unique": {
           "name": "user_email_unique",
-          "columns": [
-            "email"
-          ],
+          "columns": ["email"],
           "isUnique": true
         }
       },
@@ -1159,12 +1064,8 @@
           "name": "user_media_state_user_id_user_id_fk",
           "tableFrom": "user_media_state",
           "tableTo": "user",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -1172,22 +1073,15 @@
           "name": "user_media_state_media_item_id_media_items_id_fk",
           "tableFrom": "user_media_state",
           "tableTo": "media_items",
-          "columnsFrom": [
-            "media_item_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["media_item_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
         "user_media_state_user_id_media_item_id_pk": {
-          "columns": [
-            "user_id",
-            "media_item_id"
-          ],
+          "columns": ["user_id", "media_item_id"],
           "name": "user_media_state_user_id_media_item_id_pk"
         }
       },
@@ -1226,12 +1120,8 @@
           "name": "user_settings_user_id_user_id_fk",
           "tableFrom": "user_settings",
           "tableTo": "user",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -1337,12 +1227,8 @@
           "name": "watchlist_user_id_user_id_fk",
           "tableFrom": "watchlist",
           "tableTo": "user",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -1350,22 +1236,15 @@
           "name": "watchlist_case_id_cases_id_fk",
           "tableFrom": "watchlist",
           "tableTo": "cases",
-          "columnsFrom": [
-            "case_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["case_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
         "watchlist_user_id_case_id_pk": {
-          "columns": [
-            "user_id",
-            "case_id"
-          ],
+          "columns": ["user_id", "case_id"],
           "name": "watchlist_user_id_case_id_pk"
         }
       },
