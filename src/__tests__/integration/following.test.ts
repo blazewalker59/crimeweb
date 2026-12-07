@@ -68,6 +68,7 @@ async function telling(
 
 beforeEach(async () => {
   for (const t of [
+    "user_story_settings",
     "user_settings",
     "watchlist",
     "user_media_state",
@@ -156,15 +157,51 @@ describe("the spoiler shield settings", () => {
     expect(await loadShieldDefault(d, "bob")).toBe(true);
   });
 
-  it("saves a per-story override only on a followed story", async () => {
-    expect(await setStoryShield(d, "alice", "c1", false)).toBe(false);
+  it("saves a per-story setting on a story the reader doesn't follow, and keeps it", async () => {
+    await setStoryShield(d, "alice", "c1", false);
+    expect(readerFor(await loadReaderContext(d, "alice"), "c1").shield).toBe(false);
+    // Following and unfollowing leave it alone.
     await follow(d, "alice", "c1");
-    expect(await setStoryShield(d, "alice", "c1", false)).toBe(true);
-    const ctx = await loadReaderContext(d, "alice");
-    expect(readerFor(ctx, "c1").shield).toBe(false);
+    await unfollow(d, "alice", "c1");
+    expect(readerFor(await loadReaderContext(d, "alice"), "c1").shield).toBe(false);
+    // Private to the reader.
+    expect(readerFor(await loadReaderContext(d, "bob"), "c1").shield).toBe(true);
     // Back to inheriting the user's own setting.
     await setStoryShield(d, "alice", "c1", null);
     expect(readerFor(await loadReaderContext(d, "alice"), "c1").shield).toBe(true);
+  });
+
+  it("migration 0005 carries settings saved on the follow across", async () => {
+    await follow(d, "alice", "c1");
+    await follow(d, "bob", "c1");
+    await env.DB.prepare(
+      `UPDATE watchlist SET spoiler_shield = 0 WHERE user_id = 'alice' AND case_id = 'c1'`,
+    ).run();
+    const migration = env.TEST_MIGRATIONS.find((m) => m.name.startsWith("0005_"))!;
+    const copy = migration.queries.find((q) => q.includes("INSERT INTO `user_story_settings`"))!;
+    await env.DB.prepare(copy).run();
+    const copied = await env.DB.prepare(
+      `SELECT user_id, case_id, spoiler_shield FROM user_story_settings`,
+    ).all();
+    expect(copied.results).toEqual([{ user_id: "alice", case_id: "c1", spoiler_shield: 0 }]);
+  });
+
+  it("still honours a setting saved on the follow before 0005, until it is replaced", async () => {
+    await follow(d, "alice", "c1");
+    await env.DB.prepare(
+      `UPDATE watchlist SET spoiler_shield = 0 WHERE user_id = 'alice' AND case_id = 'c1'`,
+    ).run();
+    expect(readerFor(await loadReaderContext(d, "alice"), "c1").shield).toBe(false);
+    await setStoryShield(d, "alice", "c1", true);
+    expect(readerFor(await loadReaderContext(d, "alice"), "c1").shield).toBe(true);
+    await setStoryShield(d, "alice", "c1", null);
+    expect(readerFor(await loadReaderContext(d, "alice"), "c1").shield).toBe(true);
+    const [row] = (
+      await env.DB.prepare(`SELECT spoiler_shield FROM watchlist WHERE user_id = 'alice'`).all<{
+        spoiler_shield: number | null;
+      }>()
+    ).results;
+    expect(row.spoiler_shield).toBeNull();
   });
 
   it("resolves visit override, then story setting, then the user's own", async () => {

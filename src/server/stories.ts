@@ -62,7 +62,7 @@ export interface StoryPage {
     }>;
     waves: Array<Wave>;
   };
-  /** The saved per-story setting (null inherits), and the user's own. */
+  /** The saved per-story setting (null inherits), followed or not, and the user's own. */
   storyShield: boolean | null;
   shieldDefault: boolean;
   /** True when this visit's shield came from `?shield=` rather than a setting. */
@@ -132,7 +132,7 @@ export const getStory = createServerFn({ method: "GET" })
           ),
           waves: storyWaves,
         },
-        storyShield: ctx.follows.get(live)?.spoilerShield ?? null,
+        storyShield: ctx.storyShields.get(live) ?? null,
         shieldDefault: ctx.shieldDefault,
         visitOverride: override !== undefined,
       },
@@ -237,7 +237,7 @@ export const setTellingWatched = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
-/** Save the shield for one followed Story; null goes back to the default. */
+/** Save the shield for one Story, followed or not; null goes back to the default. */
 export const setStoryShieldFn = createServerFn({ method: "POST" })
   .validator((input: { caseId: string; shield: boolean | null }) => ({
     caseId: caseIdInput(input.caseId),
@@ -245,8 +245,11 @@ export const setStoryShieldFn = createServerFn({ method: "POST" })
   }))
   .handler(async ({ data }) => {
     const user = await requireUser();
-    const saved = await setStoryShield(db(), user.id, data.caseId, data.shield);
-    return { saved };
+    const d = db();
+    const live = await resolveCaseId(d, data.caseId);
+    if (live === null) throw new Error("No such story");
+    await setStoryShield(d, user.id, live, data.shield);
+    return { saved: true };
   });
 
 export const setShieldDefaultFn = createServerFn({ method: "POST" })

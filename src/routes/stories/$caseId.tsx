@@ -177,13 +177,11 @@ function ShieldBar({ page, onSet }: { page: StoryPage; onSet: (on: boolean | nul
         </p>
         <p className="mt-1.5 mb-0 text-xs text-bone-3">
           {page.visitOverride
-            ? story.following
-              ? "For this visit only."
-              : "For this visit only — follow the story to keep a setting for it."
+            ? "For this visit only — from the link you followed."
             : inherited
               ? `Following your own setting (shield ${page.shieldDefault ? "on" : "off"} everywhere).`
               : "Saved for this story."}
-          {!inherited && story.following && (
+          {!inherited && (
             <>
               {" "}
               <button
@@ -279,19 +277,13 @@ function StoryRoute() {
     if (story.following) void markStorySeen({ data: story.id }).catch(() => {});
   }, [story.id, story.following]);
 
-  const setShield = (on: boolean | null) => {
-    if (story.following) {
-      void run("shield", async () => {
-        await setStoryShieldFn({ data: { caseId: story.id, shield: on } });
-        if (page.visitOverride) await navigate({ search: {}, replace: true });
-      });
-    } else {
-      void navigate({
-        search: on === null ? {} : { shield: on ? "on" : "off" },
-        replace: true,
-      });
-    }
-  };
+  // Saved per story, followed or not. A `?shield=` link is a one-visit
+  // override; choosing a setting here replaces it.
+  const setShield = (on: boolean | null) =>
+    void run("shield", async () => {
+      await setStoryShieldFn({ data: { caseId: story.id, shield: on } });
+      if (page.visitOverride) await navigate({ search: {}, replace: true });
+    });
 
   const toggleFollow = () =>
     void run("follow", () =>

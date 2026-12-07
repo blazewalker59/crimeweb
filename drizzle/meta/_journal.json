@@ -36,6 +36,13 @@
       "when": 1796615642743,
       "tag": "0004_story_narration",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1796616211190,
+      "tag": "0005_story_settings",
+      "breakpoints": true
     }
   ]
 }

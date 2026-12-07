@@ -389,3 +389,24 @@ export const aiUsage = sqliteTable(
   },
   (t) => [primaryKey({ columns: [t.day, t.purpose] })],
 );
+
+/**
+ * A reader's settings for one Story, followed or not. Until 0005 the
+ * per-story shield lived on `watchlist`, so a Story you didn't follow had
+ * nowhere to keep it; the migration copied those values here. Every column
+ * is nullable: null inherits the user's own setting.
+ */
+export const userStorySettings = sqliteTable(
+  "user_story_settings",
+  {
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    caseId: text("case_id")
+      .notNull()
+      .references(() => cases.id, { onDelete: "cascade" }),
+    spoilerShield: integer("spoiler_shield", { mode: "boolean" }),
+    updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.caseId] })],
+);

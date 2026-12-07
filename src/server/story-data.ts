@@ -13,6 +13,7 @@ import {
   storyNarration,
   userMediaState,
   userSettings,
+  userStorySettings,
   watchlist,
 } from "@/db/schema";
 
@@ -154,13 +155,15 @@ export interface FollowRow {
 export interface ReaderContext {
   watched: Set<string>;
   follows: Map<string, FollowRow>;
+  /** Per-story shield settings, followed or not (user_story_settings). */
+  storyShields: Map<string, boolean>;
   /** The user's own shield setting; true when they never changed it. */
   shieldDefault: boolean;
 }
 
-/** Everything private to one reader, in three small queries. */
+/** Everything private to one reader, in four small queries. */
 export async function loadReaderContext(d: Db, userId: string): Promise<ReaderContext> {
-  const [watchedRows, followRows, settings] = await Promise.all([
+  const [watchedRows, followRows, settings, storyRows] = await Promise.all([
     d
       .select({ mediaId: userMediaState.mediaItemId })
       .from(userMediaState)
@@ -178,10 +181,24 @@ export async function loadReaderContext(d: Db, userId: string): Promise<ReaderCo
       .select({ spoilerShield: userSettings.spoilerShield })
       .from(userSettings)
       .where(eq(userSettings.userId, userId)),
+    d
+      .select({ caseId: userStorySettings.caseId, spoilerShield: userStorySettings.spoilerShield })
+      .from(userStorySettings)
+      .where(eq(userStorySettings.userId, userId)),
   ]);
+  const storyShields = new Map<string, boolean>();
+  // Before 0005 the setting lived on the follow; a value written there by
+  // the previous Worker during a deploy still counts until it is replaced.
+  for (const f of followRows)
+    if (f.spoilerShield !== null) storyShields.set(f.caseId, f.spoilerShield);
+  for (const r of storyRows) {
+    if (r.spoilerShield === null) storyShields.delete(r.caseId);
+    else storyShields.set(r.caseId, r.spoilerShield);
+  }
   return {
     watched: new Set(watchedRows.map((r) => r.mediaId)),
     follows: new Map(followRows.map((r) => [r.caseId, r])),
+    storyShields,
     shieldDefault: settings[0]?.spoilerShield ?? true,
   };
 }
@@ -189,9 +206,9 @@ export async function loadReaderContext(d: Db, userId: string): Promise<ReaderCo
 /**
  * One reader's state for one Story.
  *
- * The shield is, in order: a one-off override for this visit (the toggle on a
- * Story you don't follow), the per-story setting saved with the follow, then
- * the user's own setting.
+ * The shield is, in order: a one-off override for this visit (`?shield=` in a
+ * shared link), the reader's saved setting for this Story — followed or not —
+ * then the user's own setting.
  */
 export function readerFor(
   ctx: ReaderContext,
@@ -207,7 +224,7 @@ export function readerFor(
           lastSeenAt: followRow.lastSeenAt ? iso(followRow.lastSeenAt) : null,
         }
       : null,
-    shield: visitOverride ?? followRow?.spoilerShield ?? ctx.shieldDefault,
+    shield: visitOverride ?? ctx.storyShields.get(caseId) ?? ctx.shieldDefault,
   };
 }
 
@@ -250,21 +267,29 @@ export async function setWatched(
 }
 
 /**
- * Save a per-story shield setting. Only a followed Story has somewhere to keep
- * it; returns false when the reader does not follow it.
+ * Save a per-story shield setting, whether or not the reader follows the
+ * Story; null goes back to the user's own setting. It outlives an unfollow.
  */
 export async function setStoryShield(
   d: Db,
   userId: string,
   caseId: string,
   shield: boolean | null,
-): Promise<boolean> {
-  const updated = await d
-    .update(watchlist)
-    .set({ spoilerShield: shield })
-    .where(and(eq(watchlist.userId, userId), eq(watchlist.caseId, caseId)))
-    .returning({ caseId: watchlist.caseId });
-  return updated.length > 0;
+): Promise<void> {
+  const now = nowDate();
+  await d
+    .insert(userStorySettings)
+    .values({ userId, caseId, spoilerShield: shield, updatedAt: now })
+    .onConflictDoUpdate({
+      target: [userStorySettings.userId, userStorySettings.caseId],
+      set: { spoilerShield: shield, updatedAt: now },
+    });
+  // Clear the pre-0005 copy too, so "use my setting" really does.
+  if (shield === null)
+    await d
+      .update(watchlist)
+      .set({ spoilerShield: null })
+      .where(and(eq(watchlist.userId, userId), eq(watchlist.caseId, caseId)));
 }
 
 export async function setShieldDefault(d: Db, userId: string, shield: boolean): Promise<void> {
