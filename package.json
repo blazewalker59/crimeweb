@@ -29,7 +29,6 @@
     "@tanstack/react-devtools": "^0.7.0",
     "@tanstack/react-router": "^1.132.0",
     "@tanstack/react-router-devtools": "^1.132.0",
-    "@tanstack/react-router-ssr-query": "^1.131.7",
     "@tanstack/react-start": "^1.132.0",
     "@tanstack/router-plugin": "^1.132.0",
     "better-auth": "^1.6.27",
@@ -37,7 +36,6 @@
     "lucide-react": "^0.561.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
-    "string-similarity": "^4.0.4",
     "tailwindcss": "^4.1.18"
   },
   "devDependencies": {
@@ -50,7 +48,6 @@
     "@types/node": "^22.10.2",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
-    "@types/string-similarity": "^4.0.2",
     "@vitejs/plugin-react": "^6.0.1",
     "drizzle-kit": "^0.31.10",
     "eslint": "^9.39.0",
@@ -60,7 +57,6 @@
     "typescript": "^5.7.2",
     "vite": "^8.0.8",
     "vitest": "^4",
-    "web-vitals": "^5.1.0",
     "wrangler": "^4.76.0"
   },
   "trustedDependencies": [

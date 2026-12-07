@@ -11,7 +11,7 @@ import { useState } from "react";
 import { ChevronDown, Radio } from "lucide-react";
 import type { TimelineSibling } from "@/server/timeline";
 import { Loading } from "@/components/common";
-import { TMDbClient } from "@/lib/tmdb";
+import { stillUrl } from "@/lib/tmdb";
 import { currentUser } from "@/server/auth";
 import { listSources } from "@/server/sources";
 import { listTimeline } from "@/server/timeline";
@@ -48,7 +48,7 @@ const fmt = (d: string | null) =>
  * gets the source name on a muted tile rather than a hole in the rail.
  */
 function Thumb({ stillPath, sourceName }: { stillPath: string | null; sourceName: string }) {
-  const url = TMDbClient.getStillUrl(stillPath, "w185");
+  const url = stillUrl(stillPath, "w185");
   if (!url) {
     return (
       <div
