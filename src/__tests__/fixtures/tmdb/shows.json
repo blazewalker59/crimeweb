@@ -1,0 +1,107 @@
+{
+  "64439": {
+    "id": 64439,
+    "name": "Making a Murderer",
+    "type": "Documentary",
+    "status": "Ended",
+    "original_language": "en",
+    "overview": "Filmed over 10 years, this real-life thriller follows a DNA exoneree who, while exposing police corruption, becomes a suspect in a grisly new crime.",
+    "genres": [
+      { "id": 99, "name": "Documentary" },
+      { "id": 80, "name": "Crime" }
+    ],
+    "networks": [{ "id": 213, "name": "Netflix" }],
+    "number_of_episodes": 20,
+    "seasons": [
+      { "season_number": 1, "episode_count": 10, "air_date": "2015-12-18" },
+      { "season_number": 2, "episode_count": 10, "air_date": "2018-10-19" }
+    ]
+  },
+  "26101": {
+    "id": 26101,
+    "name": "The Keepers",
+    "type": "Miniseries",
+    "status": "Ended",
+    "original_language": "en",
+    "overview": "This docuseries examines the decades-old murder of Sister Catherine Cesnik and its suspected link to a priest accused of abuse.",
+    "genres": [{ "id": 99 }, { "id": 9648 }, { "id": 80 }],
+    "networks": [{ "id": 213, "name": "Netflix" }],
+    "number_of_episodes": 7,
+    "seasons": [{ "season_number": 1, "episode_count": 7, "air_date": "2017-05-19" }]
+  },
+  "206816": {
+    "id": 206816,
+    "name": "Death in the Dorms",
+    "type": "Miniseries",
+    "status": "Returning Series",
+    "original_language": "en",
+    "overview": "These are the stories of the kind of danger that no college student is ever prepared for: a life cut short just when it was getting started, not by accident but by murder.",
+    "genres": [{ "id": 99 }, { "id": 80 }],
+    "networks": [{ "id": 453, "name": "Hulu" }],
+    "number_of_episodes": 12,
+    "seasons": [
+      { "season_number": 1, "episode_count": 6, "air_date": "2023-01-05" },
+      { "season_number": 2, "episode_count": 6, "air_date": "2024-01-04" }
+    ]
+  },
+  "87600": {
+    "id": 87600,
+    "name": "The Disappearance of Madeleine McCann",
+    "type": "Documentary",
+    "status": "Ended",
+    "original_language": "en",
+    "overview": "The documentary takes a detailed look at the disappearance of 3-year-old Madeleine McCann, who vanished while on holiday with her family.",
+    "genres": [{ "id": 80 }, { "id": 99 }],
+    "networks": [{ "id": 213, "name": "Netflix" }],
+    "number_of_episodes": 8,
+    "seasons": [{ "season_number": 1, "episode_count": 8, "air_date": "2019-03-15" }]
+  },
+  "135134": {
+    "id": 135134,
+    "name": "Wild Crime",
+    "type": "Documentary",
+    "status": "Returning Series",
+    "original_language": "en",
+    "overview": "Eighty-five million acres make up the National Park System, and only 33 special agents nationwide are responsible for investigating crimes that occur on this public land.",
+    "genres": [{ "id": 99 }, { "id": 80 }],
+    "networks": [{ "id": 453, "name": "Hulu" }],
+    "number_of_episodes": 12,
+    "seasons": [
+      { "season_number": 1, "episode_count": 4, "air_date": "2021-09-28" },
+      { "season_number": 2, "episode_count": 4, "air_date": "2022-12-08" },
+      { "season_number": 3, "episode_count": 4, "air_date": "2024-04-17" }
+    ]
+  },
+  "11105": {
+    "id": 11105,
+    "name": "Forensic Files",
+    "type": "Documentary",
+    "status": "Ended",
+    "original_language": "en",
+    "overview": "Real crimes, disease outbreaks and accidents around the world are solved by experts using scientific laboratory analysis.",
+    "genres": [{ "id": 80 }, { "id": 99 }],
+    "networks": [{ "id": 84, "name": "TLC" }],
+    "number_of_episodes": 400,
+    "seasons": [
+      { "season_number": 0, "episode_count": 7 },
+      { "season_number": 12, "episode_count": 30, "air_date": "2007-01-01" },
+      { "season_number": 13, "episode_count": 50, "air_date": "2008-01-01" },
+      { "season_number": 14, "episode_count": 21, "air_date": "2010-01-01" }
+    ]
+  },
+  "122196": {
+    "id": 122196,
+    "name": "The Staircase",
+    "type": "Miniseries",
+    "status": "Ended",
+    "original_language": "en",
+    "overview": "An exploration of the life of Michael Peterson, his sprawling North Carolina family, and the suspicious death of his wife, Kathleen Peterson.",
+    "genres": [
+      { "id": 18, "name": "Drama" },
+      { "id": 80, "name": "Crime" }
+    ],
+    "networks": [{ "id": 3186, "name": "HBO Max" }],
+    "number_of_episodes": 8,
+    "seasons": [{ "season_number": 1, "episode_count": 8, "air_date": "2022-05-05" }]
+  }
+}

@@ -18,6 +18,11 @@ const fetch = createStartHandler(defaultStreamHandler);
 /** Must match the weekly entry in wrangler.toml [triggers]. */
 const WEEKLY_CRON = "0 7 * * 1";
 
+/** Must match the drain entry in wrangler.toml [triggers]: extraction only,
+ *  no TMDb. Each cron invocation gets its own D1-query and subrequest limits,
+ *  so a backlog (a new catalogue's back catalogue) drains in days, not weeks. */
+const DRAIN_CRON = "30 */4 * * *";
+
 export default {
   fetch,
 
@@ -26,45 +31,66 @@ export default {
   scheduled(controller: ScheduledController, env: Cloudflare.Env, ctx: ExecutionContext) {
     ctx.waitUntil(
       (async () => {
-        if (!env.TMDB_API_KEY) {
-          console.error("[ingest] TMDB_API_KEY missing; skipping refresh");
-          return;
-        }
-        // Discovery is weekly and much broader than refresh, so it runs on
-        // its own cron rather than every day.
-        if (controller.cron === WEEKLY_CRON) {
-          const disc = await discover(env.TMDB_API_KEY);
-          console.log(
-            `[discover] queries=${disc.queriesRun} seen=${disc.resultsSeen} ` +
-              `sources+=${disc.sourcesAdded} films+=${disc.filmsAdded}`,
-          );
-          // A discover query returning nothing is a signal: TMDb fails open, so
-          // a 200 with no results usually means the filter stopped matching.
-          if (disc.emptyQueries.length > 0) {
-            console.warn(`[discover] queries returned nothing: ${disc.emptyQueries.join("; ")}`);
+        if (controller.cron !== DRAIN_CRON) {
+          if (!env.TMDB_API_KEY) {
+            console.error("[ingest] TMDB_API_KEY missing; skipping refresh");
+            return;
           }
-        }
+          // Discovery is weekly and much broader than refresh, so it runs on
+          // its own cron rather than every day.
+          if (controller.cron === WEEKLY_CRON) {
+            const disc = await discover(env.TMDB_API_KEY);
+            console.log(
+              `[discover] queries=${disc.queriesRun} seen=${disc.resultsSeen} ` +
+                `sources+=${disc.sourcesAdded} films+=${disc.filmsAdded} ` +
+                `deferred=${disc.deferred} tmdb=${disc.tmdbCalls}` +
+                (disc.budgetExhausted ? " (budget spent)" : ""),
+            );
+            // What the guardrails kept out, by reason — the place to look if a
+            // real true crime title never shows up.
+            console.log(`[discover] rejected ${JSON.stringify(disc.rejected)}`);
+            // A discover query returning nothing is a signal: TMDb fails open,
+            // so a 200 with no results usually means the filter stopped matching.
+            if (disc.emptyQueries.length > 0) {
+              console.warn(`[discover] queries returned nothing: ${disc.emptyQueries.join("; ")}`);
+            }
+          }
 
-        const report = await refreshEpisodes(env.TMDB_API_KEY);
-        console.log(
-          `[ingest] seeded=${report.sourcesSeeded} seen=${report.episodesSeen} ` +
-            `inserted=${report.episodesInserted} pending=${await pendingCount()}`,
-        );
-        // Surfaced rather than swallowed: a curated Source returning nothing
-        // usually means its TMDb id went stale, not that it aired nothing.
-        if (report.emptySources.length > 0) {
-          console.warn(`[ingest] sources returned no episodes: ${report.emptySources.join(", ")}`);
+          const report = await refreshEpisodes(env.TMDB_API_KEY);
+          console.log(
+            `[ingest] catalogue=v${report.catalogueVersion} seeded=${report.sourcesSeeded} ` +
+              `updated=${report.sourcesUpdated} walked=${report.sourcesWalked} ` +
+              `skipped=${report.sourcesSkipped} seen=${report.episodesSeen} ` +
+              `inserted=${report.episodesInserted} films=${report.filmsInserted} ` +
+              `tmdb=${report.tmdbCalls}` +
+              (report.budgetExhausted ? " (budget spent; resumes next run)" : "") +
+              ` pending=${await pendingCount()}`,
+          );
+          // Surfaced rather than swallowed: a Source returning nothing on its
+          // first walk usually means its TMDb id went stale.
+          if (report.emptySources.length > 0) {
+            console.warn(
+              `[ingest] sources returned no episodes: ${report.emptySources.join(", ")}`,
+            );
+          }
+          if (report.rejectedSources.length > 0) {
+            console.warn(
+              `[ingest] discovered sources failing guardrails (not ingested): ` +
+                report.rejectedSources.join("; "),
+            );
+          }
+          for (const e of report.errors) console.error(`[ingest] ${e}`);
         }
-        for (const e of report.errors) console.error(`[ingest] ${e}`);
 
         // Phase 3: drain a bounded batch of pending items through the LLM.
         // Whatever is left stays pending for the next run.
         const ex = await extractPending();
         console.log(
-          `[extract] processed=${ex.processed} failed=${ex.failed} ` +
+          `[extract] processed=${ex.processed} llm=${ex.llmCalls} failed=${ex.failed} ` +
             `cases=${ex.casesCreated} provisional=${ex.provisional} ` +
             `confirmed=${ex.coverageConfirmed} proposed=${ex.coverageProposed} ` +
-            `dupes=${ex.duplicatesFlagged} remaining=${await pendingCount()}`,
+            `inherited=${ex.inherited} dupes=${ex.duplicatesFlagged} ` +
+            `remaining=${await pendingCount()}`,
         );
 
         // Phase 3b: Heat inputs. source_count_90d is a sliding window, so it

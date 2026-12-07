@@ -24,7 +24,7 @@ Reader-facing surfaces (Stories, the shelf, Broke Wide, The Reel) must not
 render a telling's title or synopsis from a raw row. Build the Story with
 `buildStory()` (src/lib/story.ts) and render its `Redacted` values with
 `<Redacted>` — redaction happens on the server so sealed words never ship. The
-Cutting Room and search are uncut on purpose. See ADR-0005.
+Cutting Room and search are uncut on purpose. See ADR-0006.
 
 ## Testing
 
@@ -33,6 +33,15 @@ Cutting Room and search are uncut on purpose. See ADR-0005.
   workerd, applying the same `./drizzle` migrations wrangler applies to
   production. Use it for anything touching SQL: CHECK constraints, FTS
   triggers, and SQLite functions are invisible to a fake.
+- `bun run ingest:dry-run` reports what the curated catalogue
+  (`src/server/ingest/catalogue.ts`) would ingest — per-Source Tellings, model
+  and TMDb calls, likely matches to existing Cases — from recorded TMDb data
+  and the local D1. It writes nothing and needs no keys; `--live` re-reads
+  TMDb with `TMDB_API_KEY`. Adding a catalogue entry means verifying its TMDb
+  id and recording it in `docs/research/curated-catalogue.verified.json`
+  (see `docs/research/curated-catalogue.md`); the unit suite enforces it.
+- Ingest tests never call TMDb or Workers AI: TMDb is faked from
+  `src/__tests__/fixtures/tmdb/`, and extraction takes an injected model.
 - Ingest runs on cron; there is no manual fetch script. To exercise it locally,
   `wrangler dev --test-scheduled` then POST `/cdn-cgi/handler/scheduled`.
   **Workers AI has no local implementation** — use plain `wrangler dev`, since

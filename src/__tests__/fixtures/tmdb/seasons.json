@@ -1,0 +1,145 @@
+{
+  "_synthetic": "Episode ids are invented; Making a Murderer part 1 titles are the real ones, other titles are placeholders. Trimmed to a few episodes per season.",
+  "64439/1": [
+    {
+      "id": 9064001,
+      "name": "Eighteen Years Lost",
+      "overview": "In 1985, Steven Avery is convicted of sexual assault and attempted murder. DNA evidence exonerates him 18 years later.",
+      "air_date": "2015-12-18",
+      "season_number": 1,
+      "episode_number": 1,
+      "still_path": null
+    },
+    {
+      "id": 9064002,
+      "name": "Turning the Tables",
+      "overview": "Avery files a lawsuit against Manitowoc County. Photographer Teresa Halbach goes missing.",
+      "air_date": "2015-12-18",
+      "season_number": 1,
+      "episode_number": 2,
+      "still_path": null
+    },
+    {
+      "id": 9064003,
+      "name": "Plight of the Accused",
+      "overview": "Brendan Dassey, Avery's nephew, confesses under questioning.",
+      "air_date": "2015-12-18",
+      "season_number": 1,
+      "episode_number": 3,
+      "still_path": null
+    }
+  ],
+  "64439/2": [
+    {
+      "id": 9064011,
+      "name": "Part 2, Episode 1",
+      "overview": "Kathleen Zellner takes on Steven Avery's case.",
+      "air_date": "2018-10-19",
+      "season_number": 2,
+      "episode_number": 1,
+      "still_path": null
+    },
+    {
+      "id": 9064012,
+      "name": "Part 2, Episode 2",
+      "overview": "Brendan Dassey's appeal reaches the federal courts.",
+      "air_date": "2018-10-19",
+      "season_number": 2,
+      "episode_number": 2,
+      "still_path": null
+    },
+    {
+      "id": 9064099,
+      "name": "Episode 11",
+      "overview": null,
+      "air_date": "2099-01-01",
+      "season_number": 2,
+      "episode_number": 11,
+      "still_path": null
+    }
+  ],
+  "135134/1": [
+    {
+      "id": 9135101,
+      "name": "Episode 1",
+      "overview": "Sherri Miller and Jim Kwasnik vanish on a camping trip in the Rocky Mountains.",
+      "air_date": "2021-09-28",
+      "season_number": 1,
+      "episode_number": 1,
+      "still_path": null
+    },
+    {
+      "id": 9135102,
+      "name": "Episode 2",
+      "overview": "Investigators search for the missing couple.",
+      "air_date": "2021-09-28",
+      "season_number": 1,
+      "episode_number": 2,
+      "still_path": null
+    }
+  ],
+  "135134/2": [
+    {
+      "id": 9135201,
+      "name": "Episode 1",
+      "overview": "Four women are murdered near Yosemite National Park in 1999.",
+      "air_date": "2022-12-08",
+      "season_number": 2,
+      "episode_number": 1,
+      "still_path": null
+    },
+    {
+      "id": 9135202,
+      "name": "Episode 2",
+      "overview": "Cary Stayner confesses.",
+      "air_date": "2022-12-08",
+      "season_number": 2,
+      "episode_number": 2,
+      "still_path": null
+    }
+  ],
+  "135134/3": [
+    {
+      "id": 9135301,
+      "name": "Episode 1",
+      "overview": "Eleven skulls are found in a remote canyon.",
+      "air_date": "2024-04-17",
+      "season_number": 3,
+      "episode_number": 1,
+      "still_path": null
+    }
+  ],
+  "11105/12": [
+    {
+      "id": 9111201,
+      "name": "Season 12 Episode",
+      "overview": "A 2007 case.",
+      "air_date": "2007-03-01",
+      "season_number": 12,
+      "episode_number": 1,
+      "still_path": null
+    }
+  ],
+  "11105/13": [
+    {
+      "id": 9111301,
+      "name": "Season 13 Episode",
+      "overview": "A 2008 case.",
+      "air_date": "2008-03-01",
+      "season_number": 13,
+      "episode_number": 1,
+      "still_path": null
+    }
+  ],
+  "11105/14": [
+    {
+      "id": 9111401,
+      "name": "Season 14 Episode",
+      "overview": "A 2010 case.",
+      "air_date": "2010-03-01",
+      "season_number": 14,
+      "episode_number": 1,
+      "still_path": null
+    }
+  ]
+}

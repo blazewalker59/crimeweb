@@ -2,7 +2,7 @@
 
 A true crime tracker built around **cases** rather than releases. It surfaces which criminal cases are being covered right now across television and streaming, and cross-references coverage of the same case between sources.
 
-Readers meet each Case as a **Story** told in **Chapters** by **Tellings** (ADR-0005). The model below keeps the Case vocabulary. The UI uses the Story vocabulary, listed under _Stories_. Each Story term maps to exactly one model term, so the two never disagree about what a thing is.
+Readers meet each Case as a **Story** told in **Chapters** by **Tellings** (ADR-0006). The model below keeps the Case vocabulary. The UI uses the Story vocabulary, listed under _Stories_. Each Story term maps to exactly one model term, so the two never disagree about what a thing is.
 
 ## Language
 
@@ -10,7 +10,7 @@ Readers meet each Case as a **Story** told in **Chapters** by **Tellings** (ADR-
 
 **Case**:
 A single criminal incident — one criminal event, regardless of how many victims or perpetrators it involved. The Menendez killings are one Case; a serial killer's eight separate attacks are eight Cases.
-_Avoid_: crime, incident, matter. In the UI a Case is called a **Story**: the same thing, not a looser one. See ADR-0001 and ADR-0005.
+_Avoid_: crime, incident, matter. In the UI a Case is called a **Story**: the same thing, not a looser one. See ADR-0001 and ADR-0006.
 
 **Case Series**:
 A named grouping of Cases understood as one subject — the Gilgo Beach murders, the Zodiac killings. Exists so linked incidents can be surfaced as one thing without a known perpetrator to join them on.
@@ -35,8 +35,20 @@ The relationship asserting that a Media Item is about a Case or a Case Series. C
 _Avoid_: match, related episode, link, association
 
 **Source**:
-The programme or outlet a Media Item comes from — Dateline, 20/20, Netflix.
+The programme or outlet a Media Item comes from — Dateline, Forensic Files, a docuseries such as Making a Murderer. Documentary films share one Source, Documentary films.
 _Avoid_: show, network, provider, publisher
+
+**Case Scope**:
+How a Source's Media Items map onto Cases: per episode (Dateline, anthologies, films), per season, or per series (a single-case docuseries, whose every episode covers one Case). See ADR-0005.
+_Avoid_: granularity, mode, format
+
+**Docuseries**:
+A Source that tells one Case across many episodes — Case Scope `series` (or `season`, when each season is its own Case). Resolved once for the whole series, not episode by episode.
+_Avoid_: limited series, miniseries (TMDb's labels, which also cover anthologies)
+
+**Curated Catalogue**:
+The versioned, hand-verified list of Sources and documentary films that ingest always covers, whatever discovery finds. A floor, not a ceiling.
+_Avoid_: seed list, whitelist, allowlist
 
 ### Surfacing
 
@@ -69,16 +81,16 @@ The surface that reads each recent Convergence as a relay (Lead Source, then eac
 _Avoid_: digest, trending, alerts
 
 **Case dossier**:
-Superseded by the **Story** page (ADR-0005). Its coverage lanes live on at the foot of that page as **the case file**.
+Superseded by the **Story** page (ADR-0006). Its coverage lanes live on at the foot of that page as **the case file**.
 
-### Stories (the reader's vocabulary, ADR-0005)
+### Stories (the reader's vocabulary, ADR-0006)
 
 **Story**:
 A Case as the reader meets it: told in Chapters, by Tellings, in a watch order. It has the same identity as its Case. Two tellings of one incident are one Story.
 _Avoid_: case (in the UI), saga, arc, thread
 
 **Telling**:
-A Media Item, seen as one programme's telling of part of a Story. It opens on one Chapter and reaches another.
+A Media Item, seen as one programme's telling of part of a Story. It opens on one Chapter and reaches another. Each episode of a Docuseries is a Telling; the Docuseries keeps them in episode order and is still one programme. A documentary film is a single Telling.
 _Avoid_: episode, coverage, version
 
 **Chapter**:
