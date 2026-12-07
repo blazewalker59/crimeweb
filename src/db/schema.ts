@@ -82,6 +82,23 @@ export const sources = sqliteTable("sources", {
   // Curated seed sources are a permanent floor; discovery never drops them.
   isCurated: integer("is_curated", { mode: "boolean" }).notNull().default(false),
   createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+
+  // How this Source's Media Items map onto Cases (ADR-0005). `episode`: each
+  // item is its own Case candidate (Dateline, Forensic Files, anthologies,
+  // the films bucket). `season`: one Case per season (Wild Crime). `series`:
+  // one Case across every episode (Making a Murderer, The Jinx).
+  caseScope: text("case_scope", { enum: ["episode", "season", "series"] })
+    .notNull()
+    .default("episode"),
+  // The series overview — the best single description of a docuseries' Case,
+  // read by series- and season-scope extraction. Null for the films bucket.
+  overview: text("overview"),
+  // TMDb's own status ("Returning Series", "Ended", "Canceled"). An ended
+  // Source is re-walked rarely rather than daily.
+  tmdbStatus: text("tmdb_status"),
+  // Last COMPLETE refresh walk. Refresh visits least-recently-refreshed first
+  // under a per-run TMDb budget, so an interrupted backfill resumes here.
+  refreshedAt: integer("refreshed_at", { mode: "timestamp" }),
 });
 
 export const mediaItems = sqliteTable(
