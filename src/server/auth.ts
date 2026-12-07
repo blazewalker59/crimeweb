@@ -54,3 +54,8 @@ export const requireUser = createServerOnlyFn(async (): Promise<SignedInUser> =>
   if (!user) throw new Error("Not signed in");
   return user;
 });
+
+/** The session user or null, for server code that must not throw when signed out. */
+export const sessionUserOrNull = createServerOnlyFn(
+  async (): Promise<SignedInUser | null> => await sessionUser(),
+);

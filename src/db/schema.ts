@@ -285,6 +285,11 @@ export const userMediaState = sqliteTable(
   (t) => [primaryKey({ columns: [t.userId, t.mediaItemId] })],
 );
 
+/**
+ * Following a Story (ADR-0005). The table predates the Story model; the two
+ * columns below were added in 0002 and are nullable so the migration stays
+ * additive.
+ */
 export const watchlist = sqliteTable(
   "watchlist",
   {
@@ -295,6 +300,21 @@ export const watchlist = sqliteTable(
       .notNull()
       .references(() => cases.id, { onDelete: "cascade" }),
     addedAt: integer("added_at", { mode: "timestamp" }).notNull(),
+    // When the follower last opened the Story; a telling released after this
+    // is a "new chapter". Null until the first visit after following.
+    lastSeenAt: integer("last_seen_at", { mode: "timestamp" }),
+    // Per-story override of the user's shield setting. Null inherits it.
+    spoilerShield: integer("spoiler_shield", { mode: "boolean" }),
   },
   (t) => [primaryKey({ columns: [t.userId, t.caseId] })],
 );
+
+/** Per-user preferences. A missing row means every default applies. */
+export const userSettings = sqliteTable("user_settings", {
+  userId: text("user_id")
+    .primaryKey()
+    .references(() => user.id, { onDelete: "cascade" }),
+  // The spoiler shield is up unless the reader takes it down.
+  spoilerShield: integer("spoiler_shield", { mode: "boolean" }).notNull().default(true),
+  updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
+});

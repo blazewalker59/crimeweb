@@ -1,0 +1,257 @@
+import { and, eq, inArray, isNull, ne } from "drizzle-orm";
+import type { Db } from "./coverage-points";
+import type { ReaderState, StoryCase, TellingRow } from "@/lib/story";
+import type { Person } from "@/lib/spoiler-shield";
+import {
+  casePeople,
+  cases,
+  coverage,
+  mediaItems,
+  sources,
+  userMediaState,
+  userSettings,
+  watchlist,
+} from "@/db/schema";
+
+/**
+ * The queries behind Stories, Following and the spoiler shield (ADR-0005).
+ *
+ * Plain functions over a Drizzle instance, like coverage-points.ts, so the
+ * integration suite runs them against real D1. Every function that touches
+ * reader state takes the user id explicitly: the server functions in
+ * stories.ts get it from `requireUser()`, never from the client.
+ */
+
+const iso = (d: Date) => d.toISOString().slice(0, 10);
+const nowDate = () => new Date();
+
+export interface StoryInput {
+  case: StoryCase;
+  people: Array<Person>;
+  tellings: Array<TellingRow>;
+}
+
+/**
+ * Live Stories with their people and every non-rejected Telling, keyed by
+ * case id. Omitting `caseIds` loads them all — the shelf classifies every
+ * Story to find the ones still waiting for an ending. ~30 Stories today;
+ * revisit with the briefing's full-history load (ADR-0004) around 10k rows.
+ */
+export async function loadStoryInputs(
+  d: Db,
+  caseIds?: Array<string>,
+): Promise<Map<string, StoryInput>> {
+  if (caseIds && caseIds.length === 0) return new Map();
+  const caseRows = await d
+    .select({
+      id: cases.id,
+      displayTitle: cases.displayTitle,
+      summary: cases.summary,
+      location: cases.location,
+      occurredYear: cases.occurredYear,
+      isProvisional: cases.isProvisional,
+    })
+    .from(cases)
+    .where(and(isNull(cases.mergedInto), caseIds ? inArray(cases.id, caseIds) : undefined));
+  const ids = caseRows.map((c) => c.id);
+  if (ids.length === 0) return new Map();
+
+  const people = await d
+    .select({ caseId: casePeople.caseId, name: casePeople.name, role: casePeople.role })
+    .from(casePeople)
+    .where(inArray(casePeople.caseId, ids));
+
+  const rows = await d
+    .select({
+      caseId: coverage.caseId,
+      mediaId: mediaItems.id,
+      sourceName: sources.name,
+      title: mediaItems.title,
+      overview: mediaItems.overview,
+      stillPath: mediaItems.stillPath,
+      kind: mediaItems.kind,
+      releasedAt: mediaItems.releasedAt,
+      status: coverage.status,
+    })
+    .from(coverage)
+    .innerJoin(mediaItems, eq(mediaItems.id, coverage.mediaItemId))
+    .innerJoin(sources, eq(sources.id, mediaItems.sourceId))
+    .where(
+      and(
+        inArray(coverage.caseId, ids),
+        ne(coverage.status, "rejected"),
+        isNull(mediaItems.duplicateOf),
+      ),
+    );
+
+  const out = new Map<string, StoryInput>(
+    caseRows.map((c) => [c.id, { case: c, people: [], tellings: [] }]),
+  );
+  for (const p of people) out.get(p.caseId)?.people.push({ name: p.name, role: p.role });
+  for (const r of rows) {
+    if (!r.caseId) continue;
+    out.get(r.caseId)?.tellings.push({
+      mediaId: r.mediaId,
+      sourceName: r.sourceName,
+      title: r.title,
+      overview: r.overview,
+      stillPath: r.stillPath,
+      kind: r.kind,
+      releasedAt: r.releasedAt ? iso(r.releasedAt) : null,
+      status: r.status === "confirmed" ? "confirmed" : "proposed",
+    });
+  }
+  return out;
+}
+
+export interface FollowRow {
+  caseId: string;
+  addedAt: Date;
+  lastSeenAt: Date | null;
+  spoilerShield: boolean | null;
+}
+
+export interface ReaderContext {
+  watched: Set<string>;
+  follows: Map<string, FollowRow>;
+  /** The user's own shield setting; true when they never changed it. */
+  shieldDefault: boolean;
+}
+
+/** Everything private to one reader, in three small queries. */
+export async function loadReaderContext(d: Db, userId: string): Promise<ReaderContext> {
+  const [watchedRows, followRows, settings] = await Promise.all([
+    d
+      .select({ mediaId: userMediaState.mediaItemId })
+      .from(userMediaState)
+      .where(eq(userMediaState.userId, userId)),
+    d
+      .select({
+        caseId: watchlist.caseId,
+        addedAt: watchlist.addedAt,
+        lastSeenAt: watchlist.lastSeenAt,
+        spoilerShield: watchlist.spoilerShield,
+      })
+      .from(watchlist)
+      .where(eq(watchlist.userId, userId)),
+    d
+      .select({ spoilerShield: userSettings.spoilerShield })
+      .from(userSettings)
+      .where(eq(userSettings.userId, userId)),
+  ]);
+  return {
+    watched: new Set(watchedRows.map((r) => r.mediaId)),
+    follows: new Map(followRows.map((r) => [r.caseId, r])),
+    shieldDefault: settings[0]?.spoilerShield ?? true,
+  };
+}
+
+/**
+ * One reader's state for one Story.
+ *
+ * The shield is, in order: a one-off override for this visit (the toggle on a
+ * Story you don't follow), the per-story setting saved with the follow, then
+ * the user's own setting.
+ */
+export function readerFor(
+  ctx: ReaderContext,
+  caseId: string,
+  visitOverride?: boolean,
+): ReaderState {
+  const followRow = ctx.follows.get(caseId);
+  return {
+    watched: ctx.watched,
+    following: followRow
+      ? {
+          since: iso(followRow.addedAt),
+          lastSeenAt: followRow.lastSeenAt ? iso(followRow.lastSeenAt) : null,
+        }
+      : null,
+    shield: visitOverride ?? followRow?.spoilerShield ?? ctx.shieldDefault,
+  };
+}
+
+export async function follow(d: Db, userId: string, caseId: string): Promise<void> {
+  const now = nowDate();
+  await d
+    .insert(watchlist)
+    .values({ userId, caseId, addedAt: now, lastSeenAt: now })
+    .onConflictDoNothing();
+}
+
+export async function unfollow(d: Db, userId: string, caseId: string): Promise<void> {
+  await d.delete(watchlist).where(and(eq(watchlist.userId, userId), eq(watchlist.caseId, caseId)));
+}
+
+/** Record that the follower has looked at the Story; no-op if not following. */
+export async function markSeen(d: Db, userId: string, caseId: string): Promise<void> {
+  await d
+    .update(watchlist)
+    .set({ lastSeenAt: nowDate() })
+    .where(and(eq(watchlist.userId, userId), eq(watchlist.caseId, caseId)));
+}
+
+export async function setWatched(
+  d: Db,
+  userId: string,
+  mediaId: string,
+  watched: boolean,
+): Promise<void> {
+  if (watched) {
+    await d
+      .insert(userMediaState)
+      .values({ userId, mediaItemId: mediaId, viewedAt: nowDate() })
+      .onConflictDoNothing();
+  } else {
+    await d
+      .delete(userMediaState)
+      .where(and(eq(userMediaState.userId, userId), eq(userMediaState.mediaItemId, mediaId)));
+  }
+}
+
+/**
+ * Save a per-story shield setting. Only a followed Story has somewhere to keep
+ * it; returns false when the reader does not follow it.
+ */
+export async function setStoryShield(
+  d: Db,
+  userId: string,
+  caseId: string,
+  shield: boolean | null,
+): Promise<boolean> {
+  const updated = await d
+    .update(watchlist)
+    .set({ spoilerShield: shield })
+    .where(and(eq(watchlist.userId, userId), eq(watchlist.caseId, caseId)))
+    .returning({ caseId: watchlist.caseId });
+  return updated.length > 0;
+}
+
+export async function setShieldDefault(d: Db, userId: string, shield: boolean): Promise<void> {
+  const now = nowDate();
+  await d
+    .insert(userSettings)
+    .values({ userId, spoilerShield: shield, updatedAt: now })
+    .onConflictDoUpdate({
+      target: userSettings.userId,
+      set: { spoilerShield: shield, updatedAt: now },
+    });
+}
+
+/** The user's own shield setting; true when they never changed it. */
+export async function loadShieldDefault(d: Db, userId: string): Promise<boolean> {
+  const [row] = await d
+    .select({ spoilerShield: userSettings.spoilerShield })
+    .from(userSettings)
+    .where(eq(userSettings.userId, userId));
+  return row?.spoilerShield ?? true;
+}
+
+/** Whether a media item exists, so a bad id is a clear error, not an FK one. */
+export async function mediaExists(d: Db, mediaId: string): Promise<boolean> {
+  const [row] = await d
+    .select({ id: mediaItems.id })
+    .from(mediaItems)
+    .where(eq(mediaItems.id, mediaId));
+  return row !== undefined;
+}

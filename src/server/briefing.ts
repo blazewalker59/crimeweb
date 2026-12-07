@@ -1,19 +1,28 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireUser } from "./auth";
 import { loadCaseMeta, loadCoveragePoints } from "./coverage-points";
+import { loadReaderContext, loadStoryInputs, readerFor } from "./story-data";
 import type { CaseMeta } from "./coverage-points";
 import type { Period, SourceArrival, SourceRecord } from "@/lib/convergence";
+import type { PickYourTelling } from "@/lib/broke-wide";
+import type { Redacted } from "@/lib/spoiler-shield";
+import type { StoryView } from "@/lib/story";
 import { db } from "@/db";
+import { pickYourTelling } from "@/lib/broke-wide";
 import {
   DEFAULT_PERIOD,
   convergencesSince,
+  groupByCase,
   isPeriod,
   periodStart,
   sourceRecords,
+  waves,
 } from "@/lib/convergence";
+import { toCard } from "@/lib/shelf";
+import { buildStory } from "@/lib/story";
 
 /**
- * The Convergence briefing (ADR-0004).
+ * The Convergence briefing (ADR-0004), presented as Broke Wide (ADR-0005).
  *
  * The timeline answers "what aired"; Heat answers "what is hot". Neither says
  * what the product's core signal looked like as an EVENT: which Cases just
@@ -36,6 +45,9 @@ export interface BriefingItem {
   arrivals: Array<SourceArrival>;
   points: Array<BriefingPoint>;
   revivalAfterDays: number | null;
+  /** The opening telling's first sentence, shielded for this reader. */
+  logline: Redacted;
+  following: boolean;
 }
 
 export interface Briefing {
@@ -48,6 +60,8 @@ export interface Briefing {
   /** Distinct Cases with any confirmed Coverage released in the period — the
    *  base rate the converged count should be read against. */
   casesCovered: number;
+  /** The newest Convergence, told in full with "pick your telling". */
+  lead: { item: BriefingItem; story: StoryView; pick: PickYourTelling | null } | null;
 }
 
 /** Enough for any realistic period; the card list is not paginated. */
@@ -56,7 +70,7 @@ const MAX_ITEMS = 60;
 export const getBriefing = createServerFn({ method: "GET" })
   .validator((period: unknown): Period => (isPeriod(period) ? period : DEFAULT_PERIOD))
   .handler(async ({ data: period }): Promise<Briefing> => {
-    await requireUser();
+    const user = await requireUser();
     const d = db();
     const today = new Date().toISOString().slice(0, 10);
     const since = periodStart(period, today);
@@ -64,7 +78,24 @@ export const getBriefing = createServerFn({ method: "GET" })
     const points = await loadCoveragePoints(d);
     const all = convergencesSince(points, since);
     const shown = all.slice(0, MAX_ITEMS);
-    const meta = await loadCaseMeta(d, [...new Set(shown.map((c) => c.caseId))]);
+    const ids = [...new Set(shown.map((c) => c.caseId))];
+    const [meta, inputs, ctx] = await Promise.all([
+      loadCaseMeta(d, ids),
+      loadStoryInputs(d, ids),
+      loadReaderContext(d, user.id),
+    ]);
+    const byCase = groupByCase(points);
+    const stories = new Map<string, StoryView>();
+    for (const [id, input] of inputs) {
+      stories.set(
+        id,
+        buildStory({
+          ...input,
+          waves: waves(byCase.get(id) ?? []),
+          reader: readerFor(ctx, id),
+        }),
+      );
+    }
 
     const items = shown.flatMap(({ caseId, wave }): Array<BriefingItem> => {
       const c = meta.get(caseId);
@@ -83,13 +114,33 @@ export const getBriefing = createServerFn({ method: "GET" })
             releasedAt: p.releasedAt,
           })),
           revivalAfterDays: wave.revivalAfterDays,
+          logline: (() => {
+            const story = stories.get(caseId);
+            return story ? toCard(story).logline : [];
+          })(),
+          following: ctx.follows.has(caseId),
         },
       ];
     });
+
+    const leadItem = items.at(0);
+    const leadStory = leadItem ? stories.get(leadItem.case.id) : undefined;
+    const leadInput = leadItem ? inputs.get(leadItem.case.id) : undefined;
+    const lead =
+      leadItem && leadStory && leadInput
+        ? {
+            item: leadItem,
+            story: leadStory,
+            pick: pickYourTelling(
+              leadInput.tellings.filter((t) => t.status === "confirmed"),
+              leadItem.points.map((p) => p.mediaId),
+            ),
+          }
+        : null;
 
     const casesCovered = new Set(
       points.filter((p) => since === null || p.releasedAt >= since).map((p) => p.caseId),
     ).size;
 
-    return { period, since, today, items, records: sourceRecords(all), casesCovered };
+    return { period, since, today, items, records: sourceRecords(all), casesCovered, lead };
   });
