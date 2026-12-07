@@ -104,3 +104,47 @@ self.addEventListener("message", (event) => {
     );
   }
 });
+
+// ── "Tell me when" (ADR-0008) ───────────────────────────────────────────────
+// The payload is the spoiler-safe copy the server wrote; nothing here adds to
+// it. A link always opens on this origin, whatever the payload says.
+
+function ownPage(url) {
+  try {
+    const u = new URL(url, self.location.origin);
+    return u.pathname + u.search;
+  } catch {
+    return "/";
+  }
+}
+
+self.addEventListener("push", (event) => {
+  let data = {};
+  try {
+    data = event.data ? event.data.json() : {};
+  } catch {
+    data = {};
+  }
+  const title = typeof data.title === "string" ? data.title : "CrimeWeb";
+  event.waitUntil(
+    self.registration.showNotification(title, {
+      body: typeof data.body === "string" ? data.body : "Something happened in a story you follow.",
+      icon: "/icon-192.svg",
+      badge: "/icon-192.svg",
+      tag: typeof data.tag === "string" ? data.tag : "crimeweb",
+      data: { url: ownPage(typeof data.url === "string" ? data.url : "/") },
+    }),
+  );
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const url = (event.notification.data && event.notification.data.url) || "/";
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((windows) => {
+      const open = windows.find((w) => new URL(w.url).origin === self.location.origin);
+      if (open) return open.navigate(url).then((w) => (w || open).focus());
+      return self.clients.openWindow(url);
+    }),
+  );
+});

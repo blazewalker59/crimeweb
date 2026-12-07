@@ -2,6 +2,7 @@ import { and, desc, eq, gte, inArray, lt, sql } from "drizzle-orm";
 import { loadCoveragePoints } from "../coverage-points";
 import { isHarkUrl, sendHark } from "../hark";
 import { loadStoryInputs } from "../story-data";
+import { normName, normTitle } from "./parse";
 import type { Db } from "../coverage-points";
 import type { StoryInput } from "../story-data";
 import type { Fetcher } from "../hark";
@@ -24,7 +25,6 @@ import { airOrder, isEnded, phaseIndex } from "@/lib/chapters";
 import { daysBetween, groupByCase, waves } from "@/lib/convergence";
 import { classifyTellings, programmeName } from "@/lib/story";
 import { sendPush } from "@/lib/web-push";
-import { normName, normTitle } from "./parse";
 
 /**
  * "Tell me when" (ADR-0008), the cron half: DETECT what changed in each

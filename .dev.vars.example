@@ -15,3 +15,12 @@ TMDB_API_KEY=
 # Override wrangler.toml's production values for local sign-in.
 BETTER_AUTH_URL=http://localhost:3000
 ALLOWLIST_EMAILS=you@example.com
+
+# "Tell me when" alerts (ADR-0008). All optional: a channel without its keys
+# is off. Generate a local Web Push pair with `bun scripts/vapid-keys.ts`.
+VAPID_PUBLIC_KEY=
+VAPID_PRIVATE_KEY=
+VAPID_SUBJECT=mailto:you@example.com
+# The owner's Hark webhook (https://hark.fyi/hooks/whk_…). A credential:
+# anyone holding it can notify the owner's phone.
+HARK_WEBHOOK_URL=

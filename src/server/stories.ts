@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { env } from "cloudflare:workers";
 import { requireUser, sessionUserOrNull } from "./auth";
 import { loadCoveragePoints, loadDossier, resolveCaseId } from "./coverage-points";
 import {
@@ -16,10 +17,13 @@ import {
   setWatched,
   unfollow,
 } from "./story-data";
+import { loadStoryAlerts } from "./alerts-data";
+import { alertConfig } from "./ingest/alerts";
 import type { Wave } from "@/lib/convergence";
 import type { Shelf } from "@/lib/shelf";
 import type { StoryView, TellingRow } from "@/lib/story";
 import type { DossierCoverage } from "./coverage-points";
+import type { StoryAlerts } from "./alerts-data";
 import { db } from "@/db";
 import { convergencesSince, groupByCase, waves } from "@/lib/convergence";
 import { composeShelf } from "@/lib/shelf";
@@ -67,6 +71,8 @@ export interface StoryPage {
   shieldDefault: boolean;
   /** True when this visit's shield came from `?shield=` rather than a setting. */
   visitOverride: boolean;
+  /** "Tell me when" for this Story; null unless followed. */
+  alerts: StoryAlerts | null;
 }
 
 export type StoryResult =
@@ -96,6 +102,9 @@ export const getStory = createServerFn({ method: "GET" })
     if (!dossier) return { kind: "missing" };
 
     const override = data.shield === undefined ? undefined : data.shield === "on";
+    const alerts = ctx.follows.has(live)
+      ? await loadStoryAlerts(d, user.id, live, alertConfig(env))
+      : null;
     const storyWaves = waves(points);
     const story = buildStory({
       case: dossier.case,
@@ -135,6 +144,7 @@ export const getStory = createServerFn({ method: "GET" })
         storyShield: ctx.storyShields.get(live) ?? null,
         shieldDefault: ctx.shieldDefault,
         visitOverride: override !== undefined,
+        alerts,
       },
     };
   });

@@ -23,6 +23,7 @@ import { ghostYear, letterboxGrade } from "@/lib/grade";
 import { toCard } from "@/lib/shelf";
 import { fmtDay } from "@/lib/story";
 import { currentUser } from "@/server/auth";
+import { setStoryAlertFn } from "@/server/alerts";
 import {
   followStory,
   getStory,
@@ -486,6 +487,19 @@ function StoryRoute() {
               </footer>
             </div>
 
+            {page.alerts && (
+              <TellMeWhen
+                caseId={story.id}
+                alerts={page.alerts}
+                busy={busy}
+                onSet={(kind, on) =>
+                  void run(`alert-${kind}`, () =>
+                    setStoryAlertFn({ data: { caseId: story.id, kind, on } }),
+                  )
+                }
+              />
+            )}
+
             {story.people.length > 0 && (
               <div className="mt-5 border border-line px-5 py-4 text-[13.5px]">
                 <div className="label pb-2.5">In this story</div>
@@ -513,6 +527,66 @@ function StoryRoute() {
         <CaseFile page={page} />
       </div>
     </>
+  );
+}
+
+/** Per-story "tell me when" toggles (ADR-0008), for a followed Story. */
+function TellMeWhen({
+  alerts,
+  busy,
+  onSet,
+}: {
+  caseId: string;
+  alerts: NonNullable<StoryPage["alerts"]>;
+  busy: string | null;
+  onSet: (kind: "new_chapter" | "broke_wide" | "ending", on: boolean) => void;
+}) {
+  const rows = [
+    ["new_chapter", "A new chapter airs", alerts.newChapter],
+    ["broke_wide", "It breaks wide", alerts.brokeWide],
+    ["ending", "An ending arrives", alerts.ending],
+  ] as const;
+  return (
+    <section
+      aria-labelledby="tmw-title"
+      className="mt-5 border border-line px-5 py-4 text-[13.5px]"
+    >
+      <h3 id="tmw-title" className="label pb-2.5">
+        Tell me when
+      </h3>
+      {alerts.allOff ? (
+        <p className="m-0 text-bone-3">
+          Alerts are off everywhere.{" "}
+          <Link to="/settings" className="text-bone-2 underline underline-offset-2 hover:text-bone">
+            Turn them on in settings
+          </Link>
+          .
+        </p>
+      ) : (
+        <ul className="m-0 list-none space-y-2 p-0">
+          {rows.map(([kind, label, on]) => (
+            <li key={kind}>
+              <label className="flex items-center justify-between gap-4">
+                <span className="text-bone-2">{label}</span>
+                <input
+                  type="checkbox"
+                  className="switch"
+                  checked={on}
+                  disabled={busy === `alert-${kind}`}
+                  onChange={(e) => onSet(kind, e.target.checked)}
+                />
+              </label>
+            </li>
+          ))}
+        </ul>
+      )}
+      <p className="mt-2.5 mb-0 text-[11.5px] text-bone-3">
+        Alerts name the story and the programme, never what happens.{" "}
+        <Link to="/settings" className="underline underline-offset-2 hover:text-bone">
+          Devices and quiet hours
+        </Link>
+      </p>
+    </section>
   );
 }
 

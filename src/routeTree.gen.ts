@@ -17,6 +17,7 @@ import { Route as MergeRouteImport } from './routes/merge'
 import { Route as ReelRouteImport } from './routes/reel'
 import { Route as ReviewRouteImport } from './routes/review'
 import { Route as SearchRouteImport } from './routes/search'
+import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as SigninRouteImport } from './routes/signin'
 import { Route as CasesIndexRouteImport } from './routes/cases/index'
 import { Route as CasesCaseIdRouteImport } from './routes/cases/$caseId'
@@ -64,6 +65,11 @@ const ReviewRoute = ReviewRouteImport.update({
 const SearchRoute = SearchRouteImport.update({
   id: '/search',
   path: '/search',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SettingsRoute = SettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SigninRoute = SigninRouteImport.update({
@@ -116,6 +122,7 @@ export interface FileRoutesByFullPath {
   '/reel': typeof ReelRoute
   '/review': typeof ReviewRoute
   '/search': typeof SearchRoute
+  '/settings': typeof SettingsRoute
   '/signin': typeof SigninRoute
   '/cases/$caseId': typeof CasesCaseIdRoute
   '/narration/$caseId': typeof NarrationCaseIdRoute
@@ -134,6 +141,7 @@ export interface FileRoutesByTo {
   '/reel': typeof ReelRoute
   '/review': typeof ReviewRoute
   '/search': typeof SearchRoute
+  '/settings': typeof SettingsRoute
   '/signin': typeof SigninRoute
   '/cases/$caseId': typeof CasesCaseIdRoute
   '/narration/$caseId': typeof NarrationCaseIdRoute
@@ -153,6 +161,7 @@ export interface FileRoutesById {
   '/reel': typeof ReelRoute
   '/review': typeof ReviewRoute
   '/search': typeof SearchRoute
+  '/settings': typeof SettingsRoute
   '/signin': typeof SigninRoute
   '/cases/$caseId': typeof CasesCaseIdRoute
   '/narration/$caseId': typeof NarrationCaseIdRoute
@@ -173,6 +182,7 @@ export interface FileRouteTypes {
     | '/reel'
     | '/review'
     | '/search'
+    | '/settings'
     | '/signin'
     | '/cases/$caseId'
     | '/narration/$caseId'
@@ -191,6 +201,7 @@ export interface FileRouteTypes {
     | '/reel'
     | '/review'
     | '/search'
+    | '/settings'
     | '/signin'
     | '/cases/$caseId'
     | '/narration/$caseId'
@@ -209,6 +220,7 @@ export interface FileRouteTypes {
     | '/reel'
     | '/review'
     | '/search'
+    | '/settings'
     | '/signin'
     | '/cases/$caseId'
     | '/narration/$caseId'
@@ -228,6 +240,7 @@ export interface RootRouteChildren {
   ReelRoute: typeof ReelRoute
   ReviewRoute: typeof ReviewRoute
   SearchRoute: typeof SearchRoute
+  SettingsRoute: typeof SettingsRoute
   SigninRoute: typeof SigninRoute
   CasesCaseIdRoute: typeof CasesCaseIdRoute
   NarrationCaseIdRoute: typeof NarrationCaseIdRoute
@@ -294,6 +307,13 @@ declare module '@tanstack/react-router' {
       path: '/search'
       fullPath: '/search'
       preLoaderRoute: typeof SearchRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/settings': {
+      id: '/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof SettingsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/signin': {
@@ -364,6 +384,7 @@ const rootRouteChildren: RootRouteChildren = {
   ReelRoute: ReelRoute,
   ReviewRoute: ReviewRoute,
   SearchRoute: SearchRoute,
+  SettingsRoute: SettingsRoute,
   SigninRoute: SigninRoute,
   CasesCaseIdRoute: CasesCaseIdRoute,
   NarrationCaseIdRoute: NarrationCaseIdRoute,
