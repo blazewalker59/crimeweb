@@ -4,7 +4,11 @@ import { currentUser } from "@/server/auth";
 import { search } from "@/server/search";
 
 export const Route = createFileRoute("/search")({
-  validateSearch: (s: Record<string, unknown>) => ({ q: (s.q as string) ?? "" }),
+  // The router parses numeric-looking params as numbers (`?q=1988`), so
+  // coerce rather than cast.
+  validateSearch: (s: Record<string, unknown>) => ({
+    q: typeof s.q === "string" || typeof s.q === "number" ? String(s.q) : "",
+  }),
   beforeLoad: async () => {
     const user = await currentUser();
     if (!user) throw redirect({ to: "/signin" });
