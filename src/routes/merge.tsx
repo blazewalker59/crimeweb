@@ -8,7 +8,7 @@
  */
 import { createFileRoute, redirect, useRouter } from "@tanstack/react-router";
 import { useState } from "react";
-import { ArrowLeftRight, Check, GitMerge } from "lucide-react";
+import { ArrowLeftRight, Check, GitMerge, Undo2 } from "lucide-react";
 import type { MergeCandidate } from "@/server/merge";
 import { Loading } from "@/components/common";
 import { currentUser } from "@/server/auth";
@@ -16,7 +16,9 @@ import {
   confirmProvisional,
   listMergeCandidates,
   listProvisionalCases,
+  listRecentMerges,
   mergeCases,
+  reverseMerge,
 } from "@/server/merge";
 
 export const Route = createFileRoute("/merge")({
@@ -27,6 +29,7 @@ export const Route = createFileRoute("/merge")({
   loader: async () => ({
     pairs: await listMergeCandidates(),
     provisional: await listProvisionalCases(),
+    recent: await listRecentMerges(),
   }),
   pendingComponent: () => <Loading message="Loading merge queue..." />,
   component: Merge,
@@ -103,7 +106,7 @@ function CaseCard({ c }: { c: MergeCandidate }) {
 }
 
 function Merge() {
-  const { pairs, provisional } = Route.useLoaderData();
+  const { pairs, provisional, recent } = Route.useLoaderData();
   const router = useRouter();
   const [busy, setBusy] = useState<string | null>(null);
 
@@ -111,6 +114,16 @@ function Merge() {
     setBusy(loserId);
     try {
       await mergeCases({ data: { loserId, survivorId } });
+      await router.invalidate();
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const doUndo = async (auditId: string) => {
+    setBusy(auditId);
+    try {
+      await reverseMerge({ data: auditId });
       await router.invalidate();
     } finally {
       setBusy(null);
@@ -170,6 +183,44 @@ function Merge() {
             </li>
           ))}
         </ul>
+      )}
+
+      {recent.length > 0 && (
+        <section className="mt-12">
+          <h2 className="text-sm font-semibold uppercase tracking-wide text-chalk-dim">
+            Recently merged
+          </h2>
+          <p className="mt-1 text-xs text-chalk-dim">
+            Nothing is deleted by a merge, so any of these can be undone: Coverage returns to the
+            merged-away Case and it surfaces again.
+          </p>
+          <ul className="mt-3 space-y-2">
+            {recent.map((m) => (
+              <li
+                key={m.auditId}
+                className="flex items-start gap-3 rounded-lg bg-crime-surface p-3 text-sm"
+              >
+                <div className="min-w-0 flex-1">
+                  <p className="text-chalk">
+                    <span className="text-chalk-muted">{m.loserTitle}</span>{" "}
+                    <span className="text-chalk-dim">→</span> {m.survivorTitle}
+                  </p>
+                  <p className="text-xs text-chalk-dim">
+                    {new Date(m.at).toLocaleString()} · {m.movedCount} coverage link
+                    {m.movedCount === 1 ? "" : "s"} moved
+                  </p>
+                </div>
+                <button
+                  disabled={busy === m.auditId}
+                  onClick={() => void doUndo(m.auditId)}
+                  className="flex shrink-0 items-center gap-1 rounded-md bg-crime-elevated px-2 py-1 text-xs font-medium text-chalk-muted hover:text-chalk transition-colors disabled:opacity-50"
+                >
+                  <Undo2 className="h-3 w-3" /> Undo
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
 
       <section className="mt-12">
