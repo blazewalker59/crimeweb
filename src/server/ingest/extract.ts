@@ -6,6 +6,7 @@ import { MODEL_SCHEMA, MODEL_SYSTEM, normName, normTitle, parseExtraction } from
 import type { CaseScope } from "./catalogue";
 import type { Extracted } from "./parse";
 import { db } from "@/db";
+import { estimateTokens, neuronsFor } from "@/lib/narration";
 import { followMergeChain } from "@/lib/merge-chain";
 import { casePeople, cases, coverage, mediaItems, sources } from "@/db/schema";
 
@@ -81,6 +82,21 @@ export interface ExtractReport {
   duplicatesFlagged: number;
   /** Docuseries episodes attached to their group's existing Case, no call. */
   inherited: number;
+  /** Estimated Workers AI neurons spent, for the daily ledger (ADR-0007). */
+  neurons: number;
+}
+
+/**
+ * The most one extraction call can cost: a docuseries call's ~6,000-char
+ * prompt plus its short JSON answer, ~45 neurons. The worker sizes each run's
+ * call budget by this against the day's remaining share.
+ */
+export const MAX_EXTRACT_CALL_NEURONS = 45;
+
+/** Estimated neurons for one call: prompt length plus a ~150-token answer. */
+export function extractionNeurons(title: string, overview: string | null): number {
+  const chars = MODEL_SYSTEM.length + JSON.stringify(MODEL_SCHEMA).length + title.length;
+  return neuronsFor(estimateTokens(chars + (overview?.length ?? 0)) + 20, 150);
 }
 
 export interface ExtractOptions {
@@ -118,6 +134,7 @@ class Run {
     coverageProposed: 0,
     duplicatesFlagged: 0,
     inherited: 0,
+    neurons: 0,
   };
 
   constructor(
@@ -131,6 +148,7 @@ class Run {
   async callModel(title: string, overview: string | null): Promise<Extracted | null> {
     this.llmLeft--;
     this.report.llmCalls++;
+    this.report.neurons += extractionNeurons(title, overview);
     try {
       const out = await this.extractor(title, overview);
       if (!out) console.error(`[extract] unparseable response for "${title}"`);

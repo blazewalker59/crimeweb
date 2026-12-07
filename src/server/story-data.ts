@@ -2,12 +2,15 @@ import { and, desc, eq, inArray, isNull, ne, sql } from "drizzle-orm";
 import type { Db } from "./coverage-points";
 import type { ReaderState, StoryCase, TellingRow } from "@/lib/story";
 import type { Person } from "@/lib/spoiler-shield";
+import type { EffectiveNarration } from "@/lib/narration";
+import { effectiveNarration, parseDraft, parseEdits } from "@/lib/narration";
 import {
   casePeople,
   cases,
   coverage,
   mediaItems,
   sources,
+  storyNarration,
   userMediaState,
   userSettings,
   watchlist,
@@ -29,6 +32,33 @@ export interface StoryInput {
   case: StoryCase;
   people: Array<Person>;
   tellings: Array<TellingRow>;
+  /** Cached narration (ADR-0007); null until the cron writes one. */
+  narration: EffectiveNarration | null;
+}
+
+/**
+ * Cached narration for these Stories: the validated draft with any human
+ * edits laid over it. Read-only — readers never trigger generation.
+ */
+export async function loadNarrations(
+  d: Db,
+  caseIds?: Array<string>,
+): Promise<Map<string, EffectiveNarration>> {
+  if (caseIds && caseIds.length === 0) return new Map();
+  const rows = await d
+    .select({
+      caseId: storyNarration.caseId,
+      draft: storyNarration.draft,
+      edits: storyNarration.edits,
+    })
+    .from(storyNarration)
+    .where(caseIds ? inArray(storyNarration.caseId, caseIds) : undefined);
+  const out = new Map<string, EffectiveNarration>();
+  for (const r of rows) {
+    const n = effectiveNarration(parseDraft(r.draft), parseEdits(r.edits));
+    if (n) out.set(r.caseId, n);
+  }
+  return out;
 }
 
 /**
@@ -87,8 +117,12 @@ export async function loadStoryInputs(
       ),
     );
 
+  const narrations = await loadNarrations(d, caseIds ? ids : undefined);
   const out = new Map<string, StoryInput>(
-    caseRows.map((c) => [c.id, { case: c, people: [], tellings: [] }]),
+    caseRows.map((c) => [
+      c.id,
+      { case: c, people: [], tellings: [], narration: narrations.get(c.id) ?? null },
+    ]),
   );
   for (const p of people) out.get(p.caseId)?.people.push({ name: p.name, role: p.role });
   for (const r of rows) {

@@ -31,6 +31,7 @@ import {
 } from "./spoiler-shield";
 import type { Phase } from "./chapters";
 import type { Wave } from "./convergence";
+import type { EffectiveNarration, Provenance } from "./narration";
 import type { Person, Redacted, ShieldMode } from "./spoiler-shield";
 
 export interface StoryCase {
@@ -74,8 +75,25 @@ const isSerial = (t: TellingRow) => t.caseScope === "series" || t.caseScope === 
  * or reaches less far, than the one before it. Without this, a quiet middle
  * episode whose synopsis names no phase would sort back to Chapter I.
  */
-export function classifyTellings<T extends TellingRow>(rows: Array<T>) {
-  const out = rows.map((t) => ({ ...t, ...classifyTelling(t), serial: isSerial(t) }));
+export function classifyTellings<T extends TellingRow>(
+  rows: Array<T>,
+  narration: EffectiveNarration | null = null,
+) {
+  const out = rows.map((t) => {
+    const c = classifyTelling(t);
+    // An AI span (validated never to reach less far than the heuristic) is
+    // laid over the classification before docuseries smoothing; a human's
+    // span after it, below, so an editor's word is final.
+    const ai = narration?.spans[t.mediaId];
+    const span = ai?.by === "ai" ? { opens: ai.opens, reaches: ai.reaches, skips: ai.skips } : {};
+    return {
+      ...t,
+      ...c,
+      ...span,
+      spanBy: (ai?.by === "ai" ? "ai" : "heuristic") as SpanSource,
+      serial: isSerial(t),
+    };
+  });
   const groups = new Map<string, typeof out>();
   for (const t of out) {
     if (!t.serial) continue;
@@ -99,8 +117,19 @@ export function classifyTellings<T extends TellingRow>(rows: Array<T>) {
       t.reaches = PHASES[reaches];
     }
   }
+  for (const t of out) {
+    const human = narration?.spans[t.mediaId];
+    if (human?.by !== "human") continue;
+    t.opens = human.opens;
+    t.reaches = human.reaches;
+    t.skips = human.skips;
+    t.spanBy = "human";
+  }
   return out;
 }
+
+/** Where a telling's span came from. */
+export type SpanSource = "heuristic" | "ai" | "human";
 
 export interface ReaderState {
   /** Media ids this reader has marked watched (any case; filtered here). */
@@ -155,9 +184,12 @@ export interface ChapterView {
   state: ChapterState;
   /** The chapter the reader's next telling picks up at. */
   isNext: boolean;
-  /** A synopsis clause that evidences this chapter, redacted as its telling. */
+  /** The chapter's logline, or a synopsis clause that evidences it. */
   narration: Redacted | null;
+  /** The programme whose synopsis the narration quotes; null for written copy. */
   narratedBy: string | null;
+  /** Who wrote the title and logline: the heuristic, the AI or an editor. */
+  copyBy: "heuristic" | Provenance;
   tellings: Array<string>;
 }
 
@@ -197,6 +229,14 @@ export interface StoryView {
   ordersDiffer: boolean;
   waveLines: Array<string>;
   previously: Array<{ sourceName: string; title: string; line: string }>;
+  /**
+   * The written "Previously on…": the recap tier for the reader's place —
+   * never a later one, whatever the shield says. Null with nothing watched
+   * or no narration for that far.
+   */
+  recap: { text: Redacted; through: Phase; by: Provenance } | null;
+  /** Whether any chapter copy or span on this page came from narration. */
+  narratedBy: { ai: boolean; human: boolean };
   /** A new telling slots in BEFORE something the reader already watched. */
   newGoesEarlier: boolean;
   newCount: number;
@@ -305,11 +345,20 @@ export interface BuildInput {
   tellings: Array<TellingRow>;
   waves: Array<Wave>;
   reader: ReaderState;
+  /** The cached narration (draft + edits), if the cron has written one. */
+  narration?: EffectiveNarration | null;
 }
 
-export function buildStory({ case: c, people, tellings, waves, reader }: BuildInput): StoryView {
+export function buildStory({
+  case: c,
+  people,
+  tellings,
+  waves,
+  reader,
+  narration = null,
+}: BuildInput): StoryView {
   const mode: ShieldMode = reader.shield ? "seal" : "reveal";
-  const classified = classifyTellings(tellings);
+  const classified = classifyTellings(tellings, narration);
   const confirmed = classified.filter((t) => t.status === "confirmed");
   const ordered = watchOrder(confirmed);
   const aired = airOrder(confirmed);
@@ -402,23 +451,42 @@ export function buildStory({ case: c, people, tellings, waves, reader }: BuildIn
       inChapter.find((t) => fresh(t) && !alternates.has(t.mediaId)) ?? inChapter.find(fresh);
     if (narrator?.evidence[phase]) narrated.add(narrator.evidence[phase]);
     const narratorView = narrator ? byId.get(narrator.mediaId) : undefined;
-    const narration = narrator?.evidence[phase] ?? null;
+    const evidence = narrator?.evidence[phase] ?? null;
+    // Written copy (AI or an editor) for a chapter the story actually tells.
+    const copy = state !== "untold" ? narration?.chapters[phase] : undefined;
+    const titleText = copy?.title ?? PHASE_TITLES[phase];
+    // Before the accused, written copy is redacted as a telling past the
+    // place would be: validation keeps names and outcomes out, and this is
+    // the belt to its braces.
+    const writtenRedacted = (text: string) =>
+      past || place < phaseIndex("accused") ? redact(text, names, mode) : plain(text);
     return {
       phase,
       numeral: numeral(phase),
-      title: past ? sealWhole(PHASE_TITLES[phase], mode) : plain(PHASE_TITLES[phase]),
+      // A sealed title is sealed at the length of the generic name, so the
+      // length of a written title gives nothing away either.
+      title: past
+        ? reader.shield
+          ? sealWhole(PHASE_TITLES[phase], mode)
+          : sealWhole(titleText, mode)
+        : plain(titleText),
       sealed: past && reader.shield,
       state,
       isNext: phase === nextPhase,
       // A sealed chapter ships no narration at all: even a redacted sentence
       // about the trial says there was one.
       narration:
-        narration === null || (past && reader.shield)
+        past && reader.shield
           ? null
-          : narratorView && !narratorView.watched && isPastPlace(narratorView.reaches, place)
-            ? redact(narration, names, mode)
-            : plain(narration),
-      narratedBy: narrator?.sourceName ?? null,
+          : copy?.logline
+            ? writtenRedacted(copy.logline)
+            : evidence === null
+              ? null
+              : narratorView && !narratorView.watched && isPastPlace(narratorView.reaches, place)
+                ? redact(evidence, names, mode)
+                : plain(evidence),
+      narratedBy: copy?.logline ? null : (narrator?.sourceName ?? null),
+      copyBy: copy && (copy.title || copy.logline) ? copy.by : "heuristic",
       // A sealed passed-over chapter lists the tellings that go past it, as if
       // they told it: an empty list would give the plea away.
       tellings: (passedOver && sealedChapter
@@ -508,11 +576,42 @@ export function buildStory({ case: c, people, tellings, waves, reader }: BuildIn
         };
       })
       .filter((p) => p.line.length > 0),
+    recap: recapFor(narration, anyWatched, phases, place, (text) =>
+      // Validation keeps the accused out of early tiers; an editor's tier is
+      // not validated, so it is redacted the way early copy is.
+      place < phaseIndex("accused") ? redact(text, names, mode) : plain(text),
+    ),
+    narratedBy: {
+      ai: classified.some((t) => t.spanBy === "ai") || chapters.some((ch) => ch.copyBy === "ai"),
+      human:
+        classified.some((t) => t.spanBy === "human") ||
+        chapters.some((ch) => ch.copyBy === "human"),
+    },
     newGoesEarlier,
     newCount: newOnes.length,
     latestAt: dates.at(-1) ?? null,
     brokeWide: waves.some((w) => w.convergedAt !== null),
   };
+}
+
+/**
+ * The recap tier for the reader's place: the furthest tier at or before it.
+ * Tiers are written per chapter precisely so this never needs a reader-
+ * specific generation. Nothing watched, nothing to recap.
+ */
+function recapFor(
+  narration: EffectiveNarration | null,
+  anyWatched: boolean,
+  phases: Array<Phase>,
+  place: number,
+  shown: (text: string) => Redacted,
+): StoryView["recap"] {
+  if (!narration || !anyWatched) return null;
+  for (let i = Math.min(place, phases.length - 1); i >= 0; i--) {
+    const tier = narration.recap[phases[i]];
+    if (tier) return { text: shown(tier.text), through: phases[i], by: tier.by };
+  }
+  return null;
 }
 
 function roleLabel(role: string): string {

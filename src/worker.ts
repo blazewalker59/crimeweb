@@ -1,6 +1,13 @@
 import { createStartHandler, defaultStreamHandler } from "@tanstack/react-start/server";
 import { discover } from "./server/ingest/discover";
-import { extractPending } from "./server/ingest/extract";
+import { recordUsage, remainingNeurons } from "./server/ingest/ai-budget";
+import {
+  DEFAULT_LLM_BUDGET,
+  MAX_EXTRACT_CALL_NEURONS,
+  extractPending,
+} from "./server/ingest/extract";
+import { narrateStories } from "./server/ingest/narrate";
+import { db } from "./db";
 import { recomputeHeatInputs } from "./server/ingest/heat";
 import { pendingCount, refreshEpisodes } from "./server/ingest/refresh";
 
@@ -83,10 +90,20 @@ export default {
         }
 
         // Phase 3: drain a bounded batch of pending items through the LLM.
-        // Whatever is left stays pending for the next run.
-        const ex = await extractPending();
+        // Whatever is left stays pending for the next run. The run's call
+        // budget is sized against the day's shared neuron budget (ADR-0007).
+        const now = new Date();
+        const extractLeft = await remainingNeurons(db(), now, "extract");
+        const ex = await extractPending({
+          now,
+          llmBudget: Math.min(
+            DEFAULT_LLM_BUDGET,
+            Math.floor(extractLeft / MAX_EXTRACT_CALL_NEURONS),
+          ),
+        });
+        await recordUsage(db(), now, "extract", ex.llmCalls, ex.neurons);
         console.log(
-          `[extract] processed=${ex.processed} llm=${ex.llmCalls} failed=${ex.failed} ` +
+          `[extract] processed=${ex.processed} llm=${ex.llmCalls} neurons~${ex.neurons} failed=${ex.failed} ` +
             `cases=${ex.casesCreated} provisional=${ex.provisional} ` +
             `confirmed=${ex.coverageConfirmed} proposed=${ex.coverageProposed} ` +
             `inherited=${ex.inherited} dupes=${ex.duplicatesFlagged} ` +
@@ -97,6 +114,19 @@ export default {
         // goes stale with no new coverage at all — this must run every cron,
         // not only when ingest inserted something.
         console.log(`[heat] recomputed inputs for ${await recomputeHeatInputs()} cases`);
+
+        // Phase 4: narration — one cached AI draft per changed Story, inside
+        // what is left of the day's neurons. Readers never trigger this.
+        try {
+          const nr = await narrateStories({ now });
+          console.log(
+            `[narrate] stale=${nr.stale} generated=${nr.generated} failed=${nr.failed} ` +
+              `rejected-fields=${nr.rejectedFields} neurons=${nr.neurons}` +
+              (nr.budgetExhausted ? " (daily budget spent)" : ""),
+          );
+        } catch (err) {
+          console.error(`[narrate] ${err instanceof Error ? err.message : String(err)}`);
+        }
       })(),
     );
   },

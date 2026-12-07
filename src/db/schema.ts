@@ -335,3 +335,57 @@ export const userSettings = sqliteTable("user_settings", {
   spoilerShield: integer("spoiler_shield", { mode: "boolean" }).notNull().default(true),
   updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
 });
+
+// ── Narration (ADR-0007) ─────────────────────────────────────────────────────
+
+/**
+ * AI narration of a Story, written once per (story, telling set) by the
+ * ingest cron and never on read. `draft` is the validated model output and
+ * `edits` a human's overrides from the Cutting Room; the two are stored
+ * apart so regenerating replaces the draft and never an edit.
+ */
+export const storyNarration = sqliteTable(
+  "story_narration",
+  {
+    caseId: text("case_id")
+      .primaryKey()
+      .references(() => cases.id, { onDelete: "cascade" }),
+    // The (telling set, prompt) the draft was written for — see
+    // narrationInputHash. A mismatch means the Story changed: regenerate.
+    inputHash: text("input_hash"),
+    model: text("model"),
+    promptVersion: integer("prompt_version"),
+    draft: text("draft", { mode: "json" }),
+    // Field-level validation rejections from the last generation.
+    rejected: text("rejected", { mode: "json" }),
+    generatedAt: integer("generated_at", { mode: "timestamp" }),
+    neurons: integer("neurons"),
+    // The last attempt, successful or not, so a failing story is not retried
+    // every run: three failures for one hash and it waits for a change.
+    attemptedHash: text("attempted_hash"),
+    attempts: integer("attempts").notNull().default(0),
+    lastError: text("last_error"),
+    // An editor asked for a fresh draft; the next run takes it first.
+    requestedAt: integer("requested_at", { mode: "timestamp" }),
+    edits: text("edits", { mode: "json" }),
+    editedBy: text("edited_by").references(() => user.id),
+    editedAt: integer("edited_at", { mode: "timestamp" }),
+  },
+  (t) => [index("story_narration_requested_idx").on(t.requestedAt)],
+);
+
+/**
+ * Workers AI spend per UTC day, by purpose. Every model call records its
+ * neurons here so extraction and narration share one daily budget inside
+ * the free allocation (ADR-0007).
+ */
+export const aiUsage = sqliteTable(
+  "ai_usage",
+  {
+    day: text("day").notNull(), // YYYY-MM-DD, UTC — the allocation resets at 00:00 UTC
+    purpose: text("purpose", { enum: ["extract", "narrate"] }).notNull(),
+    calls: integer("calls").notNull().default(0),
+    neurons: integer("neurons").notNull().default(0),
+  },
+  (t) => [primaryKey({ columns: [t.day, t.purpose] })],
+);

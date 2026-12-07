@@ -4,6 +4,7 @@ import { loadCoveragePoints, loadDossier, resolveCaseId } from "./coverage-point
 import {
   follow,
   loadHeatOrder,
+  loadNarrations,
   loadReaderContext,
   loadShieldDefault,
   loadStoryInputs,
@@ -86,10 +87,11 @@ export const getStory = createServerFn({ method: "GET" })
     // A merged-away Story forwards to its survivor, so shared links survive.
     if (live !== data.caseId) return { kind: "moved", caseId: live };
 
-    const [dossier, points, ctx] = await Promise.all([
+    const [dossier, points, ctx, narrations] = await Promise.all([
       loadDossier(d, live),
       loadCoveragePoints(d, live),
       loadReaderContext(d, user.id),
+      loadNarrations(d, [live]),
     ]);
     if (!dossier) return { kind: "missing" };
 
@@ -101,6 +103,7 @@ export const getStory = createServerFn({ method: "GET" })
       tellings: dossier.coverage.map(toTelling),
       waves: storyWaves,
       reader: readerFor(ctx, live, override),
+      narration: narrations.get(live) ?? null,
     });
 
     // The case file is the uncut record, but it still sits under the shield:
