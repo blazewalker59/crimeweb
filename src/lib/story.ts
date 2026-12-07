@@ -15,6 +15,7 @@ import {
   isEnded,
   numeral,
   phaseIndex,
+  spans,
   storyPhases,
   watchOrder,
 } from "./chapters";
@@ -125,6 +126,9 @@ export interface TellingView {
   watched: boolean;
   /** Reaches past the reader's place with the shield up. */
   sealed: boolean;
+  /** Chapters inside the span it passes over (a plea: no trial). Empty when
+   *  sealed — that there was no trial gives the plea away. */
+  skips: Array<Phase>;
   /** Aired since the follower last looked. */
   isNew: boolean;
   /** 1-based position by air date. */
@@ -135,7 +139,12 @@ export interface TellingView {
   episodeLabel: string | null;
 }
 
-export type ChapterState = "seen" | "unseen" | "untold";
+/**
+ * `skipped`: no telling tells it, but the story went past it — a guilty plea
+ * means there was no trial. Never shipped for a sealed chapter: that there was
+ * no trial gives the plea away, so a sealed skipped chapter reads `unseen`.
+ */
+export type ChapterState = "seen" | "unseen" | "untold" | "skipped";
 
 export interface ChapterView {
   phase: Phase;
@@ -337,6 +346,7 @@ export function buildStory({ case: c, people, tellings, waves, reader }: BuildIn
       span: chapterSpan(t.opens, t.reaches),
       watched,
       sealed,
+      skips: sealed ? [] : t.skips,
       isNew: lastSeen !== null && !watched && t.releasedAt !== null && t.releasedAt > lastSeen,
       airRank: airRank.get(t.mediaId) ?? 0,
       alternate: alternates.has(t.mediaId),
@@ -360,10 +370,28 @@ export function buildStory({ case: c, people, tellings, waves, reader }: BuildIn
   // accused killer's movements"); narrate each clause once, in the earliest
   // chapter it fits.
   const narrated = new Set<string>();
+  const seenPassedOver = new Set<Phase>();
   const chapters: Array<ChapterView> = phases.map((phase) => {
     const inChapter = ordered.filter((t) => covers(t, phase));
-    const seen = inChapter.some((t) => reader.watched.has(t.mediaId));
+    const passedOver = inChapter.length === 0 && ordered.some((t) => spans(t, phase));
+    // A passed-over chapter is "seen" once the reader has watched a telling
+    // that goes past it; otherwise only by watching a telling that tells it.
+    const seen = (passedOver ? ordered.filter((t) => spans(t, phase)) : inChapter).some((t) =>
+      reader.watched.has(t.mediaId),
+    );
     const past = isPastPlace(phase, place);
+    const sealedChapter = past && reader.shield;
+    if (passedOver && seen) seenPassedOver.add(phase);
+    const state: ChapterState =
+      inChapter.length === 0 && !passedOver
+        ? "untold"
+        : passedOver
+          ? sealedChapter
+            ? "unseen"
+            : "skipped"
+          : seen
+            ? "seen"
+            : "unseen";
     // Narrate from a telling that names this phase outright, preferring one
     // on the reader's path.
     const fresh = (t: (typeof ordered)[number]) => {
@@ -380,7 +408,7 @@ export function buildStory({ case: c, people, tellings, waves, reader }: BuildIn
       numeral: numeral(phase),
       title: past ? sealWhole(PHASE_TITLES[phase], mode) : plain(PHASE_TITLES[phase]),
       sealed: past && reader.shield,
-      state: inChapter.length === 0 ? "untold" : seen ? "seen" : "unseen",
+      state,
       isNext: phase === nextPhase,
       // A sealed chapter ships no narration at all: even a redacted sentence
       // about the trial says there was one.
@@ -391,7 +419,12 @@ export function buildStory({ case: c, people, tellings, waves, reader }: BuildIn
             ? redact(narration, names, mode)
             : plain(narration),
       narratedBy: narrator?.sourceName ?? null,
-      tellings: inChapter.map((t) => t.mediaId),
+      // A sealed passed-over chapter lists the tellings that go past it, as if
+      // they told it: an empty list would give the plea away.
+      tellings: (passedOver && sealedChapter
+        ? ordered.filter((t) => spans(t, phase))
+        : inChapter
+      ).map((t) => t.mediaId),
     };
   });
 
@@ -453,7 +486,7 @@ export function buildStory({ case: c, people, tellings, waves, reader }: BuildIn
     progress: {
       chapters: chapters.length,
       told: chapters.filter((ch) => ch.state !== "untold").length,
-      seen: chapters.filter((ch) => ch.state === "seen").length,
+      seen: chapters.filter((ch) => ch.state === "seen" || seenPassedOver.has(ch.phase)).length,
       watched: order.filter((t) => t.watched).length,
       tellings: order.length,
     },

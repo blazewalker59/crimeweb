@@ -164,9 +164,12 @@ function Lead({ lead }: { lead: NonNullable<Briefing["lead"]> }) {
                   {ch.state === "untold" && !ch.sealed && (
                     <em className="narrator"> — untold here</em>
                   )}
+                  {ch.state === "skipped" && !ch.sealed && (
+                    <em className="narrator"> — passed over</em>
+                  )}
                 </span>
                 <span className={`text-xs ${twice ? "text-crimson-2" : "text-bone-3"}`}>
-                  {ch.sealed
+                  {ch.sealed || ch.state === "skipped"
                     ? ""
                     : twice
                       ? "told twice"

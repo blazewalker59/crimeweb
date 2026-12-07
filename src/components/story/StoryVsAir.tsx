@@ -39,7 +39,7 @@ export function StoryVsAir({ story }: { story: StoryView }) {
             <div
               key={ch.phase}
               className={`overflow-hidden border px-0 py-1.5 text-center font-display text-[13px] whitespace-nowrap sm:px-1.5 sm:text-[16px] ${
-                ch.state === "untold"
+                ch.state === "untold" || ch.state === "skipped"
                   ? "border-dashed border-line-2 text-bone-3"
                   : ch.state === "seen"
                     ? "border-sodium/60 text-bone"
