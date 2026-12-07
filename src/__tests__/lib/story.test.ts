@@ -162,6 +162,12 @@ describe("buildStory — order, progress and following", () => {
     expect(s.following).toBe(true);
   });
 
+  it("narrates each synopsis clause once, in the earliest chapter it fits", () => {
+    const s = idaho(reader({ shield: false }));
+    const lines = s.chapters.flatMap((ch) => (ch.narration ? [JSON.stringify(ch.narration)] : []));
+    expect(new Set(lines).size).toBe(lines.length);
+  });
+
   it("recaps only what the reader has watched", () => {
     const s = idaho(reader({ watched: new Set([id("idaho", "Dateline")]) }));
     expect(s.previously).toHaveLength(1);

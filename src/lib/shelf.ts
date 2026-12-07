@@ -109,8 +109,15 @@ export function firstSentence(r: Redacted): Redacted {
 export interface NewChapter {
   card: StoryCard;
   telling: TellingView;
-  /** The path in watch order, marking the new telling and what's watched. */
-  path: Array<{ title: Redacted; sourceName: string; watched: boolean; isNew: boolean }>;
+  /** The path in watch order, marking the new telling and what's watched. A
+   *  new telling that only retells covered chapters is shown as an alternate. */
+  path: Array<{
+    title: Redacted;
+    sourceName: string;
+    watched: boolean;
+    isNew: boolean;
+    alternate: boolean;
+  }>;
   untold: Array<string>;
 }
 
@@ -183,12 +190,13 @@ export function composeShelf(
           card: toCard(s),
           telling,
           path: s.order
-            .filter((t) => !t.alternate)
+            .filter((t) => !t.alternate || t.mediaId === telling.mediaId)
             .map((t) => ({
               title: t.title,
               sourceName: t.sourceName,
               watched: t.watched,
               isNew: t.isNew,
+              alternate: t.alternate,
             })),
           untold: s.chapters.filter((ch) => ch.state === "untold").map((ch) => ch.numeral),
         },

@@ -301,15 +301,23 @@ export function buildStory({ case: c, people, tellings, waves, reader }: BuildIn
       next.opens)
     : null;
 
+  // One synopsis clause often evidences two phases ("evidence ... tracks the
+  // accused killer's movements"); narrate each clause once, in the earliest
+  // chapter it fits.
+  const narrated = new Set<string>();
   const chapters: Array<ChapterView> = phases.map((phase) => {
     const inChapter = ordered.filter((t) => covers(t, phase));
     const seen = inChapter.some((t) => reader.watched.has(t.mediaId));
     const past = isPastPlace(phase, place);
-    // Narrate from the telling that names this phase outright, preferring one
+    // Narrate from a telling that names this phase outright, preferring one
     // on the reader's path.
+    const fresh = (t: (typeof ordered)[number]) => {
+      const e = t.evidence[phase];
+      return e !== undefined && !narrated.has(e);
+    };
     const narrator =
-      inChapter.find((t) => t.evidence[phase] && !alternates.has(t.mediaId)) ??
-      inChapter.find((t) => t.evidence[phase]);
+      inChapter.find((t) => fresh(t) && !alternates.has(t.mediaId)) ?? inChapter.find(fresh);
+    if (narrator?.evidence[phase]) narrated.add(narrator.evidence[phase]);
     const narratorView = narrator ? byId.get(narrator.mediaId) : undefined;
     const narration = narrator?.evidence[phase] ?? null;
     return {
