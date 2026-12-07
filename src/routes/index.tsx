@@ -226,10 +226,11 @@ function Hero({
                       }`}
                     />
                     <span
-                      // Written chapter titles run longer than the strip;
-                      // the whole title is a hover away (sealed stays sealed).
+                      // Written chapter titles run longer than the strip, so
+                      // they wrap to two lines; anything longer is a hover
+                      // away (sealed stays sealed).
                       title={`${ch.numeral} · ${toPlainText(ch.title)}`}
-                      className={`mt-[7px] hidden truncate font-label text-[9.5px] tracking-[0.12em] uppercase sm:block ${
+                      className={`mt-[7px] hidden font-label text-[9.5px] leading-[1.35] tracking-[0.12em] break-words uppercase sm:line-clamp-2 ${
                         ch.state === "seen"
                           ? "text-bone-2"
                           : ch.isNext
