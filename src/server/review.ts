@@ -133,11 +133,11 @@ async function decide(coverageId: string, decision: "confirmed" | "rejected") {
 }
 
 export const confirmCoverage = createServerFn({ method: "POST" })
-  .inputValidator((coverageId: string) => String(coverageId))
+  .validator((coverageId: string) => String(coverageId))
   .handler(async ({ data }) => decide(data, "confirmed"));
 
 export const rejectCoverage = createServerFn({ method: "POST" })
-  .inputValidator((coverageId: string) => String(coverageId))
+  .validator((coverageId: string) => String(coverageId))
   .handler(async ({ data }) => decide(data, "rejected"));
 
 /**
@@ -146,7 +146,7 @@ export const rejectCoverage = createServerFn({ method: "POST" })
  * what makes reversal safe, so it must not be erasable.
  */
 export const reverseReview = createServerFn({ method: "POST" })
-  .inputValidator((auditId: string) => String(auditId))
+  .validator((auditId: string) => String(auditId))
   .handler(async ({ data: auditId }) => {
     const user = await requireUser();
     const d = db();

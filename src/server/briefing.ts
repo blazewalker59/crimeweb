@@ -54,7 +54,7 @@ export interface Briefing {
 const MAX_ITEMS = 60;
 
 export const getBriefing = createServerFn({ method: "GET" })
-  .inputValidator((period: unknown): Period => (isPeriod(period) ? period : DEFAULT_PERIOD))
+  .validator((period: unknown): Period => (isPeriod(period) ? period : DEFAULT_PERIOD))
   .handler(async ({ data: period }): Promise<Briefing> => {
     await requireUser();
     const d = db();

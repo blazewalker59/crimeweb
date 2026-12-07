@@ -43,7 +43,7 @@ function toMatchQuery(raw: string): string | null {
 }
 
 export const search = createServerFn({ method: "GET" })
-  .inputValidator((q: string) => String(q))
+  .validator((q: string) => String(q))
   .handler(async ({ data }): Promise<{ cases: Array<CaseHit>; media: Array<MediaHit> }> => {
     await requireUser();
     const match = toMatchQuery(data);

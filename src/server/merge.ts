@@ -217,7 +217,7 @@ export const listRecentMerges = createServerFn({ method: "GET" }).handler(
  * never surface, which is what makes the merge reversible.
  */
 export const mergeCases = createServerFn({ method: "POST" })
-  .inputValidator((input: { loserId: string; survivorId: string }) => input)
+  .validator((input: { loserId: string; survivorId: string }) => input)
   .handler(async ({ data }) => {
     const user = await requireUser();
     const d = db();
@@ -264,7 +264,7 @@ export const mergeCases = createServerFn({ method: "POST" })
 
 /** Undo a merge: Coverage returns to the loser and `merged_into` is cleared. */
 export const reverseMerge = createServerFn({ method: "POST" })
-  .inputValidator((auditId: string) => String(auditId))
+  .validator((auditId: string) => String(auditId))
   .handler(async ({ data: auditId }) => {
     const user = await requireUser();
     const d = db();
@@ -302,7 +302,7 @@ export const reverseMerge = createServerFn({ method: "POST" })
 
 /** A Provisional Case stops being provisional when a human confirms it. */
 export const confirmProvisional = createServerFn({ method: "POST" })
-  .inputValidator((caseId: string) => String(caseId))
+  .validator((caseId: string) => String(caseId))
   .handler(async ({ data: caseId }) => {
     const user = await requireUser();
     const d = db();

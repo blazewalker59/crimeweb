@@ -55,7 +55,7 @@ export type DossierResult =
  * links are shareable, and a Merge must not break the ones already out there.
  */
 export const getCaseDossier = createServerFn({ method: "GET" })
-  .inputValidator((caseId: string) => String(caseId))
+  .validator((caseId: string) => String(caseId))
   .handler(async ({ data: caseId }): Promise<DossierResult> => {
     await requireUser();
     const d = db();

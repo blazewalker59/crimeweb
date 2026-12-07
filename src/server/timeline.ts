@@ -41,7 +41,7 @@ export interface TimelineEvent {
 const iso = (d: Date | null) => (d ? d.toISOString().slice(0, 10) : null);
 
 export const listTimeline = createServerFn({ method: "GET" })
-  .inputValidator((sourceId: string | undefined) => sourceId)
+  .validator((sourceId: string | undefined) => sourceId)
   .handler(async ({ data: sourceId }): Promise<Array<TimelineEvent>> => {
     await requireUser();
     const rows = await db()
