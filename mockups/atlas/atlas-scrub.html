@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Replay · The Atlas — CrimeWeb</title>
+<link rel="stylesheet" href="assets/atlas.css">
+<script src="assets/atlas-data.js"></script>
+<script src="assets/atlas.js"></script>
+<script src="assets/chrome.js"></script>
+</head>
+<body class="survey">
+<div id="top"></div>
+
+<div class="ops">
+  <aside class="rail" aria-label="Replay">
+    <section>
+      <p class="eyebrow">Replay <span class="n">frame 24 / 97</span></p>
+      <h1 class="h-type small">Halloween, 2024: the season the networks converged.</h1>
+      <p class="lede">Scrub the survey back in time and the map relights as it was. Pins appear the week a show first aired a case, glow while it stays in the 90-day window, then cool to a remembered grey.</p>
+    </section>
+    <section>
+      <p class="eyebrow">Convergences so far <span class="n" id="convn"></span></p>
+      <div id="convs"></div>
+    </section>
+    <section style="flex:1" class="fade-bottom">
+      <p class="eyebrow">First lit this frame</p>
+      <ul class="hot" id="lit"></ul>
+    </section>
+  </aside>
+
+  <main class="stage" aria-label="Atlas map at 10 November 2024">
+    <div class="overlay tl">
+      <div class="map-title">The Survey, as of 10 Nov 2024<small id="subtitle"></small></div>
+    </div>
+    <div class="overlay tr coords">
+      <span class="playing">Replaying · 1 wk/s</span>
+      <div style="margin-top:6px">HEAT RECOMPUTED AT FRAME DATE · CONFIRMED COVERAGE ONLY</div>
+    </div>
+    <div class="overlay bl" style="right:150px">
+      <div class="legend">
+        <div class="row"><svg width="22" height="16"><circle cx="11" cy="8" r="4" fill="none" stroke="#ff3b30"/><circle cx="11" cy="8" r="7" fill="none" stroke="#ff3b30" stroke-width=".6"/></svg>Flare · converged in the last 45 days</div>
+        <div class="row"><svg width="22" height="16"><circle cx="11" cy="8" r="3.5" fill="#ffc768" stroke="#000"/></svg>Lit · inside the 90-day window</div>
+        <div class="row"><svg width="22" height="16"><circle cx="11" cy="8" r="3.5" fill="#8f8770" stroke="#000"/></svg>Cooled · aired earlier</div>
+      </div>
+    </div>
+    <div id="map" style="position:absolute;inset:64px 24px 58px 24px"></div>
+  </main>
+
+  <aside class="rail right" aria-label="Frame log">
+    <section>
+      <p class="eyebrow">Frame log <span class="n">04–10 NOV 2024</span></p>
+      <div class="flarecard">
+        <span class="stamp conv">Flare</span>
+        <h4>Menendez killings · Beverly Hills, CA</h4>
+        <div class="meta">CW-CA-<span id="menno"></span> · CRIME 1989 · COVERED 35 YRS LATER</div>
+        <div class="relay">
+          <div class="leg"><span>20/20</span><span class="b"><span style="left:0;background:#4fd1c5"></span></span><span>LEAD</span></div>
+          <div class="leg"><span>DATELINE</span><span class="b"><span style="left:100%;background:#f2c230"></span></span><span>+21 D</span></div>
+        </div>
+      </div>
+      <div class="flarecard">
+        <span class="stamp conv">Flare · same night</span>
+        <h4>Murder of Karen Swift · Kentucky ≈</h4>
+        <div class="meta">CW-KY-<span id="swno"></span> · 01 NOV 2024 · DATELINE + 20/20 BOTH LEAD</div>
+        <div class="relay">
+          <div class="leg"><span>DATELINE</span><span class="b"><span style="left:0;background:#f2c230"></span></span><span>LEAD</span></div>
+          <div class="leg"><span>20/20</span><span class="b"><span style="left:0;background:#4fd1c5"></span></span><span>LEAD</span></div>
+        </div>
+      </div>
+    </section>
+    <section style="flex:1" class="fade-bottom">
+      <p class="eyebrow">Aired in the window <span class="n" id="winn"></span></p>
+      <ul class="feed" id="feed"></ul>
+    </section>
+  </aside>
+</div>
+
+<footer class="scrub" aria-label="Time scrubber">
+  <div class="ctrl">
+    <div class="date">10 NOV 2024<small>Frame date · 483 days before now</small></div>
+    <div class="btns">
+      <button class="btn icon" aria-label="Back to start">⏮</button>
+      <button class="btn danger" aria-label="Pause">❚❚ Pause</button>
+      <button class="btn">1 wk/s</button>
+      <a class="btn ghost" href="atlas.html">Now ⏭</a>
+    </div>
+  </div>
+  <div class="track" id="scrub"></div>
+  <div class="side">
+    <div class="eyebrow" style="margin-bottom:8px">This frame</div>
+    <div><b id="w-items"></b> items in the window across <b id="w-places"></b> places · <b style="color:var(--flare)">2 flares</b>.</div>
+    <div style="margin-top:6px;color:var(--dim)">▲ red ticks mark the day a second show arrived. Press <b>←/→</b> to step a week, <b>space</b> to play.</div>
+  </div>
+</footer>
+
+<script>
+  const A = window.ATLAS, U = window.AtlasUI;
+  const T = "2024-11-10";
+  document.getElementById("top").innerHTML = atlasTopbar("briefing");
+  const { agg } = U.renderMap(document.getElementById("map"), {
+    t: T,
+    labels: ["CA-beverly-hills", "KY", "TX-humble", "MT-missoula", "OH-fairfield", "SC-beaufort", "OK-tulsa", "AL-mobile"],
+    labelDir: { "CA-beverly-hills": 1, KY: 1 },
+  });
+  U.renderScrub(document.getElementById("scrub"), { t: T, playing: true });
+  document.getElementById("menno").textContent = A.cases.find((c) => c.id === "menendez").no.slice(-4);
+  document.getElementById("swno").textContent = A.cases.find((c) => c.id === "swift").no.slice(-4);
+
+  const d = U.day(T);
+  const inWin = [];
+  for (const c of A.cases) for (const x of c.cov) { const g = d - U.day(x[1]); if (g >= 0 && g <= 90) inWin.push({ c, x }); }
+  inWin.sort((a, b) => (a.x[1] < b.x[1] ? 1 : -1));
+  document.getElementById("winn").textContent = inWin.length;
+  document.getElementById("w-items").textContent = inWin.length;
+  document.getElementById("w-places").textContent = new Set(inWin.filter((r) => r.c.p).map((r) => r.c.p)).size;
+  document.getElementById("subtitle").textContent = `${agg.length} places lit or remembered · ${A.cases.filter((c) => c.p).length - agg.length} not yet covered`;
+  document.getElementById("feed").innerHTML = inWin.slice(0, 7).map(({ c, x }) => {
+    const pl = c.p ? A.places[c.p] : null;
+    const [dd, mm] = U.fmt(x[1]).split(" ");
+    return `<li class="${c.converged.some((v) => v === x[1]) ? "fresh" : ""}"><div class="when"><b>${dd}</b>${mm} ${x[1].slice(2, 4)}</div><div class="what"><span class="src" style="color:${U.SRC_COLOR[x[0]]}">${A.SOURCES[x[0]]}</span> <span class="ep">“${U.esc(x[2])}”</span><span class="case">${U.esc(c.t)}</span><span class="why">↳ ${pl ? `${pl.label.toUpperCase()}${pl.precision === "city" ? ", " + pl.st : " ≈"}` : "UNPLACED"}</span></div></li>`;
+  }).join("");
+
+  const convs = A.cases.flatMap((c) => c.waves.filter((w) => w.convergedAt && w.convergedAt <= T).map((w) => ({ c, w })));
+  document.getElementById("convn").textContent = `${convs.length} of 7`;
+  document.getElementById("convs").innerHTML = convs.map(({ c, w }) => `<div style="display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--rule)"><span style="font-size:12.5px">${c.t}<br><span class="caseno">${c.no}</span></span><span style="font:11px var(--f-mono);color:var(--flare);text-align:right">${U.fmt(w.convergedAt)}<br><span style="color:var(--dim)">${w.lag ? "+" + w.lag + " d" : "same day"}</span></span></div>`).join("") +
+    `<p class="note">Still dark on this date: Moscow ID, Canton MA's second wave, Aurora CO, Chevy Chase MD. They light up later in the replay.</p>`;
+
+  const lit = agg.filter((a) => a.cases.some((c) => c.cov.some((x) => { const g = d - U.day(x[1]); return g >= 0 && g <= 14; }))).sort((a, b) => b.heat - a.heat);
+  document.getElementById("lit").innerHTML = lit.slice(0, 6).map((a) => `<li><span class="t">${a.pl.label}${a.pl.precision === "city" ? ", " + a.pl.st : " ≈"}<small>${a.cases.map((c) => c.t).join(" · ")}</small></span><span class="h">${a.heat.toFixed(2)}</span></li>`).join("");
+</script>
+</body>
+</html>

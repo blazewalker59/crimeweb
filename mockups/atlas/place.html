@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tulsa, OK · Place file · The Atlas — CrimeWeb</title>
+<link rel="stylesheet" href="assets/atlas.css">
+<script src="assets/atlas-data.js"></script>
+<script src="assets/atlas.js"></script>
+<script src="assets/chrome.js"></script>
+<style>
+  .place-head { display: grid; grid-template-columns: 1fr auto; gap: 24px; align-items: end; padding: 22px 28px 18px; }
+  .crumbs { font: 11px var(--f-mono); color: var(--dim); letter-spacing: .08em; margin-bottom: 10px; }
+  .crumbs a { color: var(--muted); }
+  .place-title { font: 400 44px/1 var(--f-type); color: var(--bone); margin: 8px 0 0; letter-spacing: -.01em; }
+  .place-title small { font-size: 22px; color: var(--bone-dim); }
+  .grid2 { display: grid; grid-template-columns: 1.15fr 1fr; gap: 18px; padding: 18px 28px 28px; }
+  .mapbox { position: relative; height: 540px; border-bottom: 1px solid var(--rule); }
+  .case-row { display: grid; grid-template-columns: 92px 1fr auto; gap: 12px; padding: 10px 18px; border-bottom: 1px solid var(--rule); align-items: start; }
+  .case-row:hover { background: rgba(255,255,255,.015); }
+  .case-row .d { font: 11px/1.35 var(--f-mono); color: var(--muted); }
+  .case-row .t { font-size: 13.5px; }
+  .case-row .t small { display: block; color: var(--dim); font: italic 12px var(--f-sans); margin-top: 2px; }
+  .lanes { padding: 14px 18px 16px; }
+  .near li { display: grid; grid-template-columns: 1fr 60px 86px; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--rule); font-size: 12.5px; align-items: baseline; }
+  .near { list-style: none; margin: 0; padding: 0 18px 8px; }
+  .near .mi { font: 11px var(--f-mono); color: var(--teal); text-align: right; }
+  .near .src { font: 600 10px var(--f-cond); letter-spacing: .12em; text-transform: uppercase; text-align: right; }
+</style>
+</head>
+<body class="survey">
+<div id="top"></div>
+
+<div class="page">
+  <div class="place-head">
+    <div>
+      <div class="crumbs"><a href="atlas.html">ATLAS</a> / <a href="gazetteer.html">OKLAHOMA</a> / TULSA · GRID F-5 · 36.154°N 95.993°W</div>
+      <span class="tag">PLACE FILE · OK-TULSA · CITY</span>
+      <h1 class="place-title">Tulsa, <small>Oklahoma</small></h1>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <a class="btn ghost" href="gazetteer.html">View as list</a>
+      <button class="btn">Radius alert · 100 mi</button>
+      <button class="btn primary" aria-pressed="true">◉ Watching · since 12 Jan 2026</button>
+    </div>
+  </div>
+
+  <div class="kv" style="margin:0 28px">
+    <div><b>19</b><span>Cases pinned here</span></div>
+    <div><b class="heat">18</b><span>Confirmed items · 1 unconfirmed</span></div>
+    <div><b>1 <span style="font-size:15px;color:var(--bone-dim)">of 5</span></b><span>Sources · The First 48 only</span></div>
+    <div><b class="heat">12.1×</b><span>Oklahoma obsession index · #1</span></div>
+  </div>
+
+  <div style="margin:16px 28px 0" class="callout">
+    <b>Tulsa is the most-covered place in the atlas, and every item comes from one show.</b> 18 of Oklahoma's 18 items are <i>The First 48</i>, which embeds with Tulsa Police homicide. Oklahoma City, about 100 miles away and larger, has none. The pins here show where a camera crew was embedded, which is not the same as where crime happened. No other show has converged on a Tulsa case.
+  </div>
+
+  <div class="grid2">
+    <div class="panel">
+      <div class="mapbox" id="mapbox">
+        <div class="overlay tl coords"><b>SHEET OK-1</b> · ALBERS · 300 MI RING</div>
+                <div id="map" style="position:absolute;inset:0"></div>
+      </div>
+      <div class="lanes">
+        <p class="eyebrow">Coverage cadence · May 2024 – Mar 2026 <span class="n">one lane per source</span></p>
+        <div id="lanes"></div>
+        <p class="note">Every Tulsa item airs on the same weeknight. Between June 2024 and February 2026 the show came back to Tulsa every few weeks. No other source has aired a Tulsa case in that time.</p>
+      </div>
+    </div>
+
+    <div style="display:grid;gap:18px;align-content:start">
+      <div class="panel">
+        <header><p class="eyebrow" style="margin:0;flex:1">Case ledger <span class="n">19 · newest coverage first</span></p><span class="stamp prov">17 provisional</span></header>
+        <div id="ledger" style="max-height:470px;overflow:hidden" class="fade-bottom"></div>
+      </div>
+      <div class="panel">
+        <header><p class="eyebrow" style="margin:0;flex:1">Within 300 miles <span class="n">other places, other shows</span></p></header>
+        <ul class="near" id="near"></ul>
+        <p class="note" style="padding:0 18px 14px" id="nearnote"></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const A = window.ATLAS, U = window.AtlasUI;
+  document.getElementById("top").innerHTML = atlasTopbar("atlas");
+  const tulsa = A.places["OK-tulsa"];
+  const box = document.getElementById("mapbox").getBoundingClientRect();
+  const w = 330, h = (w * box.height) / box.width;
+  U.renderMap(document.getElementById("map"), {
+    view: [tulsa.x - w * 0.5, tulsa.y - h * 0.48, tulsa.x + w * 0.5, tulsa.y + h * 0.52],
+    focus: "OK", labels: ["OK-tulsa", "KS-topeka", "KS-kansas-city", "AR-little-rock", "TX-dalhart"],
+    highlight: "OK-tulsa", labelK: 0.36, ring: { place: "OK-tulsa", miles: 300 }, grid: false,
+    labelText: (pl, a) => pl.key === "OK-tulsa" ? `TULSA · 19 CASES · 18 ITEMS` : `${pl.label.toUpperCase()}, ${pl.st} · ${a ? a.items : 0}`,
+    labelDir: { "KS-topeka": -1, "AR-little-rock": 1, "KS-kansas-city": 1, "TX-dalhart": -1 },
+  });
+  // Oklahoma City: a place with no coverage
+  (function () {
+    const svg = document.querySelector("#map svg"), okc = A.places["OK-oklahoma-city"];
+    const NS = "http://www.w3.org/2000/svg";
+    const c = document.createElementNS(NS, "circle");
+    Object.entries({ cx: okc.x, cy: okc.y, r: 2.2, fill: "none", stroke: "#8b98a7", "stroke-width": 0.5, "stroke-dasharray": "1 .8" }).forEach(([k, v]) => c.setAttribute(k, v));
+    svg.appendChild(c);
+    const t = document.createElementNS(NS, "text");
+    Object.entries({ x: okc.x, y: okc.y + 7, fill: "#8b98a7", "font-size": 3.6, "text-anchor": "middle", "font-family": "American Typewriter, Courier New" }).forEach(([k, v]) => t.setAttribute(k, v));
+    t.textContent = "OKLAHOMA CITY · 0";
+    svg.appendChild(t);
+  })();
+
+  const tc = A.cases.filter((c) => c.p === "OK-tulsa");
+  const all = tc.flatMap((c) => [...c.cov, ...c.proposed].map((x) => ({ c, x }))).sort((a, b) => (a.x[1] < b.x[1] ? 1 : -1));
+  document.getElementById("ledger").innerHTML = all.map(({ c, x }) => {
+    const unconf = c.proposed.includes(x);
+    return `<div class="case-row"><div class="d">${U.fmt(x[1])}<br><span class="caseno">${c.no}</span></div><div class="t">${U.esc(c.t)}<small>The First 48 · “${U.esc(x[2])}”</small></div><div>${unconf ? '<span class="stamp unconf">unconfirmed</span>' : c.prov ? '<span class="stamp prov">provisional</span>' : ""}</div></div>`;
+  }).join("");
+
+  // lanes
+  const t0 = U.day("2024-05-15"), t1 = U.day("2026-03-15");
+  document.getElementById("lanes").innerHTML = Object.entries(A.SOURCES).map(([k, n]) => {
+    const dots = tc.flatMap((c) => c.cov.filter((x) => x[0] === k)).map((x) => `<span class="dot" style="left:${((U.day(x[1]) - t0) / (t1 - t0)) * 100}%;background:${U.SRC_COLOR[k]}"></span>`).join("");
+    const props = tc.flatMap((c) => c.proposed.filter((x) => x[0] === k)).map((x) => `<span class="dot" style="left:${((U.day(x[1]) - t0) / (t1 - t0)) * 100}%;background:transparent;border-color:${U.SRC_COLOR[k]}"></span>`).join("");
+    return `<div class="lane"><span class="who" style="${dots ? "" : "color:var(--dim)"}">${n}</span><span class="rail-line" style="${dots ? "" : "background:repeating-linear-gradient(90deg,var(--rule-2) 0 3px,transparent 3px 7px)"}">${dots}${props}</span></div>`;
+  }).join("");
+
+  const nr = U.nearest("OK-tulsa", 6, 300);
+  const shows = new Set(nr.map((r) => r.c.cov[0][0]));
+  document.getElementById("nearnote").textContent = `${nr.length} cases within 300 miles of Tulsa, from ${shows.size} different shows. Distances are great-circle miles from an offline gazetteer, with no geocoding service.`;
+  document.getElementById("near").innerHTML = nr.map(({ c, pl, mi }) =>
+    `<li><span>${U.esc(c.t)}<br><span class="caseno">${pl.label}, ${pl.st}</span></span><span class="mi">${Math.round(mi)} mi</span><span class="src" style="color:${U.SRC_COLOR[c.cov[0][0]]}">${A.SOURCES[c.cov[0][0]]}</span></li>`).join("");
+</script>
+</body>
+</html>

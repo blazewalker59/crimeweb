@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>University of Idaho killings · Case trail · The Atlas — CrimeWeb</title>
+<link rel="stylesheet" href="assets/atlas.css">
+<script src="assets/atlas-data.js"></script>
+<script src="assets/atlas.js"></script>
+<script src="assets/chrome.js"></script>
+<style>
+  .head { display: grid; grid-template-columns: 1fr auto; gap: 24px; align-items: end; padding: 22px 28px 16px; }
+  .crumbs { font: 11px var(--f-mono); color: var(--dim); letter-spacing: .08em; margin-bottom: 10px; }
+  .crumbs a { color: var(--muted); }
+  .title { font: 400 40px/1.05 var(--f-type); color: var(--bone); margin: 8px 0 6px; }
+  .meta { font: 12px var(--f-mono); color: var(--muted); letter-spacing: .04em; }
+  .meta b { color: var(--bone); font-weight: 500; }
+  .body { display: grid; grid-template-columns: 1fr 470px; gap: 18px; padding: 0 28px 28px; }
+  .mapwrap { position: relative; height: 640px; }
+  .inset { position: absolute; right: 18px; bottom: 18px; width: 250px; height: 210px; border: 1px solid var(--rule-2); background: var(--ink); border-radius: 3px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,.6); }
+  .inset .cap { position: absolute; left: 8px; top: 6px; font: 9.5px var(--f-mono); color: var(--bone-dim); letter-spacing: .08em; z-index: 1; }
+  .stops { list-style: none; margin: 0; padding: 0; }
+  .stops li { display: grid; grid-template-columns: 34px 1fr; gap: 12px; padding: 12px 18px; position: relative; }
+  .stops li + li::before { content: ""; position: absolute; left: 34px; top: -14px; height: 26px; border-left: 1.5px dashed var(--flare); opacity: .6; }
+  .stops .letter { width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid var(--flare); display: grid; place-items: center; font: 700 12px var(--f-mono); color: #fff; background: var(--ink); }
+  .stops li:first-child .letter { background: var(--flare); }
+  .stops .place { font-weight: 600; font-size: 14px; }
+  .stops .role { font: 600 10px var(--f-cond); letter-spacing: .16em; text-transform: uppercase; color: var(--bone-dim); margin-left: 6px; }
+  .stops .note2 { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+  .stops .leg { font: 10.5px var(--f-mono); color: #ff8a80; margin-top: 4px; }
+  .people { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 18px 14px; }
+  .people span { font-size: 12px; padding: 4px 8px; border: 1px solid var(--rule-2); border-radius: 3px; }
+  .people span i { font-style: normal; color: var(--dim); font: 600 9.5px var(--f-cond); letter-spacing: .14em; text-transform: uppercase; margin-left: 6px; }
+  .form { display: grid; grid-template-columns: 1fr 120px; gap: 8px; padding: 0 18px 16px; }
+  .field { display: grid; gap: 4px; }
+  .field label { font: 600 9.5px var(--f-cond); letter-spacing: .18em; text-transform: uppercase; color: var(--dim); }
+  .input { background: var(--ink); border: 1px solid var(--rule-2); border-radius: 3px; padding: 8px 10px; font: 13px var(--f-sans); color: var(--text); }
+  .input.ok { border-color: var(--teal); }
+  .hint { font: 10.5px var(--f-mono); color: var(--teal); }
+  .trails { display: flex; gap: 10px; padding: 14px 18px; flex-wrap: wrap; border-top: 1px solid var(--rule); }
+  .trailcard { border: 1px solid var(--rule); border-radius: 3px; padding: 8px 12px; min-width: 210px; background: var(--ink-2); }
+  .trailcard b { display: block; font-size: 13px; }
+  .trailcard span { font: 10.5px var(--f-mono); color: var(--dim); }
+  .wave { position: absolute; top: -9px; height: 18px; border-radius: 2px; background: rgba(255,255,255,.04); border: 1px solid var(--rule-2); }
+</style>
+</head>
+<body class="survey">
+<div id="top"></div>
+
+<div class="page">
+  <div class="head">
+    <div>
+      <div class="crumbs"><a href="atlas.html">ATLAS</a> / <a href="gazetteer.html">IDAHO</a> / MOSCOW / CASE TRAIL</div>
+      <span class="tag red" id="caseno"></span>
+      <h1 class="title">University of Idaho killings</h1>
+      <div class="meta">MOSCOW, IDAHO · <b>13 NOV 2022</b> · <b>4 STOPS</b> IN <b>3 STATES</b> · <b id="trail-mi"></b> OF TRAIL · 2 WAVES OF COVERAGE</div>
+    </div>
+    <div style="display:flex;gap:8px">
+      <a class="btn ghost" href="gazetteer.html">Case dossier</a>
+      <button class="btn">＋ Add a stop</button>
+      <button class="btn primary" aria-pressed="true">◉ Following</button>
+    </div>
+  </div>
+
+  <div class="body">
+    <div>
+    <div class="panel" style="overflow:hidden">
+      <div class="mapwrap">
+        <div class="overlay tl coords"><b>TRAIL SHEET</b> · STOPS IN ORDER OF THE CASE, NOT OF COVERAGE</div>
+        <div class="overlay tr coords" style="text-align:right">OTHER PINS DIMMED · <span style="color:#ff8a80">— — LEG · GREAT-CIRCLE MILES</span></div>
+        <div id="map" style="position:absolute;inset:26px 10px 0 10px"></div>
+        <div class="inset" aria-label="Detail: Moscow and Pullman"><div class="cap">DETAIL · THE PALOUSE<br>A MOSCOW, ID ↔ B PULLMAN, WA · 9 MI</div><div id="inset" style="position:absolute;inset:0"></div></div>
+      </div>
+      <div class="trails" aria-label="Other case trails" id="others">
+      </div>
+    </div>
+      <div class="panel" style="margin-top:18px">
+        <header><p class="eyebrow" style="margin:0;flex:1">Add a stop</p></header>
+        <div class="form" style="padding-top:14px">
+          <div class="field"><label for="pl">Place</label><input id="pl" class="input ok" value="Pullman, WA"><span class="hint">✓ in gazetteer · 46.731°N 117.180°W · city precision</span></div>
+          <div class="field"><label for="rl">Role</label><select id="rl" class="input"><option>Residence</option></select></div>
+          <div class="field" style="grid-column:1/3"><label for="nt">Note · no street addresses</label><input id="nt" class="input" value="Suspect's apartment, 9 mi west across the state line"></div>
+          <div style="grid-column:1/3;display:flex;gap:8px;justify-content:flex-end"><button class="btn ghost">Cancel</button><button class="btn primary">Pin stop B</button></div>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:grid;gap:18px;align-content:start">
+      <div class="panel">
+        <header><p class="eyebrow" style="margin:0;flex:1">The trail <span class="n">4 stops · human-entered</span></p></header>
+        <ol class="stops" id="stops"></ol>
+      </div>
+
+      <div class="panel">
+        <header><p class="eyebrow" style="margin:0;flex:1">Coverage <span class="n">2 sources · 2 waves</span></p></header>
+        <div style="padding:16px 18px 6px" id="lanes"></div>
+        <div style="margin:6px 18px 16px" class="callout red"><b>Missed convergence by 29 days.</b> 20/20 aired 119 days after Dateline, outside the 90-day window. That makes two separate waves, so no flare. The guilty plea in July 2025 fell between the two broadcasts, and still no second show arrived inside the window.</div>
+      </div>
+
+      <div class="panel">
+        <header><p class="eyebrow" style="margin:0;flex:1">People <span class="n">named here, never on the map</span></p></header>
+        <div class="people" style="padding-top:12px" id="people"></div>
+        <p class="note" style="padding:0 18px 14px;margin:0">Victims' names live in the case file. Map labels carry the place, the case number and the role of the stop. They do not carry names or home addresses.</p>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+  const A = window.ATLAS, U = window.AtlasUI;
+  document.getElementById("top").innerHTML = atlasTopbar("atlas");
+  const c = A.cases.find((x) => x.id === "idaho");
+  document.getElementById("caseno").textContent = `CASE FILE · ${c.no}`;
+  U.renderMap(document.getElementById("map"), { view: [40, 40, 935, 500], trail: "idaho", labels: [], pinOpacity: 0.28, grid: true });
+  const mo = A.places["ID-moscow"];
+  U.renderMap(document.getElementById("inset"), { view: [mo.x - 5.5, mo.y - 4, mo.x + 4.5, mo.y + 4.5], k: 0.04, trail: "idaho", labels: [], labelK: 0.03, labelText: (pl) => pl.key === "ID-moscow" ? "A · MOSCOW, ID · SCENE" : "B · PULLMAN, WA · RESIDENCE", labelDir: { "ID-moscow": 1, "WA-pullman": -1 }, pinOpacity: 0, grid: false, trailLabels: false });
+  document.getElementById("others").innerHTML = ["vallow", "mcstay", "markel", "murdaugh", "markham"].map((id) => {
+    const k = A.cases.find((x) => x.id === id);
+    const stops = k.trail.map((t) => A.places[t[0]]);
+    let mi = 0, exact = true;
+    for (let i = 1; i < stops.length; i++) { if (stops[i].lat && stops[i - 1].lat) mi += U.haversineMi(stops[i - 1], stops[i]); else exact = false; }
+    const route = stops.map((p) => p.precision === "city" ? p.label.toUpperCase() : p.label.toUpperCase() + " ≈").join(" → ");
+    return `<div class="trailcard"><b>${k.t}</b><span>${stops.length} STOPS · ${route}${exact ? " · " + Math.round(mi).toLocaleString() + " MI" : ""}</span></div>`;
+  }).join("");
+
+  let total = 0;
+  document.getElementById("stops").innerHTML = c.trail.map(([p, role, note], i) => {
+    const pl = A.places[p];
+    let leg = "";
+    if (i > 0) { const prev = A.places[c.trail[i - 1][0]]; const mi = Math.round(U.haversineMi(prev, pl)); total += mi; leg = `<div class="leg">↳ ${mi.toLocaleString()} MI FROM ${"ABCD"[i - 1]}</div>`; }
+    return `<li><span class="letter">${"ABCD"[i]}</span><div><div class="place">${pl.label}, ${pl.st}<span class="role">${role}</span></div><div class="note2">${U.esc(note)}</div>${leg}</div></li>`;
+  }).join("");
+  document.getElementById("trail-mi").textContent = `${total.toLocaleString()} MI`;
+
+  document.getElementById("people").innerHTML = c.people.map(([n, r]) => `<span>${n}<i>${r}</i></span>`).join("");
+
+  const t0 = U.day("2025-04-01"), t1 = U.day("2025-10-15");
+  const X = (d) => ((U.day(d) - t0) / (t1 - t0)) * 100;
+  document.getElementById("lanes").innerHTML =
+    `<div class="lane"><span class="who"></span><span style="position:relative;height:14px;font:10px var(--f-mono);color:var(--dim)"><span style="position:absolute;left:${X("2025-05-01")}%">MAY</span><span style="position:absolute;left:${X("2025-07-01")}%">JUL</span><span style="position:absolute;left:${X("2025-09-01")}%">SEP 2025</span></span></div>` +
+    [["DL", "2025-05-09"], ["TT", "2025-09-05"]].map(([k, d]) =>
+      `<div class="lane"><span class="who">${A.SOURCES[k]}</span><span class="rail-line"><span class="wave" style="left:${X(d) - 2}%;width:4%"></span><span class="dot" style="left:${X(d)}%;background:${U.SRC_COLOR[k]}"></span></span></div>`).join("") +
+    `<div class="lane"><span class="who" style="color:#ff8a80">Window</span><span class="rail-line" style="background:none"><span style="position:absolute;left:${X("2025-05-09")}%;width:${X("2025-08-07") - X("2025-05-09")}%;top:-4px;height:8px;border:1px solid #ff8a80;border-top:0;opacity:.7"></span><span style="position:absolute;left:${X("2025-08-07")}%;top:-8px;font:9.5px var(--f-mono);color:#ff8a80;margin-left:4px">90 D ENDS 07 AUG</span></span></div>`;
+</script>
+</body>
+</html>

@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gazetteer · The Atlas — CrimeWeb</title>
+<link rel="stylesheet" href="assets/atlas.css">
+<script src="assets/atlas-data.js"></script>
+<script src="assets/atlas.js"></script>
+<script src="assets/chrome.js"></script>
+<style>
+  .wrap { padding: 22px 28px 40px; display: grid; grid-template-columns: 1fr 340px; gap: 18px; }
+  .toolbar { display: flex; gap: 8px; align-items: center; padding: 12px 14px; border-bottom: 1px solid var(--rule); }
+  .search { flex: 1; background: var(--ink); border: 1px solid var(--rule-2); border-radius: 3px; padding: 8px 10px; color: var(--text); font: 13px var(--f-sans); }
+  .idx { display: grid; grid-template-columns: 64px 44px; gap: 8px; align-items: center; }
+  .idx .bar { height: 5px; background: var(--ink-4); position: relative; }
+  .idx .bar span { position: absolute; inset: 0 auto 0 0; background: linear-gradient(90deg, var(--heat-2), var(--heat)); }
+  .idx b { font: 600 11.5px var(--f-mono); color: var(--bone); text-align: right; }
+  .cities { display: flex; flex-wrap: wrap; gap: 4px; }
+  .cities a { font: 11px var(--f-mono); padding: 2px 6px; border: 1px solid var(--rule-2); border-radius: 2px; color: var(--muted); }
+  .cities a.approx { border-style: dashed; color: var(--teal); border-color: rgba(79,209,197,.4); }
+  .srcdots { display: flex; gap: 3px; }
+  .srcdots i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+  tr.open td { background: rgba(255,176,32,.035); }
+  tr.sub td { background: var(--ink-2); font-size: 12.5px; padding-top: 7px; padding-bottom: 7px; }
+  tr.sub td:first-child { border-left: 2px solid var(--heat); }
+  .watchbtn { all: unset; cursor: pointer; font: 600 10px var(--f-cond); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); border: 1px solid var(--rule-2); padding: 4px 7px; border-radius: 2px; }
+  .watchbtn.on { background: var(--heat); color: var(--ink); border-color: var(--heat); }
+  .unplaced li { display: grid; grid-template-columns: 1fr auto; gap: 8px; padding: 10px 16px; border-bottom: 1px solid var(--rule); font-size: 13px; }
+  .unplaced li small { display: block; font: 10.5px var(--f-mono); color: var(--dim); margin-top: 2px; }
+  .unplaced { list-style: none; margin: 0; padding: 0; }
+  table.ledger th[scope=row] { font: 600 13px var(--f-sans); letter-spacing: 0; text-transform: none; color: var(--text); position: static; background: none; white-space: nowrap; }
+  table.ledger td:nth-child(7) { white-space: nowrap; }
+</style>
+</head>
+<body class="survey">
+<div id="top"></div>
+
+<div class="wrap">
+  <main class="panel" aria-labelledby="gz-title">
+    <header style="display:block;padding:18px 18px 14px">
+      <span class="tag ghost">LIST VIEW · SAME DATA AS THE MAP</span>
+      <h1 class="h-type" id="gz-title" style="margin-top:10px">The Gazetteer</h1>
+      <p class="lede">Every place in the survey, sorted by how much coverage it has had. Works with a keyboard and a screen reader, and on a slow connection.</p>
+    </header>
+    <div class="toolbar">
+      <input class="search" placeholder="Filter a state, city or case…" aria-label="Filter places or cases">
+      <button class="btn">Sort · Coverage ↓</button>
+      <button class="btn ghost">As of 08 Mar 2026</button>
+      <button class="btn ghost">☑ Provisional</button>
+    </div>
+    <table class="ledger">
+      <caption class="sr-only" style="position:absolute;left:-9999px">States by coverage, with places and cases</caption>
+      <thead><tr><th scope="col">State</th><th scope="col">Obsession index</th><th scope="col" class="num">Cases</th><th scope="col" class="num">Items</th><th scope="col">Sources</th><th scope="col">Places</th><th scope="col">Last covered</th><th scope="col"><span style="position:absolute;left:-9999px">Watch</span></th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </main>
+
+  <aside style="display:grid;gap:18px;align-content:start">
+    <div class="panel">
+      <header><p class="eyebrow" style="margin:0;flex:1">Unplaced · needs a pin <span class="n" id="unn"></span></p></header>
+      <ul class="unplaced" id="unplaced"></ul>
+      <p class="note" style="padding:0 16px 14px">These cases have coverage but no location in the case graph, so the map can't show them. Pinning one is a review task, and the gazetteer only suggests places that are named in the synopsis.</p>
+    </div>
+    <div class="panel">
+      <header><p class="eyebrow" style="margin:0;flex:1">Dark states <span class="n" id="dkn"></span></p></header>
+      <div class="dark-states" id="dark" style="padding:14px 16px"></div>
+      <p class="note" style="padding:0 16px 14px;margin:0">Together that is <b id="dkpop"></b> million people that no case in the survey comes from.</p>
+    </div>
+  </aside>
+</div>
+
+<script>
+  const A = window.ATLAS, U = window.AtlasUI;
+  document.getElementById("top").innerHTML = atlasTopbar("gazetteer", { view: "list" });
+  const rows = A.climate.filter((c) => c.items).sort((a, b) => b.items - a.items || b.index - a.index);
+  const OPEN = "SC";
+  const html = [];
+  for (const s of rows) {
+    const cs = A.cases.filter((c) => c.st === s.st);
+    const byPlace = {};
+    for (const c of cs) (byPlace[c.p] = byPlace[c.p] || []).push(c);
+    const places = Object.entries(byPlace).sort((a, b) => b[1].length - a[1].length);
+    const srcs = [...new Set(cs.flatMap((c) => c.cov.map((x) => x[0])))];
+    const last = cs.flatMap((c) => c.cov.map((x) => x[1])).sort().at(-1);
+    const watched = s.st === "SC" || s.st === "OK";
+    html.push(`<tr class="${s.st === OPEN ? "open" : ""}"><th scope="row" style="text-align:left;font-weight:600;padding:9px 10px;border-bottom:1px solid var(--rule)"><a href="${s.st === "OK" ? "place.html" : "#"}">${s.st === OPEN ? "▾" : "▸"} ${s.name}</a></th>
+      <td><span class="idx"><span class="bar"><span style="width:${Math.min(100, (Math.log2(1 + s.index) / Math.log2(13)) * 100)}%"></span></span><b>${s.index.toFixed(2)}×</b></span></td>
+      <td class="num"><b>${s.cases}</b></td><td class="num">${s.items}</td>
+      <td><span class="srcdots" aria-label="${srcs.map((k) => A.SOURCES[k]).join(", ")}">${srcs.map((k) => `<i style="background:${U.SRC_COLOR[k]}" title="${A.SOURCES[k]}"></i>`).join("")}</span></td>
+      <td><span class="cities">${places.slice(0, 5).map(([k, list]) => `<a class="${A.places[k].precision !== "city" ? "approx" : ""}" href="${k === "OK-tulsa" ? "place.html" : "#"}">${A.places[k].precision === "city" ? A.places[k].label : "≈ statewide"} ${list.length}</a>`).join("")}${places.length > 5 ? `<a>+${places.length - 5}</a>` : ""}</span></td>
+      <td style="font:11px var(--f-mono);color:var(--muted)">${U.fmt(last)}</td>
+      <td><button class="watchbtn ${watched ? "on" : ""}">${watched ? "Watching" : "Watch"}</button></td></tr>`);
+    if (s.st === OPEN) {
+      for (const c of cs.sort((a, b) => (a.cov.concat(a.proposed).map((x) => x[1]).sort().at(-1) < b.cov.concat(b.proposed).map((x) => x[1]).sort().at(-1) ? 1 : -1))) {
+        const x = c.cov[0] || c.proposed[0];
+        const pl = A.places[c.p];
+        html.push(`<tr class="sub"><td style="padding-left:26px"><span class="caseno">${c.no}</span></td><td colspan="3">${U.esc(c.t)} ${c.prov ? '<span class="stamp prov" style="margin-left:6px">provisional</span>' : ""} ${!c.cov.length ? '<span class="stamp unconf" style="margin-left:6px">unconfirmed</span>' : ""}${c.trail.length ? '<span class="stamp approx" style="margin-left:6px;color:#ff8a80">trail · ' + c.trail.length + " stops</span>" : ""}</td><td><span class="srcdots"><i style="background:${U.SRC_COLOR[x[0]]}"></i></span></td><td style="color:var(--muted)">${pl.precision === "city" ? pl.label : '<span style="color:var(--teal)">≈ statewide</span>'}</td><td style="font:11px var(--f-mono);color:var(--muted)">${U.fmt(x[1])}</td><td></td></tr>`);
+      }
+    }
+  }
+  const dark = A.climate.filter((c) => !c.items);
+  html.push(`<tr><th scope="row" style="text-align:left;padding:12px 10px;color:var(--dim);font-weight:500">${dark.length} dark states</th><td colspan="7" style="color:var(--dim);font:11px var(--f-mono)">${dark.map((d) => d.st).join(" · ")} · 0 cases · 0 items</td></tr>`);
+  document.getElementById("rows").innerHTML = html.join("");
+
+  const un = A.cases.filter((c) => !c.p);
+  document.getElementById("unn").textContent = un.length;
+  const hint = { petito: "no place in synopsis · suggest via Wikidata, needs review", rossi: "fugitive · multi-country", farris: "Dateline + 48 Hours · 99 days apart", hartsfield: "no place in synopsis", atrops: "crime 1988 · no place in synopsis", howard: "no place in synopsis" };
+  document.getElementById("unplaced").innerHTML = un.map((c) => `<li><span>${U.esc(c.t)}<small>${c.cov.map((x) => A.SOURCES[x[0]]).join(" + ")} · ${hint[c.id] || ""}</small></span><button class="watchbtn">Pin it</button></li>`).join("");
+  document.getElementById("dkn").textContent = dark.length;
+  document.getElementById("dark").innerHTML = dark.map((c) => `<span title="${c.name}">${c.st}</span>`).join("");
+  document.getElementById("dkpop").textContent = dark.reduce((n, c) => n + c.pop, 0).toFixed(1);
+</script>
+</body>
+</html>

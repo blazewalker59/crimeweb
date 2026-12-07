@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CrimeWeb · The Atlas — mock-ups</title>
+<link rel="stylesheet" href="assets/atlas.css">
+<style>
+  .hero { max-width: 1100px; margin: 0 auto; padding: 64px 32px 24px; }
+  .hero h1 { font: 400 54px/1.05 var(--f-type); color: var(--bone); margin: 16px 0 14px; letter-spacing: -.01em; }
+  .hero p { font-size: 17px; color: var(--muted); max-width: 760px; line-height: 1.55; }
+  .hero p b { color: var(--text); font-weight: 600; }
+  .screens { max-width: 1100px; margin: 0 auto; padding: 16px 32px 64px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .screen { display: block; border: 1px solid var(--rule); border-radius: 4px; padding: 18px; background: rgba(11,15,20,.9); transition: border-color .15s; }
+  .screen:hover { border-color: var(--bone-dim); }
+  .screen .n { font: 11px var(--f-type); color: var(--bone-dim); }
+  .screen h2 { font: 600 17px var(--f-sans); margin: 8px 0 6px; }
+  .screen p { margin: 0; color: var(--muted); font-size: 13px; }
+  .screen .route { display: block; margin-top: 12px; font: 11px var(--f-mono); color: var(--dim); }
+  .principles { max-width: 1100px; margin: 0 auto; padding: 0 32px 72px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .principles div { border-top: 1px solid var(--rule-2); padding-top: 12px; font-size: 13px; color: var(--muted); }
+  .principles b { display: block; color: var(--bone); font: 600 11px var(--f-cond); letter-spacing: .18em; text-transform: uppercase; margin-bottom: 6px; }
+</style>
+</head>
+<body class="survey">
+  <div class="hero">
+    <span class="tag">CRIMEWEB · TAKE 3 · MOCK-UPS</span>
+    <h1>The Atlas</h1>
+    <p>Every case happened somewhere, and the coverage is uneven. <b>The Atlas pins true-crime coverage to the place where the crime happened</b> and shows which towns the shows keep coming back to and which they ignore. You can replay coverage across the country week by week and see where shows converge on the same case. You can also follow a case from one place to the next. Watch a city, a state or a radius, and the watch desk tells you when it shows up in new coverage.</p>
+    <p style="font-size:13px;color:var(--dim)">Static, high-fidelity mock-ups. Cases, places, shows and air dates come from CrimeWeb's local seed and the synopses in its catalogue. The map is us-atlas geometry in an Albers equal-area projection, rendered inline as SVG, with no tiles or network calls.</p>
+  </div>
+  <div class="screens">
+    <a class="screen" href="atlas.html"><span class="n">01</span><h2>The Survey: atlas home</h2><p>Heat pins, convergence flares, a coverage-climate rail ranking which states are over- and under-covered, the watch desk, and the time scrubber.</p><span class="route">/ · lens=heat</span></a>
+    <a class="screen" href="atlas-scrub.html"><span class="n">02</span><h2>Replay: time scrub</h2><p>The survey rewound to 10 Nov 2024. Menendez and Karen Swift flare as networks converge, and the frame log reads each convergence as a relay from the first show to the next.</p><span class="route">/?t=2024-11-10</span></a>
+    <a class="screen" href="place.html"><span class="n">03</span><h2>Place file: Tulsa, OK</h2><p>The most-covered place in the atlas, all of it from one show. Includes a coverage cadence lane per source, the case ledger, a 300-mile radius view and a watch toggle.</p><span class="route">/places/OK-tulsa</span></a>
+    <a class="screen" href="trail.html"><span class="n">04</span><h2>Case trail: University of Idaho killings</h2><p>Scene, residence, arrest and trial venue, drawn as a trail with great-circle legs. Shows the "missed convergence by 29 days" finding, the people (named off-map) and how to add a stop.</p><span class="route">/cases/:id/trail</span></a>
+    <a class="screen" href="gazetteer.html"><span class="n">05</span><h2>Gazetteer: list fallback</h2><p>The same data as an accessible table: states by obsession index, places, sources, an expanded case ledger, unplaced cases that need a pin, and dark states.</p><span class="route">/gazetteer</span></a>
+    <a class="screen" href="atlas-mobile.html"><span class="n">06</span><h2>Mobile: near me</h2><p>The near-me lens around a location that never leaves the phone. Shows cases within 100 miles with distances and convergence stamps, and lets you watch the radius.</p><span class="route">/ · lens=near (390 × 844)</span></a>
+  </div>
+  <div class="principles">
+    <div><b>Place, not release</b>Cases are the unit, as in CrimeWeb today. The Atlas adds where a case happened and how coverage of each place builds up.</div>
+    <div><b>Coverage is not crime</b>The map shows where television looks, not where crime happens. Every screen keeps that difference visible.</div>
+    <div><b>Victims off the map</b>Map labels carry places, case numbers and roles, never names or street addresses.</div>
+    <div><b>Honest precision</b>Pins placed only to a state or region are drawn dashed. Cases with no place go to a review queue, and nothing is guessed.</div>
+  </div>
+</body>
+</html>

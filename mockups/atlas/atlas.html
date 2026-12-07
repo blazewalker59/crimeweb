@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Atlas — CrimeWeb</title>
+<link rel="stylesheet" href="assets/atlas.css">
+<script src="assets/atlas-data.js"></script>
+<script src="assets/atlas.js"></script>
+<script src="assets/chrome.js"></script>
+</head>
+<body class="survey">
+<div id="top"></div>
+
+<div class="ops">
+  <!-- LEFT RAIL: lens + coverage climate -->
+  <aside class="rail" aria-label="Lens and coverage climate">
+    <section>
+      <p class="eyebrow">Lens</p>
+      <div class="seg" role="tablist" aria-label="Map lens">
+        <button class="on" role="tab" aria-selected="true">Heat</button>
+        <button role="tab">Climate</button>
+        <button role="tab">Near me</button>
+      </div>
+      <p class="note">Pins sit where the crime happened. <b>Size</b> = coverage the place has had. <b>Glow</b> = Heat now.</p>
+    </section>
+    <section>
+      <p class="eyebrow">Sources <span class="n">5</span></p>
+      <div class="chips" id="sources"></div>
+    </section>
+    <section>
+      <p class="eyebrow">Coverage climate <span class="n">obsession index</span></p>
+      <ul class="climate" id="climate"></ul>
+      <p class="note">Index = a state's share of coverage ÷ its share of the US population. <b>1.0×</b> is proportional.</p>
+    </section>
+    <section style="flex:1">
+      <p class="eyebrow">Dark states <span class="n" id="darkn"></span></p>
+      <div class="dark-states" id="dark"></div>
+      <p class="note">Crimes happen here too. Nothing in the survey covered them.</p>
+    </section>
+  </aside>
+
+  <!-- MAP -->
+  <main class="stage" id="stage" aria-label="Atlas map">
+    <div class="overlay tl">
+      <div class="map-title">The Survey<small id="subtitle"></small></div>
+    </div>
+    <div class="overlay tr coords">
+      <div><b>GRID F-4</b> · 36.15°N 95.99°W</div>
+      <div>ALBERS EQUAL-AREA · CONUS + AK/HI INSETS</div>
+    </div>
+    <div class="overlay bl" style="right:150px">
+      <div class="legend" aria-label="Legend">
+        <div class="row"><svg width="22" height="16"><circle cx="11" cy="8" r="7" fill="url(#lg)" /><defs><radialGradient id="lg"><stop offset="0" stop-color="#ffd27a"/><stop offset="1" stop-color="#ff7a1a" stop-opacity="0"/></radialGradient></defs><circle cx="11" cy="8" r="3.5" fill="#ffc768" stroke="#000"/></svg>Hot · last 90 days</div>
+        <div class="row"><svg width="22" height="16"><circle cx="11" cy="8" r="3.5" fill="#8f8770" stroke="#000"/></svg>Remembered · now quiet</div>
+        <div class="row"><svg width="22" height="16"><circle cx="11" cy="8" r="4" fill="none" stroke="#ff3b30"/><circle cx="11" cy="8" r="7" fill="none" stroke="#ff3b30" stroke-width=".6"/></svg>Flare · 2+ shows converge</div>
+        <div class="row"><svg width="22" height="16"><circle cx="11" cy="8" r="5" fill="none" stroke="#4fd1c5" stroke-dasharray="2 1.6"/><circle cx="11" cy="8" r="1.3" fill="#4fd1c5"/></svg>Approximate place</div>
+        <div class="row"><svg width="22" height="16"><rect x="3" y="2" width="16" height="12" fill="url(#lh)"/><defs><pattern id="lh" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="4" stroke="#2b3846" stroke-width="1.2"/></pattern></defs></svg>Dark · never covered</div>
+      </div>
+    </div>
+    <div class="overlay br coords" style="text-align:right">
+      <svg width="46" height="46" viewBox="-23 -23 46 46" aria-hidden="true"><circle r="20" fill="none" stroke="#2b3846"/><circle r="14" fill="none" stroke="#1f2a36" stroke-dasharray="1 2"/><path d="M0,-19L4,0L0,4L-4,0Z" fill="#e9dfc7"/><path d="M0,19L4,0L0,4L-4,0Z" fill="#2b3846"/><text y="-8" x="6" fill="#8f8770" font-size="6" font-family="SF Mono, Menlo">N</text></svg>
+      <div style="margin-top:4px">0 ━━━━━ 250 MI</div>
+    </div>
+    <div id="map" style="position:absolute;inset:64px 24px 58px 24px"></div>
+  </main>
+
+  <!-- RIGHT RAIL: watch desk -->
+  <aside class="rail right" id="watch" aria-label="Watch desk">
+    <section>
+      <p class="eyebrow">Watch desk <span class="n">4 new since Thu</span></p>
+      <div class="watched">
+        <a href="place.html"><span class="lbl">Tulsa, OK<small>CITY · WATCHING SINCE 12 JAN 2026</small></span><span class="new">3 new</span></a>
+        <a href="#"><span class="lbl">South Carolina<small>STATE · WATCHING SINCE 03 NOV 2025</small></span><span class="new">1 new</span></a>
+        <a href="trail.html"><span class="lbl">University of Idaho killings<small>CASE · CW-ID-<span id="idno"></span> · FOLLOWING</small></span><span class="zero">quiet 184d</span></a>
+      </div>
+    </section>
+    <section style="flex:1; overflow:hidden" class="fade-bottom">
+      <p class="eyebrow">Signals</p>
+      <ul class="feed">
+        <li class="fresh"><div class="when"><b>19</b>FEB 26</div><div class="what"><span class="src" style="color:#ff7a1a">The First 48</span> <span class="ep">“Circle of Friends &amp; Rearview Murder”</span><span class="case">Trail-of-blood killing · Tulsa</span><span class="why">↳ IN TULSA, OK · ALSO MOBILE, AL</span></div></li>
+        <li class="fresh"><div class="when"><b>12</b>FEB 26</div><div class="what"><span class="src" style="color:#ff7a1a">The First 48</span> <span class="ep">“Murder in the Bud Room”</span><span class="case">Bud Room argument killing · Tulsa</span><span class="why">↳ IN TULSA, OK · 2-CASE EPISODE</span></div></li>
+        <li class="fresh"><div class="when"><b>29</b>JAN 26</div><div class="what"><span class="src" style="color:#ff7a1a">The First 48</span> <span class="ep">“Unfriendly Fire”</span><span class="case">College student shot in a doorway</span><span class="why">↳ IN TULSA, OK</span></div></li>
+        <li class="fresh"><div class="when"><b>01</b>JAN 26</div><div class="what"><span class="src" style="color:#ff7a1a">The First 48</span> <span class="ep">“Four Shots”</span> <span class="stamp unconf">unconfirmed</span><span class="case">Trailer park robbery shooting</span><span class="why">↳ IN SOUTH CAROLINA · N. CHARLESTON</span></div></li>
+        <li><div class="when"><b>05</b>SEP 25</div><div class="what"><span class="src" style="color:#4fd1c5">20/20</span> <span class="ep">“Idaho Justice”</span><span class="case">University of Idaho killings</span><span class="why">↳ FOLLOWED CASE · WAVE 2</span></div></li>
+      </ul>
+    </section>
+    <section>
+      <p class="eyebrow">Hottest places now</p>
+      <ol class="hot" id="hot"></ol>
+    </section>
+  </aside>
+</div>
+
+<!-- TIME SCRUB -->
+<footer class="scrub" aria-label="Time scrubber">
+  <div class="ctrl">
+    <div class="date">08 MAR 2026<small>Survey date · now</small></div>
+    <div class="btns">
+      <button class="btn icon" aria-label="Back to start">⏮</button>
+      <a class="btn primary" href="atlas-scrub.html" aria-label="Play coverage history">▶ Replay</a>
+      <button class="btn ghost">1 wk/s</button>
+    </div>
+  </div>
+  <div class="track" id="scrub"></div>
+  <div class="side">
+    <div class="eyebrow" style="margin-bottom:8px">In the window</div>
+    <div><b id="win-items"></b> items aired in the last 90 days, across <b id="win-places"></b> places.</div>
+    <div style="margin-top:6px">Last flare: <b style="color:var(--flare)">Leslie Preer · Chevy Chase, MD</b> · 17 Oct 2025 · <span style="color:var(--dim)">142 days ago</span></div>
+  </div>
+</footer>
+
+<script>
+  const A = window.ATLAS, U = window.AtlasUI;
+  document.getElementById("top").innerHTML = atlasTopbar("atlas");
+  const { agg } = U.renderMap(document.getElementById("map"), { labels: ["OK-tulsa", "AL-mobile", "GA-gwinnett", "SC", "MA-canton", "MD-chevy-chase", "CO-aurora", "CA-woodland-hills", "ID-moscow", "TX-south"], labelDir: { SC: 1, "GA-gwinnett": -1, "CA-woodland-hills": 1 } });
+  U.renderScrub(document.getElementById("scrub"), {});
+
+  const placed = A.cases.filter((c) => c.p);
+  document.getElementById("subtitle").textContent =
+    `${placed.length} cases pinned · ${A.cases.length - placed.length} unplaced · 7 convergences on record`;
+  document.getElementById("idno").textContent = A.cases.find((c) => c.id === "idaho").no.slice(-4);
+
+  const srcN = {};
+  for (const c of A.cases) for (const x of c.cov) srcN[x[0]] = (srcN[x[0]] || 0) + 1;
+  document.getElementById("sources").innerHTML = Object.entries(A.SOURCES)
+    .map(([k, n]) => `<span class="chip on"><i style="background:${U.SRC_COLOR[k]}"></i>${n}<span class="n">${srcN[k] || 0}</span></span>`).join("");
+
+  const cl = A.climate.filter((c) => c.items).sort((a, b) => b.index - a.index);
+  const why = { OK: "100% The First 48 — Tulsa PD", SC: "10 items, 6 different cases", ID: "Kohberger + Vallow Daybell", AL: "100% The First 48 — Mobile", AK: "one 20/20 hour" };
+  document.getElementById("climate").innerHTML =
+    cl.slice(0, 4).map((c) => `<li><span class="st">${c.st}</span><span class="bar"><span style="width:${Math.min(100, (Math.log2(1 + c.index) / Math.log2(13)) * 100)}%"></span></span><span class="v">${c.index.toFixed(1)}×</span><span class="why">${why[c.st] || ""}</span></li>`).join("") +
+    `<li style="margin-top:4px"><span></span><span style="font:600 10px var(--f-cond);letter-spacing:.18em;color:var(--dim)">MOST UNDER-COVERED</span><span></span></li>` +
+    cl.slice(-2).reverse().map((c) => `<li><span class="st">${c.st}</span><span class="bar cold"><span style="width:${Math.max(4, c.index * 40)}%"></span></span><span class="v">${c.index.toFixed(2)}×</span><span class="why">${c.pop}M people · ${c.items} item</span></li>`).join("");
+  const dark = A.climate.filter((c) => !c.items);
+  document.getElementById("darkn").textContent = dark.length;
+  document.getElementById("dark").innerHTML = dark.map((c) => `<span title="${c.name}">${c.st}</span>`).join("");
+
+  const hot = [...agg].sort((a, b) => b.heat - a.heat).slice(0, 3);
+  document.getElementById("hot").innerHTML = hot.map((a) => `<li><span class="t">${a.pl.label}, ${a.pl.st}<small>${a.cases.length} ${a.cases.length === 1 ? "case" : "cases"} · last ${U.fmt(a.last)}</small></span><span class="h">${a.heat.toFixed(2)}</span></li>`).join("");
+
+  const T = U.day(A.NOW);
+  let wi = 0; const wp = new Set();
+  for (const c of A.cases) for (const x of c.cov) if (T - U.day(x[1]) <= 90 && c.p) { wi++; wp.add(c.p); }
+  document.getElementById("win-items").textContent = wi;
+  document.getElementById("win-places").textContent = wp.size;
+</script>
+</body>
+</html>

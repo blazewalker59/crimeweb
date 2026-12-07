@@ -15,6 +15,8 @@ export default [
       // linted twice and sw.js fails to parse.
       ".claude/**",
       "prettier.config.js",
+      // Static design mock-ups (plain HTML/JS), not app code.
+      "mockups/**",
       "public/**/*.js",
       "dist/**",
       ".output/**",

@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Near me · The Atlas (mobile) — CrimeWeb</title>
+<link rel="stylesheet" href="assets/atlas.css">
+<script src="assets/atlas-data.js"></script>
+<script src="assets/atlas.js"></script>
+<style>
+  body { max-width: 430px; margin: 0 auto; min-height: 100vh; position: relative; overflow-x: hidden; }
+  .m-top { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px 10px; border-bottom: 1px solid var(--rule); }
+  .m-top .mark { font: 700 14px/1 var(--f-cond); letter-spacing: .22em; color: var(--bone); text-transform: uppercase; }
+  .m-top .mark b { color: var(--heat); }
+  .m-top small { display: block; font: 9.5px var(--f-mono); color: var(--dim); letter-spacing: .08em; margin-top: 5px; }
+  .lenses { display: flex; gap: 6px; padding: 10px 16px; overflow-x: auto; }
+  .lenses span { flex: none; font: 600 11px/1 var(--f-cond); letter-spacing: .14em; text-transform: uppercase; padding: 8px 12px; border: 1px solid var(--rule-2); border-radius: 16px; color: var(--muted); }
+  .lenses span.on { background: var(--teal); color: var(--ink); border-color: var(--teal); }
+  .m-map { position: relative; height: 300px; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+  .m-scrub { height: 54px; padding: 6px 16px 0; display: grid; grid-template-columns: 64px 1fr; gap: 10px; align-items: center; border-bottom: 1px solid var(--rule); background: var(--ink-2); }
+  .m-scrub .d { font: 13px/1.1 var(--f-type); color: var(--bone); }
+  .m-scrub .d small { display: block; font: 8.5px var(--f-mono); color: var(--dim); letter-spacing: .08em; }
+  .sheet { background: var(--ink-2); border-top: 1px solid var(--rule-2); border-radius: 14px 14px 0 0; margin-top: -8px; position: relative; padding: 8px 16px 96px; box-shadow: 0 -12px 30px rgba(0,0,0,.5); }
+  .grab { width: 38px; height: 4px; border-radius: 2px; background: var(--rule-2); margin: 0 auto 12px; }
+  .near-card { display: grid; grid-template-columns: 54px 1fr; gap: 12px; padding: 12px 0; border-bottom: 1px dashed var(--rule); }
+  .near-card .mi { font: 400 20px/1 var(--f-type); color: var(--teal); text-align: right; }
+  .near-card .mi small { display: block; font: 9px var(--f-mono); color: var(--dim); margin-top: 3px; letter-spacing: .08em; }
+  .near-card .t { font-weight: 600; font-size: 14px; }
+  .near-card .s { font: 10.5px var(--f-mono); color: var(--muted); margin-top: 3px; }
+  .tabs { position: fixed; bottom: 0; left: 0; right: 0; max-width: 430px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, 1fr); background: rgba(6,8,11,.96); border-top: 1px solid var(--rule); padding: 8px 0 22px; backdrop-filter: blur(8px); }
+  .tabs a { text-align: center; font: 600 10px var(--f-cond); letter-spacing: .14em; text-transform: uppercase; color: var(--dim); }
+  .tabs a i { display: block; font-style: normal; font-size: 18px; margin-bottom: 3px; }
+  .tabs a.on { color: var(--heat); }
+  .tabs .badge { background: var(--flare); color: #fff; border-radius: 8px; padding: 0 5px; font: 700 9px/1.5 var(--f-mono); margin-left: 3px; }
+</style>
+</head>
+<body class="survey">
+  <header class="m-top">
+    <div><span class="mark">Crime<b>Web</b> · Atlas</span><small>SURVEY 08 MAR 2026 · 133 ITEMS</small></div>
+    <span class="avatar" aria-label="Signed in">ED</span>
+  </header>
+  <nav class="lenses" aria-label="Lens"><span>Heat</span><span>Climate</span><span class="on">◎ Near me</span><span>Watching</span></nav>
+  <div class="m-map">
+    <div class="overlay tl coords" style="top:8px;left:10px"><b>YOU · DENVER, CO</b> · 100 MI RING</div>
+    <div id="map" style="position:absolute;inset:0"></div>
+  </div>
+  <div class="m-scrub"><div class="d">08 MAR<small>NOW · DRAG ⟷</small></div><div id="scrub" style="height:46px"></div></div>
+  <section class="sheet" aria-label="Cases near you">
+    <div class="grab" aria-hidden="true"></div>
+    <p class="eyebrow">Near you <span class="n">within 100 mi · 3 cases</span></p>
+    <div id="near"></div>
+    <div class="near-card"><div class="mi">≈<small>STATEWIDE</small></div><div><div class="t">Murder of Kristil Krug</div><div class="s">48 HOURS · 15 NOV 2025 · <span style="color:var(--teal)">PLACED TO COLORADO ONLY</span></div><div style="margin-top:6px"><span class="stamp unconf">+1 unconfirmed 20/20</span></div></div></div>
+    <div style="display:flex;gap:8px;margin-top:14px"><button class="btn primary" style="flex:1">◉ Watch 100 mi around me</button><button class="btn ghost">Widen</button></div>
+    <p class="note">Your location stays on this phone. The ring is worked out on the device and never sent to CrimeWeb. You can watch a city by name instead.</p>
+  </section>
+  <nav class="tabs" aria-label="Primary">
+    <a class="on" href="atlas.html"><i>◎</i>Atlas</a>
+    <a href="gazetteer.html"><i>☰</i>List</a>
+    <a href="atlas.html#watch"><i>◉</i>Watch<span class="badge">4</span></a>
+    <a href="atlas-scrub.html"><i>✶</i>Flares</a>
+  </nav>
+<script>
+  const A = window.ATLAS, U = window.AtlasUI;
+  const dn = A.places["CO-denver"];
+  const box = document.querySelector(".m-map").getBoundingClientRect();
+  const w = 150, h = (w * box.height) / box.width;
+  U.renderMap(document.getElementById("map"), {
+    view: [dn.x - w / 2, dn.y - h / 2 - 5, dn.x + w / 2, dn.y + h / 2 - 5], focus: "CO", you: "CO-denver",
+    ring: { place: "CO-denver", miles: 100 }, labels: ["CO-boulder", "CO-aurora", "CO"], labelK: 0.32, grid: false,
+    labelText: (pl, a) => pl.key === "CO" ? "COLORADO ≈ · 1" : `${pl.label.toUpperCase()} · ${a ? a.items : 0}`,
+    labelDir: { "CO-boulder": -1, "CO-aurora": 1, CO: 1 },
+  });
+  U.renderScrub(document.getElementById("scrub"), {});
+  const rows = U.nearest("CO-denver", 5, 100);
+  document.getElementById("near").innerHTML = rows.map(({ c, pl, mi }) => {
+    const conv = c.converged.length;
+    return `<div class="near-card"><div class="mi">${Math.round(mi)}<small>MI · ${pl.label.toUpperCase()}</small></div><div><div class="t">${U.esc(c.t)}</div><div class="s">${[...new Set(c.cov.map((x) => A.SOURCES[x[0]]))].join(" + ").toUpperCase()} · ${c.y || ""}</div>${conv ? `<div style="margin-top:6px"><span class="stamp conv">converged ${U.fmt(c.converged[0])}</span></div>` : ""}</div></div>`;
+  }).join("");
+</script>
+</body>
+</html>
