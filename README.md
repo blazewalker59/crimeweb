@@ -7,13 +7,15 @@ Invite-only: access is a hand-maintained allowlist, enforced at Google sign-in.
 ## Features
 
 - **Stories** - Each case told in chapters (crime → trail → accused → trial → verdict → after), classified from every telling's synopsis, with untold chapters shown in place and story order drawn against air order (ADR-0006)
+- **AI narration** - Chapter titles, loglines and a "Previously on…" recap written per chapter by Workers AI, once per telling set, from the cron — never on read — and checked by the classifier so it can't spoil; editable in the Cutting Room (ADR-0007)
+- **Tell me when** - Alerts when a followed story gets a new chapter, breaks wide or reaches an ending, by Web Push; new stories to the owner by Hark, batched into digests during backfills; spoiler-safe copy, quiet hours, per-story toggles (ADR-0008)
 - **Watch it in order** - Follow a story, mark tellings watched; the watch order sorts by what each telling covers, not when it aired, and keeps duplicate tellings as alternate angles
 - **Spoiler shield** - Seals chapter names, outcomes and the accused's name past your place in the story — on the server, so the words never reach the page; per-user and per-story
 - **Now Following** - The home shelf: continue, new chapters, stories that broke wide, stories told once so far, stories still waiting for an ending
 - **Broke Wide** - Each convergence read as a relay — who told it first, who followed and how far behind, whether it was a revival — with "pick your telling" and a ledger of which programmes tend to lead (ADR-0004)
 - **The Reel** - Every telling as it aired, newest first, with where else the story was told
 - **Heat** - Stories ranked by recency of coverage multiplied by how many distinct programmes converged on them
-- **The Cutting Room** - A triage inbox for links the pipeline was not confident about, plus merge for stories minted twice, all undoable
+- **The Cutting Room** - A triage inbox for links the pipeline was not confident about, merge for stories minted twice, and the narration bench, all undoable
 - **Search** - Full-text over cases and media, via D1 FTS5
 - **Continuous ingest** - Daily refresh, weekly guarded discovery, and four-hourly extraction drains on Cloudflare cron, over a versioned, hand-verified catalogue of episodic shows, docuseries and documentary films (ADR-0005)
 
@@ -61,6 +63,10 @@ load the v1 catalogue and the hand-verified development cases:
 ```bash
 bunx wrangler d1 execute crimeweb-db --local --file scripts/import-v1-catalogue.sql
 bunx wrangler d1 execute crimeweb-db --local --file scripts/seed-local-cases.sql
+
+# Optional: AI narration for two local stories, from the tests' fixtures
+# (no Workers AI call; drop --fixture to use the real model, `wrangler login`)
+bun scripts/narrate-local.ts --fixture case_dev_idaho case_dev_read
 ```
 
 ### Development
@@ -136,10 +142,17 @@ Secrets are Worker secrets (`wrangler secret put`), and `.dev.vars` locally:
 | `GOOGLE_CLIENT_ID`     | Google sign-in                                                        |
 | `GOOGLE_CLIENT_SECRET` | Google sign-in                                                        |
 | `TMDB_API_KEY`         | Ingest (daily refresh, weekly discovery), and `ingest:dry-run --live` |
+| `VAPID_PUBLIC_KEY`     | Web Push alerts; `bun scripts/vapid-keys.ts` makes a pair (optional)  |
+| `VAPID_PRIVATE_KEY`    | Web Push alerts (optional; never commit it)                           |
+| `VAPID_SUBJECT`        | Web Push contact, `mailto:` or `https:` (optional)                    |
+| `HARK_WEBHOOK_URL`     | The owner's Hark alerts (optional; a credential — never logged)       |
 
 Plain configuration lives in `wrangler.toml` `[vars]`: `BETTER_AUTH_URL`, and
 `ALLOWLIST_EMAILS`, the comma-separated invite list. The list fails closed —
-if it is empty, nobody can sign in.
+if it is empty, nobody can sign in. Two optional vars tune alerts:
+`PUBLIC_BASE_URL` (the origin links in notifications use; defaults to
+`BETTER_AUTH_URL`) and `ALERT_OWNER_EMAIL` (who receives Hark; defaults to the
+first allowlisted email). An alert channel without its secrets is simply off.
 
 ## Data Attribution
 

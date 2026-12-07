@@ -91,7 +91,8 @@ export const Route = createRootRoute({
       },
       {
         rel: "apple-touch-icon",
-        href: "/icon-192.svg",
+        // iOS ignores SVG touch icons.
+        href: "/apple-touch-icon.png",
       },
     ],
   }),

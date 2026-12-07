@@ -7,6 +7,7 @@
  * name normalisation) are covered by tests rather than only exercised in a
  * live Worker.
  */
+import { estimateTokens, neuronsFor } from "@/lib/narration";
 
 export interface Extracted {
   caseTitle: string;
@@ -112,3 +113,9 @@ export const normTitle = (s: string) =>
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, " ")
     .trim();
+
+/** Estimated neurons for one call: prompt length plus a ~150-token answer. */
+export function extractionNeurons(title: string, overview: string | null): number {
+  const chars = MODEL_SYSTEM.length + JSON.stringify(MODEL_SCHEMA).length + title.length;
+  return neuronsFor(estimateTokens(chars + (overview?.length ?? 0)) + 20, 150);
+}

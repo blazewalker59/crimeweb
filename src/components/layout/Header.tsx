@@ -35,7 +35,8 @@ export const SECTIONS = [
     to: "/review",
     label: "Cutting Room",
     short: "Cutting",
-    match: (p: string) => p.startsWith("/review") || p.startsWith("/merge"),
+    match: (p: string) =>
+      p.startsWith("/review") || p.startsWith("/merge") || p.startsWith("/narration"),
   },
 ] as const;
 
@@ -122,8 +123,8 @@ export function Header({ viewer }: { viewer: Viewer | null }) {
                 <ShieldPill viewer={viewer} compact />
               </span>
               <Link
-                to="/signin"
-                aria-label={`Account: ${viewer.name}`}
+                to="/settings"
+                aria-label={`Settings and alerts: ${viewer.name}`}
                 className="grid h-8 w-8 place-items-center rounded-full border border-line-2 bg-[linear-gradient(135deg,#3a3129,#1b1815)] font-display text-sm"
               >
                 {viewer.name.trim().charAt(0).toUpperCase() || "·"}

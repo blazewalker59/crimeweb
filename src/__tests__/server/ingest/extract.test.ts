@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { normName, normTitle, parseExtraction } from "@/server/ingest/parse";
+import { extractionNeurons, normName, normTitle, parseExtraction } from "@/server/ingest/parse";
+
+/** Mirrors MAX_EXTRACT_CALL_NEURONS in extract.ts, which imports the Worker runtime. */
+const MAX_EXTRACT_CALL_NEURONS_FOR_TEST = 60;
 
 describe("normName", () => {
   it("lowercases and trims", () => {
@@ -80,5 +83,17 @@ describe("parseExtraction", () => {
     const out = parseExtraction(odd);
     expect(out?.confidence).toBe(1);
     expect(out?.year).toBeNull();
+  });
+});
+
+describe("extractionNeurons", () => {
+  it("estimates an episode call at ~21 neurons and a docuseries call under the cap", () => {
+    const episode = extractionNeurons("The Terrible Night on King Road", "x".repeat(300));
+    expect(episode).toBeGreaterThanOrEqual(15);
+    expect(episode).toBeLessThanOrEqual(25);
+    // classify.ts caps a docuseries prompt at 6,000 characters.
+    expect(extractionNeurons("Making a Murderer", "x".repeat(6000))).toBeLessThanOrEqual(
+      MAX_EXTRACT_CALL_NEURONS_FOR_TEST,
+    );
   });
 });

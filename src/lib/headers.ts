@@ -18,3 +18,17 @@ export function normalizeHeaders(
   }
   return headers;
 }
+
+/**
+ * Pages and server-function responses are per reader, so no cache may keep
+ * them: not a shared one, and not the browser's after sign-out. Static build
+ * output keeps whatever caching it was served with.
+ */
+export function privateNoStore(request: Request, response: Response): Response {
+  const { pathname } = new URL(request.url);
+  if (pathname.startsWith("/assets/") || /\.[a-z0-9]+$/i.test(pathname)) return response;
+  if (response.headers.has("Cache-Control")) return response;
+  const out = new Response(response.body, response);
+  out.headers.set("Cache-Control", "private, no-store");
+  return out;
+}

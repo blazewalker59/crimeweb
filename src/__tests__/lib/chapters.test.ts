@@ -6,6 +6,7 @@ import {
   classifyTelling,
   covers,
   isEnded,
+  spans,
   storyPhases,
   watchOrder,
 } from "@/lib/chapters";
@@ -35,7 +36,10 @@ describe("classifyTelling on real seed synopses", () => {
     ["krug", "48 Hours", "crime→trail"],
     ["han", "48 Hours", "crime→accused"],
     ["bish", "48 Hours", "crime→trail"],
-    ["atrops", "48 Hours", "crime→crime"],
+    // "convinced her father is innocent": someone was accused.
+    ["atrops", "48 Hours", "crime→accused"],
+    // "generations served as top prosecutors" is a profession, not a trial.
+    ["murdaugh", "20/20", "crime→crime"],
   ])("%s / %s covers %s", (story, source, expected) => {
     expect(span(story, source)).toBe(expected);
   });
@@ -75,6 +79,162 @@ describe("classifyTelling on real seed synopses", () => {
     const c = classifyTelling(telling("read", "20/20"));
     expect(c.evidence.verdict).toMatch(/^The girlfriend of a beloved Boston police officer/);
     expect(c.evidence.verdict).not.toMatch(/^Karen Read: The Verdict/);
+  });
+});
+
+/**
+ * Known misses of the first classifier, each pinned on a real synopsis from
+ * the local seed (scripts/import-v1-catalogue.sql) or the recorded TMDb
+ * fixtures (Making a Murderer), copied verbatim.
+ */
+const REAL = {
+  currin: {
+    title: "Lost in the Night: Who Murdered Jessica Currin?",
+    overview:
+      "In Mayfield, Kentucky, 18-year-old single mother Jessica Currin was brutally murdered in 2000. The case haunted the town for years until a jury convicted Quincy Omar Cross in 2008. What began as a local tragedy has become a national conversation about truth, power, and accountability as Cross's claim of a wrong conviction gains momentum.",
+  },
+  conley: {
+    title: "Poison Twist",
+    overview:
+      "Kaitlyn Conley was convicted of manslaughter in 2017 after the death of Mary Yoder by poison. Conley maintains she is innocent and continues her fight to overturn the conviction.",
+  },
+  avery: {
+    title: "Season 1",
+    overview:
+      "In 1985, Steven Avery is convicted of sexual assault and attempted murder. DNA evidence exonerates him 18 years later.",
+  },
+  dassey: { title: "Season 2", overview: "Brendan Dassey's appeal reaches the federal courts." },
+  jenkins: {
+    title: "Tonica Jenkins",
+    overview:
+      "Melissa Latham, a frantic East Cleveland, OH, woman, seeks refuge in a fast-food restaurant after escaping from a deadly assault. Police will sort through contradicting stories to expose a habitual criminal that will stop at nothing to avoid conviction.",
+  },
+  birchmore: {
+    title: "The Betrayal of Sandra Birchmore",
+    overview:
+      "A February nor'easter closes a Boston-area elementary school; when it reopens, 23-year-old teacher’s aide Sandra Birch more never returns and is found dead in her home days later. Investigators rule the death a suicide, but was it something far more sinister?",
+  },
+  bish: {
+    title: "Help Find Molly Bish's Killer",
+    overview:
+      "With her sister's murder long unsolved, a woman turns to TikTok pleading for leads. Can you help?",
+  },
+  lambert: {
+    title: "The Prince, The Whiz Kid & The Millionaire",
+    overview:
+      "When 74-year-old Clifford Lambert goes missing in California, the case eventually reveals a sophisticated web of deception, forged documents, and greed-fueled betrayal—resulting in multiple convictions, one inmate’s death, and a decade-long legal saga that only recently concluded.",
+  },
+};
+
+describe("known misses, on real synopses", () => {
+  it("a guilty plea is not a trial: Kohberger's plea reaches the verdict but skips the trial", () => {
+    const c = classifyTelling(telling("idaho", "20/20"));
+    expect(`${c.opens}→${c.reaches}`).toBe("crime→verdict");
+    expect(c.skips).toEqual(["trial"]);
+    expect(covers(c, "trial")).toBe(false);
+    expect(covers(c, "verdict")).toBe(true);
+    expect(spans(c, "trial")).toBe(true);
+  });
+
+  it("a plea alongside a trial skips nothing", () => {
+    const c = classifyTelling({
+      title: "Twice Tried",
+      overview: "After a mistrial, he pleaded guilty on the eve of the retrial.",
+    });
+    expect(c.skips).toEqual([]);
+    expect(c.reaches).toBe("verdict");
+  });
+
+  it("pleading NOT guilty is an arraignment, the accused, not a verdict", () => {
+    const c = classifyTelling({
+      title: "Arraigned",
+      overview: "He was arrested in Ohio and pleaded not guilty to all four counts.",
+    });
+    expect(`${c.opens}→${c.reaches}`).toBe("accused→accused");
+  });
+
+  it("pleading for help is not a plea", () => {
+    expect(classifyTelling(REAL.bish).phases).not.toContain("verdict");
+  });
+
+  it("a wrongful-conviction claim reaches the aftermath (Currin)", () => {
+    const c = classifyTelling(REAL.currin);
+    expect(`${c.opens}→${c.reaches}`).toBe("crime→after");
+  });
+
+  it("a fight to overturn a conviction reaches the aftermath (Conley)", () => {
+    expect(classifyTelling(REAL.conley).reaches).toBe("after");
+  });
+
+  it("an exoneration reaches the aftermath (Avery)", () => {
+    const c = classifyTelling(REAL.avery);
+    expect(`${c.opens}→${c.reaches}`).toBe("crime→after");
+  });
+
+  it("a legal appeal reaches the aftermath (Dassey)", () => {
+    expect(classifyTelling(REAL.dassey).reaches).toBe("after");
+  });
+
+  it("a police appeal for witnesses is the trail, not the aftermath", () => {
+    const c = classifyTelling({
+      title: "Last Seen",
+      overview:
+        "Police appeal for witnesses after a woman vanishes from a motorway service station.",
+    });
+    expect(c.phases).toEqual(["crime", "trail"]);
+    expect(
+      classifyTelling({ title: "x", overview: "Her appeal for help went unanswered." }).phases,
+    ).not.toContain("after");
+  });
+
+  it("'to avoid conviction' is not a verdict (Tonica Jenkins)", () => {
+    expect(classifyTelling(REAL.jenkins).phases).not.toContain("verdict");
+  });
+
+  it("multiple convictions reach the verdict (Lambert)", () => {
+    expect(classifyTelling(REAL.lambert).reaches).toBe("verdict");
+  });
+
+  it("sentencing is the verdict; serving the sentence is after", () => {
+    expect(
+      classifyTelling({ title: "x", overview: "He faces a sentencing hearing in March." }).reaches,
+    ).toBe("verdict");
+    expect(
+      classifyTelling({ title: "x", overview: "She is serving a life sentence in Ohio." }).reaches,
+    ).toBe("after");
+    expect(
+      classifyTelling({ title: "x", overview: "A judge hands down a death sentence." }).reaches,
+    ).toBe("verdict");
+  });
+
+  it("a reopened cold case is the trail; a school reopening is not (Birchmore)", () => {
+    const reopened = classifyTelling({
+      title: "Thirty Years On",
+      overview: "In 2019 a new sheriff reopens the case of a girl who vanished in 1989.",
+    });
+    expect(reopened.phases).toEqual(["crime", "trail"]);
+    const school = classifyTelling({
+      title: "x",
+      overview: "When the school reopens, she is gone.",
+    });
+    expect(school.phases).not.toContain("trail");
+    // Birchmore is still on the trail, by its investigators, not the school.
+    expect(classifyTelling(REAL.birchmore).phases).toEqual(["crime", "trail"]);
+  });
+
+  it("a grand jury is an indictment, not a trial", () => {
+    const c = classifyTelling({
+      title: "x",
+      overview: "A grand jury indicts the victim's neighbour two years later.",
+    });
+    expect(c.phases).not.toContain("trial");
+    expect(c.reaches).toBe("accused");
+  });
+
+  it("'leads to' is not a lead", () => {
+    expect(
+      classifyTelling({ title: "x", overview: "A quarrel leads to a fatal shooting." }).phases,
+    ).toEqual(["crime"]);
   });
 });
 

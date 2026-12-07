@@ -17,11 +17,13 @@ import { useAction } from "@/components/noir/useAction";
 import { ChapterList } from "@/components/story/ChapterList";
 import { StoryVsAir } from "@/components/story/StoryVsAir";
 import { WatchOrder } from "@/components/story/WatchOrder";
+import { phaseIndex } from "@/lib/chapters";
 import { humanDays } from "@/lib/convergence";
 import { ghostYear, letterboxGrade } from "@/lib/grade";
 import { toCard } from "@/lib/shelf";
 import { fmtDay } from "@/lib/story";
 import { currentUser } from "@/server/auth";
+import { setStoryAlertFn } from "@/server/alerts";
 import {
   followStory,
   getStory,
@@ -176,13 +178,11 @@ function ShieldBar({ page, onSet }: { page: StoryPage; onSet: (on: boolean | nul
         </p>
         <p className="mt-1.5 mb-0 text-xs text-bone-3">
           {page.visitOverride
-            ? story.following
-              ? "For this visit only."
-              : "For this visit only — follow the story to keep a setting for it."
+            ? "For this visit only — from the link you followed."
             : inherited
               ? `Following your own setting (shield ${page.shieldDefault ? "on" : "off"} everywhere).`
               : "Saved for this story."}
-          {!inherited && story.following && (
+          {!inherited && (
             <>
               {" "}
               <button
@@ -278,19 +278,13 @@ function StoryRoute() {
     if (story.following) void markStorySeen({ data: story.id }).catch(() => {});
   }, [story.id, story.following]);
 
-  const setShield = (on: boolean | null) => {
-    if (story.following) {
-      void run("shield", async () => {
-        await setStoryShieldFn({ data: { caseId: story.id, shield: on } });
-        if (page.visitOverride) await navigate({ search: {}, replace: true });
-      });
-    } else {
-      void navigate({
-        search: on === null ? {} : { shield: on ? "on" : "off" },
-        replace: true,
-      });
-    }
-  };
+  // Saved per story, followed or not. A `?shield=` link is a one-visit
+  // override; choosing a setting here replaces it.
+  const setShield = (on: boolean | null) =>
+    void run("shield", async () => {
+      await setStoryShieldFn({ data: { caseId: story.id, shield: on } });
+      if (page.visitOverride) await navigate({ search: {}, replace: true });
+    });
 
   const toggleFollow = () =>
     void run("follow", () =>
@@ -362,7 +356,7 @@ function StoryRoute() {
               >
                 {story.following ? "✓ Following" : "+ Follow this story"}
               </button>
-              {story.previously.length > 0 && next && (
+              {(story.recap || story.previously.length > 0) && next && (
                 <a href="#previously" className="btn">
                   Previously on…
                 </a>
@@ -382,24 +376,34 @@ function StoryRoute() {
         <ShieldBar page={page} onSet={setShield} />
         <Arc story={story} />
 
-        {story.previously.length > 0 && next && (
+        {(story.recap || story.previously.length > 0) && next && (
           <section id="previously" aria-labelledby="prev-title" className="mt-14 scroll-mt-24">
             <div className="flex flex-wrap items-baseline gap-4">
               <h2 id="prev-title" className="display text-[30px] sm:text-[36px]">
                 Previously on…
               </h2>
-              <em className="narrator">written only from what you’ve already watched</em>
+              <em className="narrator">
+                {story.recap
+                  ? `the story up to Chapter ${roman(phaseIndex(story.recap.through) + 1)}, where you are — nothing past it`
+                  : "written only from what you’ve already watched"}
+              </em>
             </div>
-            <ol className="mt-5 grid list-none gap-4 p-0 md:grid-cols-2">
-              {story.previously.map((p) => (
-                <li key={p.title} className="border-l-2 border-sodium/50 pl-4">
-                  <div className="src">
-                    {p.sourceName} · <i className="normal-case">{p.title}</i>
-                  </div>
-                  <p className="narrator mt-1.5 mb-0 text-[17px] leading-relaxed">{p.line}</p>
-                </li>
+            {story.recap && (
+              <p className="narrator mt-5 mb-0 max-w-[760px] text-[19px] leading-relaxed text-bone sm:text-[21px]">
+                <Redacted value={story.recap.text} />
+              </p>
+            )}
+            {story.previously.length > 0 &&
+              (story.recap ? (
+                <details className="mt-4 text-sm">
+                  <summary className="cursor-pointer text-bone-3 hover:text-bone-2">
+                    In the synopses’ own words
+                  </summary>
+                  <PreviouslyList story={story} />
+                </details>
+              ) : (
+                <PreviouslyList story={story} />
               ))}
-            </ol>
             {next && (
               <p className="mt-5 mb-0 text-sm text-bone-2">
                 Next: <b className="font-normal text-bone">{next.sourceName}</b> ·{" "}
@@ -435,9 +439,28 @@ function StoryRoute() {
               <h2 id="chapters-title" className="display text-[30px] sm:text-[36px]">
                 The chapters
               </h2>
-              <em className="narrator">drawn from each telling’s published synopsis</em>
+              <em className="narrator">
+                {story.narratedBy.ai || story.narratedBy.human
+                  ? "written from each telling’s published synopsis"
+                  : "drawn from each telling’s published synopsis"}
+              </em>
             </div>
             <ChapterList story={story} />
+            {(story.narratedBy.ai || story.narratedBy.human) && (
+              <p className="mt-2 border-t border-line pt-4 text-[12px] text-bone-3">
+                {story.narratedBy.ai
+                  ? "Chapter titles and lines are drafted by AI from the synopses, then checked against the spoiler shield"
+                  : "Chapter titles and lines are written by the editors"}
+                {story.narratedBy.human && story.narratedBy.ai && ", with an editor’s changes"}.{" "}
+                <Link
+                  to="/narration/$caseId"
+                  params={{ caseId: story.id }}
+                  className="text-bone-2 underline underline-offset-2 hover:text-bone"
+                >
+                  Edit in the Cutting Room
+                </Link>
+              </p>
+            )}
           </section>
 
           <aside aria-labelledby="path-title" className="lg:sticky lg:top-[88px] lg:mt-16">
@@ -463,6 +486,19 @@ function StoryRoute() {
                 Where to watch needs streaming data; for now, the order is the guide.
               </footer>
             </div>
+
+            {page.alerts && (
+              <TellMeWhen
+                caseId={story.id}
+                alerts={page.alerts}
+                busy={busy}
+                onSet={(kind, on) =>
+                  void run(`alert-${kind}`, () =>
+                    setStoryAlertFn({ data: { caseId: story.id, kind, on } }),
+                  )
+                }
+              />
+            )}
 
             {story.people.length > 0 && (
               <div className="mt-5 border border-line px-5 py-4 text-[13.5px]">
@@ -491,6 +527,81 @@ function StoryRoute() {
         <CaseFile page={page} />
       </div>
     </>
+  );
+}
+
+/** Per-story "tell me when" toggles (ADR-0008), for a followed Story. */
+function TellMeWhen({
+  alerts,
+  busy,
+  onSet,
+}: {
+  caseId: string;
+  alerts: NonNullable<StoryPage["alerts"]>;
+  busy: string | null;
+  onSet: (kind: "new_chapter" | "broke_wide" | "ending", on: boolean) => void;
+}) {
+  const rows = [
+    ["new_chapter", "A new chapter airs", alerts.newChapter],
+    ["broke_wide", "It breaks wide", alerts.brokeWide],
+    ["ending", "An ending arrives", alerts.ending],
+  ] as const;
+  return (
+    <section
+      aria-labelledby="tmw-title"
+      className="mt-5 border border-line px-5 py-4 text-[13.5px]"
+    >
+      <h3 id="tmw-title" className="label pb-2.5">
+        Tell me when
+      </h3>
+      {alerts.allOff ? (
+        <p className="m-0 text-bone-3">
+          Alerts are off everywhere.{" "}
+          <Link to="/settings" className="text-bone-2 underline underline-offset-2 hover:text-bone">
+            Turn them on in settings
+          </Link>
+          .
+        </p>
+      ) : (
+        <ul className="m-0 list-none space-y-2 p-0">
+          {rows.map(([kind, label, on]) => (
+            <li key={kind}>
+              <label className="flex items-center justify-between gap-4">
+                <span className="text-bone-2">{label}</span>
+                <input
+                  type="checkbox"
+                  className="switch"
+                  checked={on}
+                  disabled={busy === `alert-${kind}`}
+                  onChange={(e) => onSet(kind, e.target.checked)}
+                />
+              </label>
+            </li>
+          ))}
+        </ul>
+      )}
+      <p className="mt-2.5 mb-0 text-[11.5px] text-bone-3">
+        Alerts name the story and the programme, never what happens.{" "}
+        <Link to="/settings" className="underline underline-offset-2 hover:text-bone">
+          Devices and quiet hours
+        </Link>
+      </p>
+    </section>
+  );
+}
+
+function PreviouslyList({ story }: { story: StoryView }) {
+  return (
+    <ol className="mt-5 grid list-none gap-4 p-0 md:grid-cols-2">
+      {story.previously.map((p) => (
+        <li key={p.title} className="border-l-2 border-sodium/50 pl-4">
+          <div className="src">
+            {p.sourceName} · <i className="normal-case">{p.title}</i>
+          </div>
+          <p className="narrator mt-1.5 mb-0 text-[17px] leading-relaxed">{p.line}</p>
+        </li>
+      ))}
+    </ol>
   );
 }
 

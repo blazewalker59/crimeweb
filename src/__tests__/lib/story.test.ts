@@ -209,6 +209,36 @@ describe("buildStory — order, progress and following", () => {
   });
 });
 
+describe("buildStory — a plea skips the trial", () => {
+  const plea = id("idaho", "20/20");
+
+  it("shows the trial as skipped, not told, once the reader is past it", () => {
+    const s = idaho(reader({ watched: new Set([plea]) }));
+    const trial = s.chapters.find((ch) => ch.phase === "trial")!;
+    expect(trial.state).toBe("skipped");
+    expect(trial.tellings).toEqual([]);
+    expect(s.chapters.find((ch) => ch.phase === "verdict")!.state).toBe("seen");
+    // Passing over the trial counts as having seen that part of the story.
+    expect(s.progress.seen).toBe(5);
+    expect(s.order.find((t) => t.mediaId === plea)!.skips).toEqual(["trial"]);
+  });
+
+  it("with the shield down and nothing watched, the skip is shown and marked", () => {
+    const s = idaho(reader({ shield: false }));
+    expect(s.chapters.find((ch) => ch.phase === "trial")!.state).toBe("skipped");
+  });
+
+  it("never ships the skip while the trial is sealed: that would give the plea away", () => {
+    const s = idaho(reader());
+    const trial = s.chapters.find((ch) => ch.phase === "trial")!;
+    expect(trial.sealed).toBe(true);
+    expect(trial.state).toBe("unseen");
+    expect(trial.tellings).toEqual([plea]);
+    expect(s.order.every((t) => t.skips.length === 0)).toBe(true);
+    expect(JSON.stringify(s)).not.toMatch(/skipped/);
+  });
+});
+
 describe("docuseries and films", () => {
   const ep = (n: number, title: string, overview: string): TellingRow => ({
     mediaId: `ds${n}`,

@@ -1,7 +1,8 @@
-import { createFileRoute, useRouter } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { LogIn, ShieldAlert } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
+import { signOutOfThisDevice } from "@/lib/sign-out";
 import { currentUser } from "@/server/auth";
 
 export const Route = createFileRoute("/signin")({
@@ -11,7 +12,6 @@ export const Route = createFileRoute("/signin")({
 
 function SignIn() {
   const { user } = Route.useLoaderData();
-  const router = useRouter();
   const [busy, setBusy] = useState(false);
 
   if (user) {
@@ -21,13 +21,14 @@ function SignIn() {
         <h1 className="display mt-3 text-[40px]">{user.name}</h1>
         <p className="mt-2 text-bone-2">{user.email}</p>
         <button
-          onClick={async () => {
-            await authClient.signOut();
-            await router.invalidate();
+          disabled={busy}
+          onClick={() => {
+            setBusy(true);
+            void signOutOfThisDevice();
           }}
           className="btn mt-8"
         >
-          Sign out
+          {busy ? "Signing out…" : "Sign out"}
         </button>
       </div>
     );

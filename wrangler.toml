@@ -39,6 +39,12 @@ remote = true
 # - BETTER_AUTH_SECRET
 # - GOOGLE_CLIENT_ID
 # - GOOGLE_CLIENT_SECRET
+# Alerts (ADR-0008), all optional — a channel without its keys is off:
+# - VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY (bun scripts/vapid-keys.ts), VAPID_SUBJECT
+# - HARK_WEBHOOK_URL (the owner's Hark webhook; never log it)
+# Optional vars: PUBLIC_BASE_URL (links in alerts; defaults to BETTER_AUTH_URL)
+# and ALERT_OWNER_EMAIL (Hark's recipient; defaults to the first allowlisted
+# email).
 
 # Ingest cadence.
 [triggers]

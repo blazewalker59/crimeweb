@@ -29,6 +29,34 @@
       "when": 1796614445259,
       "tag": "0003_following",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1796615642743,
+      "tag": "0004_story_narration",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1796616211190,
+      "tag": "0005_story_settings",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1796616335706,
+      "tag": "0006_alerts",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "6",
+      "when": 1796618370281,
+      "tag": "0007_owner_push_also",
+      "breakpoints": true
     }
   ]
 }

@@ -10,6 +10,7 @@ import { fmtDay } from "@/lib/story";
 function chapterLabel(ch: ChapterView, story: StoryView, tellings: Array<TellingView>) {
   if (ch.sealed) return { text: ch.isNext ? "Up next · sealed" : "Sealed", tone: "" };
   if (ch.state === "untold") return { text: "Untold", tone: "" };
+  if (ch.state === "skipped") return { text: "Passed over", tone: "" };
   const newOne = tellings.find((t) => t.isNew);
   if (newOne)
     return {
@@ -77,7 +78,9 @@ export function ChapterList({ story }: { story: StoryView }) {
               <div className={`label ${label.tone}`}>{label.text}</div>
               <h3
                 className={`display mt-1.5 mb-2 text-[28px] sm:text-[34px] ${
-                  ch.state === "untold" && !ch.sealed ? "text-bone-3" : ""
+                  (ch.state === "untold" || ch.state === "skipped") && !ch.sealed
+                    ? "text-bone-3"
+                    : ""
                 }`}
               >
                 <span className="sr-only">Chapter {ch.numeral}: </span>
@@ -87,6 +90,12 @@ export function ChapterList({ story }: { story: StoryView }) {
               {ch.sealed ? (
                 <p className="narrator m-0 text-[17px]">
                   What happens here is sealed until you’ve watched what comes before it.
+                </p>
+              ) : ch.state === "skipped" ? (
+                <p className="narrator m-0 max-w-[620px] text-[17px] leading-relaxed">
+                  {ch.phase === "trial"
+                    ? "There was no trial. The story goes straight from the accused to the plea."
+                    : "The story goes past this chapter without telling it."}
                 </p>
               ) : ch.narration ? (
                 <p className="narrator m-0 max-w-[620px] text-[17px] leading-relaxed">

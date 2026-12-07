@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { SEED } from "../_fixtures/seed";
-import { protectedNames, readerPlace, redact, sealWhole, toPlainText } from "@/lib/spoiler-shield";
+import {
+  protectedNames,
+  readerPlace,
+  redact,
+  sealWhole,
+  sealedCount,
+  toPlainText,
+} from "@/lib/spoiler-shield";
 
 const idaho20 = SEED.idaho.find((t) => t.sourceName === "20/20")!;
 
@@ -70,6 +77,22 @@ describe("redact", () => {
   it("merges overlapping hits into one seal", () => {
     const r = redact("Bryan Kohberger pleaded guilty", names, "seal");
     expect(r).toEqual([{ sealed: 15 }, { text: " " }, { sealed: 14 }]);
+  });
+
+  it("seals a retrial, which says the first trial never reached a verdict", () => {
+    // Dateline's "Center of the Storm" (Karen Read), past a reader at the accused.
+    const r = redact(
+      "Andrea Canning reports on the verdict in the retrial of Karen Read in Dedham, Massachusetts.",
+      [],
+      "seal",
+    );
+    expect(toPlainText(r)).not.toContain("retrial");
+    expect(toPlainText(r)).toContain("reports on the verdict in the");
+  });
+
+  it("seals plea deals and no-contest pleas", () => {
+    for (const text of ["He took a plea deal.", "She pleaded no contest in May."])
+      expect(sealedCount(redact(text, [], "seal"))).toBe(1);
   });
 
   it("leaves clean text as one plain segment", () => {

@@ -18,5 +18,20 @@ declare namespace Cloudflare {
     BETTER_AUTH_SECRET: string;
     GOOGLE_CLIENT_ID: string;
     GOOGLE_CLIENT_SECRET: string;
+
+    // Alerts (ADR-0008). All optional: a channel without its keys is off.
+    /** Web Push VAPID keys, base64url (scripts/vapid-keys.ts makes a pair). */
+    VAPID_PUBLIC_KEY?: string;
+    VAPID_PRIVATE_KEY?: string;
+    /** mailto: or https: contact the push services can reach. */
+    VAPID_SUBJECT?: string;
+    /** The owner's Hark webhook. Its path is the credential: never log it. */
+    HARK_WEBHOOK_URL?: string;
+
+    // Optional plain vars; see README "Secrets and configuration".
+    /** Public origin for links in notifications; defaults to BETTER_AUTH_URL. */
+    PUBLIC_BASE_URL?: string;
+    /** Who gets Hark; defaults to the first ALLOWLIST_EMAILS entry. */
+    ALERT_OWNER_EMAIL?: string;
   }
 }

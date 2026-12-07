@@ -63,6 +63,11 @@ describe("composeShelf", () => {
     // Idaho and Read reached a verdict; the rest are still waiting.
     expect(shelf.waiting.map((c) => c.id)).not.toContain("idaho");
     expect(shelf.waiting.map((c) => c.id)).not.toContain("read");
+    // And a row never repeats the one above it: Bish and Atrops are still
+    // waiting for an ending, but they are already on the shelf as told once.
+    expect(shelf.waiting.map((c) => c.id)).not.toContain("bish");
+    expect(shelf.waiting.map((c) => c.id)).not.toContain("atrops");
+    expect(shelf.waiting.length).toBeGreaterThan(0);
   });
 
   it("leads with the story you're in the middle of, and flags new tellings", () => {

@@ -1,9 +1,11 @@
 import { createServerFn } from "@tanstack/react-start";
+import { env } from "cloudflare:workers";
 import { requireUser, sessionUserOrNull } from "./auth";
 import { loadCoveragePoints, loadDossier, resolveCaseId } from "./coverage-points";
 import {
   follow,
   loadHeatOrder,
+  loadNarrations,
   loadReaderContext,
   loadShieldDefault,
   loadStoryInputs,
@@ -15,10 +17,13 @@ import {
   setWatched,
   unfollow,
 } from "./story-data";
+import { loadStoryAlerts } from "./alerts-data";
+import { alertConfig } from "./ingest/alerts";
 import type { Wave } from "@/lib/convergence";
 import type { Shelf } from "@/lib/shelf";
 import type { StoryView, TellingRow } from "@/lib/story";
 import type { DossierCoverage } from "./coverage-points";
+import type { StoryAlerts } from "./alerts-data";
 import { db } from "@/db";
 import { convergencesSince, groupByCase, waves } from "@/lib/convergence";
 import { composeShelf } from "@/lib/shelf";
@@ -61,11 +66,13 @@ export interface StoryPage {
     }>;
     waves: Array<Wave>;
   };
-  /** The saved per-story setting (null inherits), and the user's own. */
+  /** The saved per-story setting (null inherits), followed or not, and the user's own. */
   storyShield: boolean | null;
   shieldDefault: boolean;
   /** True when this visit's shield came from `?shield=` rather than a setting. */
   visitOverride: boolean;
+  /** "Tell me when" for this Story; null unless followed. */
+  alerts: StoryAlerts | null;
 }
 
 export type StoryResult =
@@ -86,14 +93,18 @@ export const getStory = createServerFn({ method: "GET" })
     // A merged-away Story forwards to its survivor, so shared links survive.
     if (live !== data.caseId) return { kind: "moved", caseId: live };
 
-    const [dossier, points, ctx] = await Promise.all([
+    const [dossier, points, ctx, narrations] = await Promise.all([
       loadDossier(d, live),
       loadCoveragePoints(d, live),
       loadReaderContext(d, user.id),
+      loadNarrations(d, [live]),
     ]);
     if (!dossier) return { kind: "missing" };
 
     const override = data.shield === undefined ? undefined : data.shield === "on";
+    const alerts = ctx.follows.has(live)
+      ? await loadStoryAlerts(d, user.id, live, alertConfig(env))
+      : null;
     const storyWaves = waves(points);
     const story = buildStory({
       case: dossier.case,
@@ -101,6 +112,7 @@ export const getStory = createServerFn({ method: "GET" })
       tellings: dossier.coverage.map(toTelling),
       waves: storyWaves,
       reader: readerFor(ctx, live, override),
+      narration: narrations.get(live) ?? null,
     });
 
     // The case file is the uncut record, but it still sits under the shield:
@@ -129,9 +141,10 @@ export const getStory = createServerFn({ method: "GET" })
           ),
           waves: storyWaves,
         },
-        storyShield: ctx.follows.get(live)?.spoilerShield ?? null,
+        storyShield: ctx.storyShields.get(live) ?? null,
         shieldDefault: ctx.shieldDefault,
         visitOverride: override !== undefined,
+        alerts,
       },
     };
   });
@@ -234,7 +247,7 @@ export const setTellingWatched = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
-/** Save the shield for one followed Story; null goes back to the default. */
+/** Save the shield for one Story, followed or not; null goes back to the default. */
 export const setStoryShieldFn = createServerFn({ method: "POST" })
   .validator((input: { caseId: string; shield: boolean | null }) => ({
     caseId: caseIdInput(input.caseId),
@@ -242,8 +255,11 @@ export const setStoryShieldFn = createServerFn({ method: "POST" })
   }))
   .handler(async ({ data }) => {
     const user = await requireUser();
-    const saved = await setStoryShield(db(), user.id, data.caseId, data.shield);
-    return { saved };
+    const d = db();
+    const live = await resolveCaseId(d, data.caseId);
+    if (live === null) throw new Error("No such story");
+    await setStoryShield(d, user.id, live, data.shield);
+    return { saved: true };
   });
 
 export const setShieldDefaultFn = createServerFn({ method: "POST" })

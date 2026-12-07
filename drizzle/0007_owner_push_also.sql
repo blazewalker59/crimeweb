@@ -1,0 +1,1 @@
+ALTER TABLE `user_settings` ADD `owner_push_also` integer DEFAULT false NOT NULL;
