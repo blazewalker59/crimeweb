@@ -22,24 +22,24 @@ export function Relay({ arrivals }: { arrivals: Array<SourceArrival> }) {
           {/* A same-day arrival did not follow anyone, so no arrow. */}
           {i > 0 &&
             (a.lagDays === 0 ? (
-              <span className="text-chalk-dim" aria-hidden>
+              <span className="text-bone-3" aria-hidden>
                 &amp;
               </span>
             ) : (
-              <ArrowRight className="h-3 w-3 text-chalk-dim" aria-hidden />
+              <ArrowRight className="h-3 w-3 text-bone-3" aria-hidden />
             ))}
           <span
             className={`rounded-md px-2 py-1 ring-1 ${
               a.lagDays === 0
-                ? "bg-blood/15 text-chalk ring-blood/30"
-                : "bg-crime-elevated text-chalk-muted ring-white/5"
+                ? "bg-crimson/15 text-bone ring-crimson-2/30"
+                : "bg-ink-3 text-bone-2 ring-white/5"
             }`}
           >
-            <span className="font-semibold text-chalk">{a.sourceName}</span>{" "}
+            <span className="font-semibold text-bone">{a.sourceName}</span>{" "}
             <span className="tabular-nums">
               {a.lagDays === 0 ? `first · ${fmtDay(a.firstAt)}` : `+${humanDays(a.lagDays)}`}
             </span>
-            {a.itemCount > 1 && <span className="ml-1 text-chalk-dim">×{a.itemCount}</span>}
+            {a.itemCount > 1 && <span className="ml-1 text-bone-3">×{a.itemCount}</span>}
           </span>
         </li>
       ))}

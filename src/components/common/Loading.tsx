@@ -1,5 +1,6 @@
 /**
- * Loading Spinner Component - Crime Scene Theme
+ * Loading states. A thin sodium sweep rather than a spinner; with reduced
+ * motion it simply holds still.
  */
 
 interface LoadingSpinnerProps {
@@ -16,36 +17,32 @@ const sizeStyles = {
 export function LoadingSpinner({ size = "md", className = "" }: LoadingSpinnerProps) {
   return (
     <div
-      className={`animate-spin rounded-full border-2 border-crime-elevated border-t-blood ${sizeStyles[size]} ${className}`}
+      className={`animate-spin rounded-full border-2 border-ink-3 border-t-sodium ${sizeStyles[size]} ${className}`}
       role="status"
       aria-label="Loading"
     />
   );
 }
 
-/**
- * Full page loading state
- */
+/** Full page loading state */
 export function LoadingPage() {
   return (
-    <div className="min-h-[50vh] flex items-center justify-center">
+    <div className="flex min-h-[50vh] items-center justify-center">
       <LoadingSpinner size="lg" />
     </div>
   );
 }
 
-/**
- * Loading component with optional message
- */
 interface LoadingProps {
   message?: string;
 }
 
+/** Loading, with an optional line from the narrator. */
 export function Loading({ message }: LoadingProps) {
   return (
-    <div className="min-h-[40vh] flex flex-col items-center justify-center gap-4">
-      <LoadingSpinner size="lg" />
-      {message && <p className="text-chalk-muted">{message}</p>}
+    <div className="flex min-h-[40vh] flex-col items-center justify-center gap-4">
+      <LoadingSpinner size="md" />
+      {message && <p className="narrator">{message}</p>}
     </div>
   );
 }

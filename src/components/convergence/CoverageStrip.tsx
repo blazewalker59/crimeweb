@@ -83,14 +83,14 @@ export function CoverageStrip({ points, bands = [], label, compact = false }: Pr
           {lanes.map((lane) => (
             <div
               key={lane}
-              className={`${laneHeight} flex items-center pr-2 text-[10px] font-semibold uppercase tracking-wide text-chalk-muted`}
+              className={`${laneHeight} flex items-center pr-2 text-[10px] font-semibold uppercase tracking-wide text-bone-2`}
             >
               <span className="truncate">{lane}</span>
             </div>
           ))}
         </div>
 
-        <div className="relative min-w-0 flex-1 rounded-md bg-crime-black/60 ring-1 ring-white/5">
+        <div className="relative min-w-0 flex-1 rounded-md bg-ink-2 ring-1 ring-white/5">
           {bands.map((b) => {
             const left = at(b.start);
             const width = Math.max(at(b.end) - left, 0.8);
@@ -98,7 +98,7 @@ export function CoverageStrip({ points, bands = [], label, compact = false }: Pr
               <div
                 key={`${b.start}_${b.end}`}
                 className={`absolute inset-y-0 rounded-sm ${
-                  b.converged ? "bg-blood/20 ring-1 ring-blood/40" : "bg-white/[0.04]"
+                  b.converged ? "bg-crimson/20 ring-1 ring-crimson-2/40" : "bg-white/[0.04]"
                 }`}
                 style={{ left: `${left}%`, width: `${width}%` }}
                 aria-hidden
@@ -118,9 +118,7 @@ export function CoverageStrip({ points, bands = [], label, compact = false }: Pr
                     className={`absolute top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full ${
                       compact ? "h-2.5 w-2.5" : "h-3 w-3"
                     } ${
-                      p.unconfirmed
-                        ? "bg-crime-black ring-2 ring-chalk-dim"
-                        : "bg-blood-glow ring-2 ring-crime-black"
+                      p.unconfirmed ? "bg-ink ring-2 ring-bone-3" : "bg-crimson-2 ring-2 ring-ink"
                     }`}
                     style={{ left: `${at(p.releasedAt)}%` }}
                   />
@@ -131,7 +129,7 @@ export function CoverageStrip({ points, bands = [], label, compact = false }: Pr
       </div>
 
       <figcaption
-        className={`mt-1 flex justify-between text-[10px] tabular-nums text-chalk-dim ${
+        className={`mt-1 flex justify-between text-[10px] tabular-nums text-bone-3 ${
           compact ? "pl-16" : "pl-20 sm:pl-24"
         }`}
       >

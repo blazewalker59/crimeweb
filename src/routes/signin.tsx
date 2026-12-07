@@ -16,15 +16,16 @@ function SignIn() {
 
   if (user) {
     return (
-      <div className="max-w-md mx-auto px-4 py-16 text-center">
-        <h1 className="text-2xl font-bold text-chalk">Signed in</h1>
-        <p className="mt-2 text-chalk-muted">{user.email}</p>
+      <div className="mx-auto max-w-md px-[18px] py-20 text-center">
+        <div className="label label-sodium">Signed in</div>
+        <h1 className="display mt-3 text-[40px]">{user.name}</h1>
+        <p className="mt-2 text-bone-2">{user.email}</p>
         <button
           onClick={async () => {
             await authClient.signOut();
             await router.invalidate();
           }}
-          className="mt-6 rounded-lg bg-crime-elevated px-4 py-2 text-sm font-medium text-chalk hover:bg-white/10 transition-colors"
+          className="btn mt-8"
         >
           Sign out
         </button>
@@ -33,10 +34,13 @@ function SignIn() {
   }
 
   return (
-    <div className="max-w-md mx-auto px-4 py-16 text-center">
-      <h1 className="text-2xl font-bold text-chalk">Sign in to CrimeWeb</h1>
-      <p className="mt-2 text-chalk-muted">
-        CrimeWeb is invite-only. Sign in with the Google account on the invite list.
+    <div className="mx-auto max-w-md px-[18px] py-20 text-center">
+      <div className="label label-sodium">Every case is a story</div>
+      <h1 className="display mt-3 text-[44px] sm:text-[56px]">
+        Crime<i className="not-italic text-sodium">Web</i>
+      </h1>
+      <p className="narrator mt-4 text-lg">
+        It’s invite-only. Sign in with the Google account on the list.
       </p>
       <button
         disabled={busy}
@@ -44,13 +48,13 @@ function SignIn() {
           setBusy(true);
           void authClient.signIn.social({ provider: "google", callbackURL: "/signin" });
         }}
-        className="mt-8 inline-flex items-center gap-2 rounded-lg bg-blood px-5 py-3 font-semibold text-chalk hover:bg-blood-light transition-colors disabled:opacity-60"
+        className="btn btn-sodium mt-8"
       >
-        <LogIn className="h-4 w-4" />
+        <LogIn className="h-4 w-4" aria-hidden />
         {busy ? "Redirecting…" : "Continue with Google"}
       </button>
-      <p className="mt-8 flex items-start gap-2 text-left text-xs text-chalk-dim">
-        <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" />
+      <p className="mt-10 flex items-start gap-2 text-left text-xs text-bone-3">
+        <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
         <span>
           The invite list is checked after Google authenticates you. An account that is not on it is
           rejected at that point and no user record is created.

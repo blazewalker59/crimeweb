@@ -1,7 +1,7 @@
 {
   "short_name": "CrimeWeb",
-  "name": "CrimeWeb \u2014 true crime, tracked by case",
-  "description": "Which criminal cases true crime television is covering right now, and where else each one was covered.",
+  "name": "CrimeWeb — every case is a story",
+  "description": "True crime, followed as a story: every telling of a case in story order, with a spoiler shield for the parts you haven’t seen.",
   "icons": [
     {
       "src": "favicon.svg",
@@ -25,8 +25,8 @@
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "theme_color": "#000000",
-  "background_color": "#000000",
+  "theme_color": "#0b0a09",
+  "background_color": "#0b0a09",
   "orientation": "portrait-primary",
   "categories": ["entertainment", "news"]
 }

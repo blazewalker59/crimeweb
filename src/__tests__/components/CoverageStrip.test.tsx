@@ -51,7 +51,7 @@ describe("CoverageStrip", () => {
     );
     const marks = [...container.querySelectorAll("span[title]")];
     expect(marks).toHaveLength(2);
-    expect(marks[1].className).toContain("ring-chalk-dim");
+    expect(marks[1].className).toContain("ring-bone-3");
     expect(marks[0].getAttribute("title")).toContain("Episode a");
   });
 
@@ -78,6 +78,6 @@ describe("CoverageStrip", () => {
       />,
     );
     const bands = [...container.querySelectorAll("div[aria-hidden].rounded-sm")];
-    expect(bands.map((b) => b.className.includes("bg-blood/20"))).toEqual([false, true]);
+    expect(bands.map((b) => b.className.includes("bg-crimson/20"))).toEqual([false, true]);
   });
 });
