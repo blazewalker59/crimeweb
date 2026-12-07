@@ -1,0 +1,795 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>THE WIRE — CrimeWeb Dispatch</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="dispatch.css" />
+    <style>
+      .layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 340px;
+        gap: 24px;
+        align-items: start;
+      }
+      .rail {
+        position: sticky;
+        top: 12px;
+      }
+      .hold-copy {
+        font-weight: 600;
+        text-transform: uppercase;
+        font-size: 12px;
+      }
+      .hold-actions {
+        display: flex;
+        gap: 8px;
+        margin-top: 10px;
+      }
+      .beatline {
+        display: grid;
+        grid-template-columns: 62px 1fr auto;
+        gap: 8px;
+        font-size: 12px;
+        padding: 5px 0;
+        border-bottom: 1px dashed var(--rule);
+      }
+      .beatline:last-child {
+        border-bottom: 0;
+      }
+      .beatline .k {
+        font-size: 9px;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        color: var(--ink-3);
+        padding-top: 2px;
+      }
+      .beatline .hit {
+        font-size: 10px;
+        font-weight: 700;
+        white-space: nowrap;
+      }
+      .sched {
+        display: grid;
+        grid-template-columns: 78px 40px 1fr;
+        gap: 6px;
+        font-size: 12px;
+        padding: 5px 0;
+        border-bottom: 1px dashed var(--rule);
+      }
+      .sched:last-child {
+        border-bottom: 0;
+      }
+      .statline {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px 22px;
+        font-size: 11px;
+        letter-spacing: 0.06em;
+        color: var(--ink-2);
+        margin: -6px 0 14px;
+      }
+      .statline b {
+        color: var(--ink);
+        font-size: 13px;
+      }
+      .mobile-only {
+        display: none;
+      }
+
+      @media (max-width: 1100px) {
+        .layout {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .layout > * {
+          min-width: 0;
+        }
+        .rail {
+          position: static;
+        }
+      }
+      @media (max-width: 760px) {
+        .page-head p,
+        .statline,
+        .filters .group.src-group,
+        .rail .desktop-only {
+          display: none;
+        }
+        .mobile-only {
+          display: block;
+        }
+        .filters {
+          flex-wrap: nowrap;
+          overflow-x: auto;
+          margin: 0 -14px 8px;
+          padding: 0 14px 4px;
+        }
+        .wire thead {
+          display: none;
+        }
+        .wire,
+        .wire tbody {
+          display: block;
+        }
+        .wire tr[data-pri] {
+          display: grid;
+          grid-template-columns: auto 1fr auto;
+          grid-template-areas: "pri slug age" "copy copy copy";
+          gap: 4px 8px;
+          padding: 10px 2px;
+          border-bottom: 1px dashed var(--rule);
+        }
+        .wire tr[data-pri] td {
+          padding: 0;
+          border: 0;
+          background: transparent;
+        }
+        .wire tr.is-beat {
+          background: rgba(184, 18, 28, 0.05);
+          box-shadow: inset 3px 0 0 var(--red);
+          padding-left: 8px;
+        }
+        .wire tr.pinned {
+          background: var(--ink);
+          color: var(--paper);
+          padding: 10px 8px;
+        }
+        .wire .c-seq,
+        .wire .c-src {
+          display: none;
+        }
+        .wire .c-date {
+          display: none;
+        }
+        .wire .c-pri {
+          grid-area: pri;
+        }
+        .wire .c-slug {
+          grid-area: slug;
+          align-self: center;
+        }
+        .wire .c-age {
+          grid-area: age;
+          align-self: center;
+        }
+        .wire .c-copy {
+          grid-area: copy;
+        }
+        .wire tr.daybreak {
+          display: block;
+        }
+        .wire tr.daybreak td {
+          display: block;
+          padding: 12px 0 4px;
+        }
+        .pri {
+          min-width: 0;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="masthead">
+      <div class="masthead-inner">
+        <a class="brand" href="wire.html" aria-label="CrimeWeb Dispatch — the wire">
+          <span class="brand-mark">CrimeWeb<b>Dispatch</b></span>
+          <span class="brand-sub">TRUE CRIME WIRE SERVICE</span>
+        </a>
+        <div class="clock">
+          <span class="live">WIRE LIVE</span>
+          <span
+            ><time data-clock="2026-01-24T22:14:07">SAT 24 JAN 2026 22:14:07</time>
+            <span class="tz-long">ET</span></span
+          >
+          <span class="desk-id">DESK 01 · 7 BEATS</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="ticker" role="marquee" aria-label="Wire ticker">
+      <span class="ticker-label">ON THE WIRE</span>
+      <div class="ticker-track">
+        <span
+          ><b>URGENT</b>ROSSI-2020 · BACK ON THE WIRE: NICHOLAS ROSSI RESURFACES ON 20/20 AFTER 13
+          MONTHS QUIET</span
+        >
+        <span
+          ><b>22:00</b>ATROPS-48H · 48 HOURS FILES ON MURDER OF DEBORAH ATROPS — A 1988 CRIME, 38
+          YEARS ON</span
+        >
+        <span><b>HOLD</b>KRUG · 20/20 LINK UNCONFIRMED — CONFIRM IT AND A BULLETIN FIRES</span>
+        <span><b>SCHED</b>SNAPPED · SUN 25 JAN · “BROOKEY LEE WEST”</span>
+        <span><b>LEDGER</b>20/20 HAS LED ALL 6 CONVERGENCES ON RECORD</span>
+        <span
+          ><b>URGENT</b>ROSSI-2020 · BACK ON THE WIRE: NICHOLAS ROSSI RESURFACES ON 20/20 AFTER 13
+          MONTHS QUIET</span
+        >
+        <span
+          ><b>22:00</b>ATROPS-48H · 48 HOURS FILES ON MURDER OF DEBORAH ATROPS — A 1988 CRIME, 38
+          YEARS ON</span
+        >
+        <span><b>HOLD</b>KRUG · 20/20 LINK UNCONFIRMED — CONFIRM IT AND A BULLETIN FIRES</span>
+        <span><b>SCHED</b>SNAPPED · SUN 25 JAN · “BROOKEY LEE WEST”</span>
+        <span><b>LEDGER</b>20/20 HAS LED ALL 6 CONVERGENCES ON RECORD</span>
+      </div>
+    </div>
+
+    <nav class="keys" aria-label="Desk">
+      <div class="keys-inner">
+        <a class="key" href="wire.html" aria-current="page"><kbd>1</kbd>WIRE</a>
+        <a class="key" href="docket.html"><kbd>2</kbd>DOCKET <span class="count">7</span></a>
+        <a class="key" href="story.html"><kbd>3</kbd>BREAKING</a>
+        <a class="key" href="story.html"><kbd>4</kbd>STORIES</a>
+        <a class="key" href="beats.html"><kbd>5</kbd>BEATS</a>
+        <a class="key" href="#" aria-disabled="true"><kbd>6</kbd>MORGUE</a>
+        <a class="key" href="#" aria-disabled="true"
+          ><kbd>7</kbd>COPY DESK <span class="count">2</span></a
+        >
+        <div class="keys-right">
+          <label class="cmd"
+            ><b>&gt;</b> <span>search the morgue: case, name, place, show</span
+            ><span class="cursor" aria-hidden="true"></span
+          ></label>
+        </div>
+      </div>
+    </nav>
+
+    <div class="feed">
+      <main class="page">
+        <div class="page-head">
+          <div>
+            <div class="kicker">Live wire · all outlets · newest first</div>
+            <h1>The Wire</h1>
+            <p>
+              Every episode that airs is a dispatch. Filed against a case, it moves the story; two
+              outlets on the same case inside 90 days and the story is breaking.
+            </p>
+          </div>
+          <div class="meta">
+            LAST TRANSMISSION
+            <strong>22:00 ET</strong>
+            48 HOURS · DSP-0250
+          </div>
+        </div>
+
+        <div class="statline" aria-label="Wire totals">
+          <span><b>250</b> DISPATCHES ON FILE</span>
+          <span><b>39</b> FILED TO 28 STORIES</span>
+          <span><b>6</b> CONVERGENCES ON RECORD</span>
+          <span><b>8</b> SINCE YOUR LAST LOOK</span>
+          <span><b class="star">★ 6</b> ON YOUR BEATS THIS MONTH</span>
+        </div>
+
+        <div class="layout">
+          <section aria-labelledby="wire-h">
+            <h2 id="wire-h" class="sr-only">Dispatches</h2>
+
+            <div class="box mobile-only" style="margin-bottom: 12px">
+              <div class="box-h hold">HOLD FOR CONFIRMATION <span class="right">2</span></div>
+              <div class="box-b">
+                <div class="hold-copy">KRUG · 20/20 link unconfirmed</div>
+                <div class="muted" style="font-size: 12px">
+                  Confirm and a BULLETIN fires: 48 Hours joins 20/20, 7 weeks behind.
+                </div>
+              </div>
+            </div>
+
+            <div class="filters" role="toolbar" aria-label="Filter the wire">
+              <div class="group">
+                <span class="label">PRI</span>
+                <button class="chip" data-filter="pri" data-value="all" aria-pressed="true">
+                  ALL
+                </button>
+                <button class="chip" data-filter="pri" data-value="flash" aria-pressed="false">
+                  FLASH<small>0</small>
+                </button>
+                <button class="chip" data-filter="pri" data-value="bulletin" aria-pressed="false">
+                  BULLETIN<small>1</small>
+                </button>
+                <button class="chip" data-filter="pri" data-value="urgent" aria-pressed="false">
+                  URGENT<small>1</small>
+                </button>
+                <button class="chip" data-filter="pri" data-value="routine" aria-pressed="false">
+                  ROUTINE<small>7</small>
+                </button>
+                <button class="chip" data-filter="pri" data-value="raw" aria-pressed="false">
+                  RAW<small>9</small>
+                </button>
+              </div>
+              <div class="group src-group">
+                <span class="label">SRC</span>
+                <button class="chip" data-filter="src" data-value="all" aria-pressed="true">
+                  ALL
+                </button>
+                <button class="chip" data-filter="src" data-value="dtl" aria-pressed="false">
+                  DTL
+                </button>
+                <button class="chip" data-filter="src" data-value="2020" aria-pressed="false">
+                  2020
+                </button>
+                <button class="chip" data-filter="src" data-value="48h" aria-pressed="false">
+                  48H
+                </button>
+                <button class="chip" data-filter="src" data-value="snp" aria-pressed="false">
+                  SNP
+                </button>
+                <button class="chip" data-filter="src" data-value="f48" aria-pressed="false">
+                  F48
+                </button>
+              </div>
+              <div class="group">
+                <button class="chip" data-filter="beat" data-value="all" aria-pressed="true">
+                  ALL TRAFFIC
+                </button>
+                <button class="chip" data-filter="beat" data-value="1" aria-pressed="false">
+                  ★ MY BEATS
+                </button>
+              </div>
+            </div>
+
+            <table class="wire" data-wire>
+              <thead>
+                <tr>
+                  <th scope="col">SEQ</th>
+                  <th scope="col">SLOT</th>
+                  <th scope="col">PRI</th>
+                  <th scope="col">SLUG</th>
+                  <th scope="col">SRC</th>
+                  <th scope="col">COPY</th>
+                  <th scope="col" style="text-align: right">AGE</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="pinned" data-pri="bulletin" data-src="dtl" data-beat="0">
+                  <td class="c-seq">PINNED</td>
+                  <td class="c-date">17 OCT</td>
+                  <td class="c-pri"><span class="pri pri-bulletin">BULLETIN</span></td>
+                  <td class="c-slug"><span class="slug">PREER-DTL</span></td>
+                  <td class="c-src"><span class="src">DTL</span></td>
+                  <td class="c-copy">
+                    <a class="hl" href="story.html"
+                      >Dateline joins 20/20 on Murder of Leslie Preer — 5 weeks behind</a
+                    >
+                    <span class="sub muted"
+                      >CHEVY CHASE, MD. — Last story to break on the wire. Wave closed 15 Jan; no
+                      third outlet came.</span
+                    >
+                  </td>
+                  <td class="c-age">99D AGO</td>
+                </tr>
+
+                <tr class="daybreak">
+                  <td colspan="7">SATURDAY 24 JAN 2026 — TONIGHT</td>
+                </tr>
+                <tr class="is-beat" data-pri="routine" data-src="48h" data-beat="1">
+                  <td class="c-seq">DSP-0250</td>
+                  <td class="c-date">22:00</td>
+                  <td class="c-pri"><span class="pri pri-routine">ROUTINE</span></td>
+                  <td class="c-slug"><span class="slug">ATROPS-48H</span></td>
+                  <td class="c-src"><span class="src">48H</span></td>
+                  <td class="c-copy">
+                    <a class="hl" href="story.html"
+                      >48 Hours files on Murder of Deborah Atrops: “The Mother I Wish I Knew”</a
+                    ><span class="new">NEW</span>
+                    <span class="sub"
+                      >A 1988 crime, first on the wire 38 years on.
+                      <span class="tag tag-beat">★ 48 HOURS</span></span
+                    >
+                  </td>
+                  <td class="c-age">TODAY</td>
+                </tr>
+
+                <tr class="daybreak">
+                  <td colspan="7">FRIDAY 23 JAN</td>
+                </tr>
+                <tr data-pri="routine" data-src="dtl" data-beat="0">
+                  <td class="c-seq">DSP-0249</td>
+                  <td class="c-date">21:00</td>
+                  <td class="c-pri"><span class="pri pri-routine">ROUTINE</span></td>
+                  <td class="c-slug"><span class="slug">MILLS-DTL</span></td>
+                  <td class="c-src"><span class="src">DTL</span></td>
+                  <td class="c-copy">
+                    <a class="hl" href="story.html"
+                      >Dateline files on Death of Patricia Leigh Mills: “Secrets in the Ashes”</a
+                    ><span class="new">NEW</span>
+                    <span class="sub"
+                      >SOUTH TEXAS — First outlet on the story. Flash watch opens: 90 days.</span
+                    >
+                  </td>
+                  <td class="c-age">1D AGO</td>
+                </tr>
+                <tr class="is-raw" data-pri="raw" data-src="2020" data-beat="0">
+                  <td class="c-seq">DSP-0248</td>
+                  <td class="c-date">21:00</td>
+                  <td class="c-pri"><span class="pri pri-raw">RAW</span></td>
+                  <td class="c-slug"><span class="slug">RAW-2020</span></td>
+                  <td class="c-src"><span class="src">2020</span></td>
+                  <td class="c-copy">
+                    <span class="hl">20/20 airs “Her Last Note” — no story filed</span
+                    ><span class="new">NEW</span>
+                    <span class="sub">Extraction found no case. <a href="#">File it ›</a></span>
+                  </td>
+                  <td class="c-age">1D AGO</td>
+                </tr>
+
+                <tr class="daybreak">
+                  <td colspan="7">THURSDAY 22 JAN</td>
+                </tr>
+                <tr class="is-raw" data-pri="raw" data-src="f48" data-beat="0">
+                  <td class="c-seq">DSP-0247</td>
+                  <td class="c-date">21:00</td>
+                  <td class="c-pri"><span class="pri pri-raw">RAW</span></td>
+                  <td class="c-slug"><span class="slug">RAW-F48</span></td>
+                  <td class="c-src"><span class="src">F48</span></td>
+                  <td class="c-copy">
+                    <span class="hl">The First 48 airs “The Cool Mum” — no story filed</span
+                    ><span class="new">NEW</span>
+                  </td>
+                  <td class="c-age">2D AGO</td>
+                </tr>
+
+                <tr class="daybreak">
+                  <td colspan="7">SUNDAY 18 JAN</td>
+                </tr>
+                <tr class="is-raw" data-pri="raw" data-src="snp" data-beat="0">
+                  <td class="c-seq">DSP-0246</td>
+                  <td class="c-date">18:00</td>
+                  <td class="c-pri"><span class="pri pri-raw">RAW</span></td>
+                  <td class="c-slug"><span class="slug">RAW-SNP</span></td>
+                  <td class="c-src"><span class="src">SNP</span></td>
+                  <td class="c-copy">
+                    <span class="hl">Snapped airs “Deborah Frazier” — no story filed</span
+                    ><span class="new">NEW</span>
+                  </td>
+                  <td class="c-age">6D AGO</td>
+                </tr>
+
+                <tr class="daybreak">
+                  <td colspan="7">SATURDAY 17 JAN</td>
+                </tr>
+                <tr class="is-beat" data-pri="routine" data-src="48h" data-beat="1">
+                  <td class="c-seq">DSP-0245</td>
+                  <td class="c-date">22:00</td>
+                  <td class="c-pri"><span class="pri pri-routine">ROUTINE</span></td>
+                  <td class="c-slug"><span class="slug">ROCUBA-48H</span></td>
+                  <td class="c-src"><span class="src">48H</span></td>
+                  <td class="c-copy">
+                    <a class="hl" href="story.html"
+                      >48 Hours files on Death of Melissa Rocuba: “Melissa Rocuba’s Final
+                      Moments”</a
+                    ><span class="new">NEW</span>
+                    <span class="sub"><span class="tag tag-beat">★ 48 HOURS</span></span>
+                  </td>
+                  <td class="c-age">7D AGO</td>
+                </tr>
+
+                <tr class="daybreak">
+                  <td colspan="7">FRIDAY 16 JAN</td>
+                </tr>
+                <tr class="is-beat" data-pri="urgent" data-src="2020" data-beat="1">
+                  <td class="c-seq">DSP-0243</td>
+                  <td class="c-date">21:00</td>
+                  <td class="c-pri"><span class="pri pri-urgent">URGENT</span></td>
+                  <td class="c-slug"><span class="slug">ROSSI-2020</span></td>
+                  <td class="c-src"><span class="src">2020</span></td>
+                  <td class="c-copy">
+                    <a class="hl" href="story.html"
+                      >Back on the wire: Nicholas Rossi fugitive case resurfaces on 20/20 after 13
+                      months quiet</a
+                    ><span class="new">NEW</span>
+                    <span class="sub"
+                      >“The Hunt for Mr. Right” · last aired on Dateline 13 Dec 2024, “The Man of
+                      Many Faces” · 399 days dark.
+                      <span class="tag tag-beat">★ NICHOLAS ROSSI</span></span
+                    >
+                  </td>
+                  <td class="c-age">8D AGO</td>
+                </tr>
+                <tr data-pri="routine" data-src="dtl" data-beat="0">
+                  <td class="c-seq">DSP-0244</td>
+                  <td class="c-date">21:00</td>
+                  <td class="c-pri"><span class="pri pri-routine">ROUTINE</span></td>
+                  <td class="c-slug"><span class="slug">HARTSFIELD-DTL</span></td>
+                  <td class="c-src"><span class="src">DTL</span></td>
+                  <td class="c-copy">
+                    <a class="hl" href="story.html"
+                      >Dateline files on Death of Joseph Hartsfield: “The Trouble with Sarah”</a
+                    >
+                    <span class="sub">2023 crime · Sarah Hartsfield named as suspect.</span>
+                  </td>
+                  <td class="c-age">8D AGO</td>
+                </tr>
+
+                <tr class="daybreak">
+                  <td colspan="7">THURSDAY 15 JAN</td>
+                </tr>
+                <tr class="is-raw" data-pri="raw" data-src="f48" data-beat="0">
+                  <td class="c-seq">DSP-0242</td>
+                  <td class="c-date">21:00</td>
+                  <td class="c-pri"><span class="pri pri-raw">RAW</span></td>
+                  <td class="c-slug"><span class="slug">RAW-F48</span></td>
+                  <td class="c-src"><span class="src">F48</span></td>
+                  <td class="c-copy">
+                    <span class="hl"
+                      >The First 48 airs “A Lonely Place to Die” — no story filed</span
+                    >
+                  </td>
+                  <td class="c-age">9D AGO</td>
+                </tr>
+
+                <tr class="daybreak">
+                  <td colspan="7">SUNDAY 11 JAN</td>
+                </tr>
+                <tr class="is-raw" data-pri="raw" data-src="snp" data-beat="0">
+                  <td class="c-seq">DSP-0241</td>
+                  <td class="c-date">18:00</td>
+                  <td class="c-pri"><span class="pri pri-raw">RAW</span></td>
+                  <td class="c-slug"><span class="slug">RAW-SNP</span></td>
+                  <td class="c-src"><span class="src">SNP</span></td>
+                  <td class="c-copy">
+                    <span class="hl">Snapped airs “Elizabeth Carserino” — no story filed</span>
+                  </td>
+                  <td class="c-age">13D AGO</td>
+                </tr>
+
+                <tr class="daybreak">
+                  <td colspan="7">SATURDAY 10 JAN</td>
+                </tr>
+                <tr class="is-beat" data-pri="routine" data-src="48h" data-beat="1">
+                  <td class="c-seq">DSP-0240</td>
+                  <td class="c-date">22:00</td>
+                  <td class="c-pri"><span class="pri pri-routine">ROUTINE</span></td>
+                  <td class="c-slug"><span class="slug">PETTEY-48H</span></td>
+                  <td class="c-src"><span class="src">48H</span></td>
+                  <td class="c-copy">
+                    <a class="hl" href="story.html"
+                      >48 Hours files on Poisoning of Hannah Pettey: “The Gaslighting of Hannah
+                      Pettey”</a
+                    >
+                    <span class="sub"
+                      ><span class="tag tag-beat">★ 48 HOURS</span>
+                      <span class="tag tag-beat">★ “POISON”</span></span
+                    >
+                  </td>
+                  <td class="c-age">14D AGO</td>
+                </tr>
+
+                <tr class="daybreak">
+                  <td colspan="7">FRIDAY 09 JAN</td>
+                </tr>
+                <tr class="is-raw" data-pri="raw" data-src="2020" data-beat="0">
+                  <td class="c-seq">DSP-0239</td>
+                  <td class="c-date">21:00</td>
+                  <td class="c-pri"><span class="pri pri-raw">RAW</span></td>
+                  <td class="c-slug"><span class="slug">RAW-2020</span></td>
+                  <td class="c-src"><span class="src">2020</span></td>
+                  <td class="c-copy">
+                    <span class="hl">20/20 airs “Badass Detective” — no story filed</span>
+                  </td>
+                  <td class="c-age">15D AGO</td>
+                </tr>
+
+                <tr class="daybreak">
+                  <td colspan="7">THURSDAY 08 JAN</td>
+                </tr>
+                <tr class="is-raw" data-pri="raw" data-src="f48" data-beat="0">
+                  <td class="c-seq">DSP-0238</td>
+                  <td class="c-date">21:00</td>
+                  <td class="c-pri"><span class="pri pri-raw">RAW</span></td>
+                  <td class="c-slug"><span class="slug">RAW-F48</span></td>
+                  <td class="c-src"><span class="src">F48</span></td>
+                  <td class="c-copy">
+                    <span class="hl">The First 48 airs “Betrayal” — no story filed</span>
+                  </td>
+                  <td class="c-age">16D AGO</td>
+                </tr>
+
+                <tr class="daybreak">
+                  <td colspan="7">SATURDAY 03 JAN</td>
+                </tr>
+                <tr class="is-raw is-beat" data-pri="raw" data-src="48h" data-beat="1">
+                  <td class="c-seq">DSP-0236</td>
+                  <td class="c-date">22:00</td>
+                  <td class="c-pri"><span class="pri pri-raw">RAW</span></td>
+                  <td class="c-slug"><span class="slug">RAW-48H</span></td>
+                  <td class="c-src"><span class="src">48H</span></td>
+                  <td class="c-copy">
+                    <span class="hl">48 Hours airs “Coached to Kill” — no story filed</span>
+                    <span class="sub"
+                      ><span class="tag tag-beat">★ 48 HOURS</span> On your beat but unfiled.
+                      <a href="#">File it ›</a></span
+                    >
+                  </td>
+                  <td class="c-age">21D AGO</td>
+                </tr>
+
+                <tr class="daybreak">
+                  <td colspan="7">THURSDAY 01 JAN</td>
+                </tr>
+                <tr data-pri="routine" data-src="f48" data-beat="0">
+                  <td class="c-seq">DSP-0234</td>
+                  <td class="c-date">21:00</td>
+                  <td class="c-pri"><span class="pri pri-hold">HOLD</span></td>
+                  <td class="c-slug"><span class="slug">TRAILER-F48</span></td>
+                  <td class="c-src"><span class="src">F48</span></td>
+                  <td class="c-copy">
+                    <a class="hl" href="#"
+                      >Unconfirmed: The First 48’s “Four Shots” may be Trailer park robbery
+                      shooting</a
+                    >
+                    <span class="sub"
+                      >NORTH CHARLESTON, S.C. — Machine link, waiting on the copy desk.</span
+                    >
+                  </td>
+                  <td class="c-age">23D AGO</td>
+                </tr>
+              </tbody>
+            </table>
+            <p class="muted" style="font-size: 11px; margin-top: 10px">
+              ▼ 233 EARLIER DISPATCHES · <a href="#">LOAD MORE</a> ·
+              <a href="#">REWIND THE WIRE TO A DATE…</a>
+            </p>
+          </section>
+
+          <aside class="rail" aria-label="Desk rail">
+            <div class="box">
+              <div class="box-h red">BREAKING DESK <span class="right">0 LIVE</span></div>
+              <div class="box-b">
+                <div
+                  style="font: 900 30px/1 var(--cond); font-stretch: 68%; text-transform: uppercase"
+                >
+                  Nothing breaking
+                </div>
+                <div class="muted" style="margin-top: 4px; font-size: 12px">
+                  99 days since the last bulletin. Convergence is rare: 6 of 28 stories on record
+                  have pulled a second outlet.
+                </div>
+              </div>
+            </div>
+
+            <div class="box desktop-only">
+              <div class="box-h hold">
+                HOLD FOR CONFIRMATION <span class="right">2 ON THE COPY DESK</span>
+              </div>
+              <div class="box-b">
+                <div class="hold-copy">KRUG · 20/20 link unconfirmed</div>
+                <div class="muted" style="font-size: 12px; margin-top: 3px">
+                  20/20 “He’s Right Behind You” (26 Sep) may be Murder of Kristil Krug. 48 Hours is
+                  confirmed (15 Nov). Confirm it and a BULLETIN fires:
+                </div>
+                <div
+                  style="
+                    margin-top: 6px;
+                    font-weight: 600;
+                    font-size: 12px;
+                    text-transform: uppercase;
+                  "
+                >
+                  “48 Hours joins 20/20 on Murder of Kristil Krug — 7 weeks behind”
+                </div>
+                <div class="hold-actions">
+                  <button class="btn btn-sm btn-ink">Confirm · fire bulletin</button>
+                  <button class="btn btn-sm">Spike it</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="box desktop-only">
+              <div class="box-h">
+                YOUR BEATS
+                <span class="right"><a href="beats.html" style="color: inherit">MANAGE ›</a></span>
+              </div>
+              <div class="box-b">
+                <div class="beatline">
+                  <span class="k">SHOW</span><span>48 Hours</span
+                  ><span class="hit star">HIT TONIGHT</span>
+                </div>
+                <div class="beatline">
+                  <span class="k">PERSON</span><span>Nicholas Rossi</span
+                  ><span class="hit" style="color: var(--red)">URGENT 8D</span>
+                </div>
+                <div class="beatline">
+                  <span class="k">KEYWORD</span><span>“poison”</span><span class="hit">14D</span>
+                </div>
+                <div class="beatline">
+                  <span class="k">PLACE</span><span>Massachusetts</span><span class="hit">49D</span>
+                </div>
+                <div class="beatline">
+                  <span class="k">PLACE</span><span>California</span><span class="hit">84D</span>
+                </div>
+                <div class="beatline">
+                  <span class="k">STORY</span><span>Kristil Krug</span
+                  ><span class="hit"
+                    ><span class="pri pri-hold" style="min-width: 0">HOLD</span></span
+                  >
+                </div>
+                <div class="beatline">
+                  <span class="k">STORY</span><span>John O’Keefe</span
+                  ><span class="hit muted">COLD 219D</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="box desktop-only">
+              <div class="box-h">
+                WHO GETS THERE FIRST <span class="right">6 CONVERGENCES</span>
+              </div>
+              <div class="box-b">
+                <table class="ledger">
+                  <thead>
+                    <tr>
+                      <th>OUTLET</th>
+                      <th>LED</th>
+                      <th>FOLLOWED</th>
+                      <th>TYP. LAG</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><b>20/20</b> <span class="bar red" style="width: 48px"></span></td>
+                      <td>6</td>
+                      <td>0</td>
+                      <td>—</td>
+                    </tr>
+                    <tr>
+                      <td><b>Dateline</b> <span class="bar" style="width: 16px"></span></td>
+                      <td>2</td>
+                      <td>3</td>
+                      <td>3 WK</td>
+                    </tr>
+                    <tr>
+                      <td><b>48 Hours</b></td>
+                      <td>0</td>
+                      <td>1</td>
+                      <td>8 D</td>
+                    </tr>
+                  </tbody>
+                </table>
+                <div class="muted" style="font-size: 11px; margin-top: 6px">
+                  Same-night airings count as a lead for both.
+                </div>
+              </div>
+            </div>
+
+            <div class="box desktop-only">
+              <div class="box-h">ON THE SCHEDULE <span class="right">NEXT 7 DAYS</span></div>
+              <div class="box-b">
+                <div class="sched">
+                  <b>SUN 25 JAN</b><span class="src">SNP</span><span>“Brookey Lee West”</span>
+                </div>
+                <div class="sched">
+                  <b>THU 29 JAN</b><span class="src">F48</span><span>“Unfriendly Fire”</span>
+                </div>
+                <div class="sched">
+                  <b>SUN 01 FEB</b><span class="src">SNP</span><span>“Samantha Rabon”</span>
+                </div>
+              </div>
+            </div>
+          </aside>
+        </div>
+
+        <footer class="foot">
+          <span>CRIMEWEB DISPATCH · MOCK-UP · REAL SEED DATA</span>
+          <span>EPISODE DATA: TMDB · NOT ENDORSED BY TMDB</span>
+          <span>KEYS 1–5 SWITCH DESKS</span>
+        </footer>
+      </main>
+    </div>
+
+    <nav class="bottom-keys" aria-label="Desk">
+      <a href="wire.html" aria-current="page"><span>▤</span>WIRE</a>
+      <a href="docket.html"><span>☰</span>DOCKET</a>
+      <a href="story.html"><span>◆</span>BREAKING</a>
+      <a href="beats.html"><span>★</span>BEATS</a>
+      <a href="#"><span>⌕</span>MORGUE</a>
+    </nav>
+
+    <script src="dispatch.js"></script>
+  </body>
+</html>

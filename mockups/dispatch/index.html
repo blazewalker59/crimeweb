@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>CrimeWeb Dispatch — mock-ups</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="dispatch.css" />
+    <style>
+      .cover {
+        border-bottom: 3px double var(--ink);
+        padding: 30px 0 22px;
+      }
+      .cover .big {
+        font: 900 150px/0.82 var(--cond);
+        font-stretch: 62%;
+        text-transform: uppercase;
+        margin: 8px 0 14px;
+      }
+      .cover .big span {
+        display: inline-block;
+        background: var(--red);
+        color: #fff;
+        line-height: 0.8;
+        padding: 10px 14px 0;
+        margin-top: 10px;
+      }
+      .premise {
+        font-size: 18px;
+        line-height: 1.5;
+        max-width: 62ch;
+        font-weight: 500;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 18px;
+        margin-top: 24px;
+      }
+      .card {
+        display: block;
+        border: 2px solid var(--ink);
+        text-decoration: none;
+        background: #faf8f2;
+        box-shadow: 5px 5px 0 var(--ink);
+      }
+      .card:hover {
+        box-shadow: 5px 5px 0 var(--red);
+      }
+      .card .h {
+        background: var(--ink);
+        color: var(--paper);
+        padding: 8px 12px;
+        display: flex;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.16em;
+      }
+      .card .h kbd {
+        margin-left: auto;
+        font: inherit;
+        color: #b9b2a2;
+      }
+      .card .b {
+        padding: 12px;
+      }
+      .card .t {
+        font: 900 34px/0.95 var(--cond);
+        font-stretch: 66%;
+        text-transform: uppercase;
+      }
+      .card p {
+        margin: 6px 0 0;
+        font-size: 12px;
+        color: var(--ink-2);
+      }
+      .legend {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 8px 14px;
+        align-items: center;
+        font-size: 12px;
+        max-width: 760px;
+      }
+      h2.sect {
+        font-size: 11px;
+        letter-spacing: 0.2em;
+        border-bottom: 1px solid var(--ink);
+        padding-bottom: 4px;
+        margin: 34px 0 12px;
+      }
+      @media (max-width: 900px) {
+        .grid {
+          grid-template-columns: 1fr;
+        }
+        .cover .big {
+          font-size: 84px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="masthead">
+      <div class="masthead-inner">
+        <span class="brand"
+          ><span class="brand-mark">CrimeWeb<b>Dispatch</b></span
+          ><span class="brand-sub">A TAKE ON CRIMEWEB · MOCK-UPS</span></span
+        >
+        <div class="clock"><span class="desk-id">STATIC · REAL SEED DATA</span></div>
+      </div>
+    </header>
+    <div class="feed">
+      <main class="page">
+        <section class="cover">
+          <div class="kicker">A CrimeWeb take · pitch</div>
+          <div class="big">True crime,<br />on the <span>wire</span></div>
+          <p class="premise">
+            CrimeWeb Dispatch treats the true-crime media cycle as a live news wire. Every episode
+            that airs is a <b>dispatch</b>, filed to a case. When a second outlet picks up the same
+            case, the story is <b>breaking</b>. When a case comes back after months off the air, it
+            is <b>back on the wire</b>. You choose the beats you cover, and a morning
+            <b>Docket</b> tells you what aired, what broke, and what is on tonight.
+          </p>
+        </section>
+
+        <h2 class="sect">SCREENS</h2>
+        <div class="grid">
+          <a class="card" href="wire.html">
+            <div class="h">HOME <kbd>KEY 1</kbd></div>
+            <div class="b">
+              <div class="t">The Wire</div>
+              <p>
+                A dense, live feed of every dispatch with priority flags, wire slugs and ★ beat
+                hits. The rail shows what's breaking, what's on hold and who gets there first.
+              </p>
+            </div>
+          </a>
+          <a class="card" href="docket.html">
+            <div class="h">DAILY <kbd>KEY 2</kbd></div>
+            <div class="b">
+              <div class="t">The Docket</div>
+              <p>
+                The morning edition: tonight on your beat, back on the wire, everything since your
+                last read, the schedule, and a report on each beat.
+              </p>
+            </div>
+          </a>
+          <a class="card" href="story.html">
+            <div class="h">BREAKING · REPLAY <kbd>KEY 3</kbd></div>
+            <div class="b">
+              <div class="t">A story breaks</div>
+              <p>
+                The O'Keefe / Karen Read file, replayed at the moment Dateline followed 20/20: the
+                relay, the coverage lanes, a flash-watch countdown and the wire log.
+              </p>
+            </div>
+          </a>
+          <a class="card" href="beats.html">
+            <div class="h">TRACKING <kbd>KEY 5</kbd></div>
+            <div class="b">
+              <div class="t">Your Beats</div>
+              <p>
+                Follow a story, a person, a place, a show or a keyword. Each beat shows a live
+                preview of what it would have caught, an alert level, 16 months of traffic and
+                suggested beats.
+              </p>
+            </div>
+          </a>
+          <a class="card" href="mobile.html">
+            <div class="h">MOBILE</div>
+            <div class="b">
+              <div class="t">In your pocket</div>
+              <p>
+                The Wire and the Docket at 390 px: stacked dispatch cards, a held-story alert on
+                top, and bottom keys for each desk.
+              </p>
+            </div>
+          </a>
+        </div>
+
+        <h2 class="sect">PRIORITY CODES (DERIVED FROM THE ADR-0004 WAVE MODEL)</h2>
+        <div class="legend">
+          <span class="pri pri-flash">FLASH</span
+          ><span>A third (or later) outlet joins an open wave. The story is a pile-on.</span>
+          <span class="pri pri-bulletin">BULLETIN</span
+          ><span
+            >A second outlet joins within 90 days, which is a Convergence. The story is
+            breaking.</span
+          >
+          <span class="pri pri-urgent">URGENT</span
+          ><span
+            >First airing after more than 90 days of quiet, which is a Revival. The story is back on
+            the wire.</span
+          >
+          <span class="pri pri-routine">ROUTINE</span
+          ><span>Confirmed coverage that didn't change the story's shape.</span>
+          <span class="pri pri-hold">HOLD</span
+          ><span
+            >A machine link waiting on the copy desk. It can't raise a priority until someone
+            confirms it.</span
+          >
+          <span class="pri pri-raw">RAW</span><span>Aired, but not yet filed to any case.</span>
+        </div>
+
+        <footer class="foot">
+          <span
+            >ALL CASES, SHOWS, TITLES AND DATES ARE FROM THE LOCAL SEED (scripts/*.sql). AIR-TIME
+            SLOTS ARE ILLUSTRATIVE.</span
+          >
+        </footer>
+      </main>
+    </div>
+  </body>
+</html>

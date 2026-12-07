@@ -1,0 +1,621 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>THE DOCKET — Morning edition, Sat 24 Jan 2026 — CrimeWeb Dispatch</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="dispatch.css" />
+    <style>
+      .nameplate {
+        text-align: center;
+        border-bottom: 3px double var(--ink);
+        padding: 8px 0 10px;
+      }
+      .nameplate .title {
+        font: 900 112px/0.86 var(--cond);
+        font-stretch: 62%;
+        letter-spacing: -0.005em;
+        text-transform: uppercase;
+        margin: 0;
+      }
+      .edition {
+        display: flex;
+        justify-content: space-between;
+        gap: 16px;
+        border-top: 1.5px solid var(--ink);
+        border-bottom: 1.5px solid var(--ink);
+        padding: 6px 0;
+        margin-top: 10px;
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.12em;
+      }
+      .actions {
+        display: flex;
+        gap: 10px;
+        justify-content: center;
+        margin: 14px 0 4px;
+        flex-wrap: wrap;
+      }
+      .numbers {
+        display: grid;
+        grid-template-columns: repeat(6, 1fr);
+        border: 1.5px solid var(--ink);
+        margin: 18px 0 22px;
+      }
+      .numbers div {
+        padding: 10px 12px;
+        border-right: 1px dashed var(--rule-strong);
+        font-size: 10px;
+        letter-spacing: 0.12em;
+        font-weight: 600;
+        color: var(--ink-2);
+      }
+      .numbers div:last-child {
+        border-right: 0;
+      }
+      .numbers b {
+        display: block;
+        font: 900 40px/1 var(--cond);
+        font-stretch: 70%;
+        color: var(--ink);
+        letter-spacing: 0;
+      }
+      .numbers .red b {
+        color: var(--red);
+      }
+      .front {
+        display: grid;
+        grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr) 330px;
+        gap: 0;
+        border-top: 2px solid var(--ink);
+      }
+      .front > section {
+        padding: 14px 18px 18px;
+        border-right: 1px solid var(--rule-strong);
+      }
+      .front > section:first-child {
+        padding-left: 0;
+      }
+      .front > section:last-child {
+        border-right: 0;
+        padding-right: 0;
+      }
+      .sect {
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.2em;
+        border-bottom: 1px solid var(--ink);
+        padding-bottom: 4px;
+        margin: 0 0 10px;
+        display: flex;
+        gap: 8px;
+        align-items: center;
+      }
+      .sect .right {
+        margin-left: auto;
+        color: var(--ink-3);
+        font-weight: 500;
+        letter-spacing: 0.06em;
+      }
+      .lead-hl {
+        font: 900 58px/0.92 var(--cond);
+        font-stretch: 64%;
+        text-transform: uppercase;
+        margin: 8px 0 10px;
+      }
+      .lead-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        align-items: center;
+        margin-bottom: 10px;
+      }
+      .copy {
+        font-size: 13.5px;
+        line-height: 1.6;
+        color: var(--ink-2);
+      }
+      .copy p {
+        margin: 0 0 10px;
+      }
+      .copy .dl {
+        font-weight: 700;
+        color: var(--ink);
+      }
+      .copy p:first-child::first-letter {
+        float: left;
+        font: 900 54px/0.8 var(--cond);
+        font-stretch: 70%;
+        margin: 4px 8px 0 0;
+        color: var(--ink);
+      }
+      .second-hl {
+        font: 900 30px/0.95 var(--cond);
+        font-stretch: 66%;
+        text-transform: uppercase;
+        margin: 6px 0 8px;
+      }
+      .rule-top {
+        border-top: 3px double var(--ink);
+        margin-top: 18px;
+        padding-top: 12px;
+      }
+      .tightlist {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+      }
+      .tightlist li {
+        display: grid;
+        grid-template-columns: 64px 1fr;
+        gap: 8px;
+        padding: 7px 0;
+        border-bottom: 1px dashed var(--rule);
+        font-size: 12px;
+      }
+      .tightlist li .when {
+        font-weight: 700;
+        font-size: 11px;
+      }
+      .tightlist .hl {
+        font-weight: 600;
+        text-transform: uppercase;
+        display: block;
+      }
+      .tonight {
+        background: var(--ink);
+        color: var(--paper);
+        padding: 12px;
+        margin-bottom: 12px;
+        position: relative;
+      }
+      .tonight .k {
+        font-size: 10px;
+        letter-spacing: 0.2em;
+        color: #ff8a8a;
+        font-weight: 700;
+      }
+      .tonight .t {
+        font: 900 30px/1 var(--cond);
+        font-stretch: 66%;
+        text-transform: uppercase;
+        margin: 4px 0;
+      }
+      .tonight .s {
+        font-size: 12px;
+        color: #d8d1c1;
+      }
+      .schedrow {
+        display: grid;
+        grid-template-columns: 84px 46px 1fr;
+        gap: 6px;
+        font-size: 12px;
+        padding: 7px 0;
+        border-bottom: 1px dashed var(--rule);
+      }
+      .beat-report {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 4px;
+        font-size: 12px;
+      }
+      .beat-report th {
+        text-align: left;
+        font-size: 10px;
+        letter-spacing: 0.14em;
+        color: var(--ink-3);
+        font-weight: 600;
+        padding: 6px 8px;
+        border-bottom: 1px solid var(--ink);
+      }
+      .beat-report td {
+        padding: 9px 8px;
+        border-bottom: 1px dashed var(--rule);
+        vertical-align: top;
+      }
+      .beat-report .k {
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        color: var(--ink-3);
+      }
+      .status {
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        padding: 2px 6px;
+        border: 1.5px solid currentColor;
+        white-space: nowrap;
+      }
+      .st-active {
+        color: var(--ink);
+      }
+      .st-urgent {
+        color: var(--red);
+      }
+      .st-cold {
+        color: var(--ink-3);
+        border-style: dashed;
+      }
+      .st-fading {
+        color: var(--amber);
+      }
+      @media (max-width: 1100px) {
+        .front {
+          grid-template-columns: 1fr;
+        }
+        .front > section {
+          padding: 14px 0;
+          border-right: 0;
+          border-bottom: 1px solid var(--rule-strong);
+        }
+      }
+      @media (max-width: 760px) {
+        .nameplate .title {
+          font-size: 76px;
+        }
+        .edition {
+          flex-direction: column;
+          gap: 2px;
+          text-align: left;
+          font-size: 10px;
+        }
+        .numbers {
+          grid-template-columns: repeat(3, 1fr);
+        }
+        .numbers div:nth-child(3) {
+          border-right: 0;
+        }
+        .numbers div:nth-child(-n + 3) {
+          border-bottom: 1px dashed var(--rule-strong);
+        }
+        .numbers b {
+          font-size: 32px;
+        }
+        .lead-hl {
+          font-size: 44px;
+        }
+        .beat-report thead {
+          display: none;
+        }
+        .beat-report tr {
+          display: grid;
+          grid-template-columns: 1fr auto;
+          border-bottom: 1px dashed var(--rule);
+          padding: 6px 0;
+        }
+        .beat-report td {
+          border: 0;
+          padding: 2px 0;
+        }
+        .beat-report td.hide-m {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="masthead">
+      <div class="masthead-inner">
+        <a class="brand" href="wire.html" aria-label="CrimeWeb Dispatch — the wire">
+          <span class="brand-mark">CrimeWeb<b>Dispatch</b></span>
+          <span class="brand-sub">TRUE CRIME WIRE SERVICE</span>
+        </a>
+        <div class="clock">
+          <span class="live">WIRE LIVE</span>
+          <span
+            ><time data-clock="2026-01-24T06:12:40">SAT 24 JAN 2026 06:12:40</time>
+            <span class="tz-long">ET</span></span
+          >
+          <span class="desk-id">DESK 01 · 7 BEATS</span>
+        </div>
+      </div>
+    </header>
+
+    <nav class="keys" aria-label="Desk">
+      <div class="keys-inner">
+        <a class="key" href="wire.html"><kbd>1</kbd>WIRE</a>
+        <a class="key" href="docket.html" aria-current="page"
+          ><kbd>2</kbd>DOCKET <span class="count">7</span></a
+        >
+        <a class="key" href="story.html"><kbd>3</kbd>BREAKING</a>
+        <a class="key" href="story.html"><kbd>4</kbd>STORIES</a>
+        <a class="key" href="beats.html"><kbd>5</kbd>BEATS</a>
+        <a class="key" href="#" aria-disabled="true"><kbd>6</kbd>MORGUE</a>
+        <a class="key" href="#" aria-disabled="true"
+          ><kbd>7</kbd>COPY DESK <span class="count">2</span></a
+        >
+        <div class="keys-right">
+          <label class="cmd"
+            ><b>&gt;</b> <span>search the morgue: case, name, place, show</span
+            ><span class="cursor" aria-hidden="true"></span
+          ></label>
+        </div>
+      </div>
+    </nav>
+
+    <div class="feed">
+      <main class="page">
+        <div class="nameplate">
+          <div class="kicker">CrimeWeb Dispatch · prepared for Desk 01</div>
+          <h1 class="title">The Docket</h1>
+          <div class="edition">
+            <span>MORNING EDITION · NO. 0024</span>
+            <span>SATURDAY 24 JANUARY 2026</span>
+            <span>COVERS FRI 16 JAN 07:02 → 06:00 ET</span>
+          </div>
+          <div class="actions">
+            <button class="btn btn-ink">✓ Mark docket read</button>
+            <button class="btn">◷ Deliver daily at 06:00</button>
+            <button class="btn">‹ Yesterday’s edition</button>
+          </div>
+        </div>
+
+        <div class="numbers" aria-label="Since your last read">
+          <div><b class="num">7</b>DISPATCHES SINCE LAST READ</div>
+          <div><b class="num">4</b>FILED TO STORIES</div>
+          <div class="red"><b class="num">2</b>★ ON YOUR BEATS</div>
+          <div class="red"><b class="num">1</b>BACK ON THE WIRE</div>
+          <div><b class="num">0</b>BREAKING</div>
+          <div><b class="num">1</b>ON HOLD</div>
+        </div>
+
+        <div class="front">
+          <section aria-labelledby="lead">
+            <div class="sect">
+              TONIGHT ON YOUR BEAT <span class="right">★ SHOW · 48 HOURS</span>
+            </div>
+            <div class="lead-meta">
+              <span class="pri pri-routine">SCHEDULED</span>
+              <span class="slug">ATROPS-48H</span>
+              <span class="src">48H</span>
+              <span class="muted">SAT 24 JAN · 22:00 ET</span>
+            </div>
+            <h2 id="lead" class="lead-hl">
+              48 Hours reaches 38 years back for the murder of Deborah Atrops
+            </h2>
+            <div class="copy">
+              <p>
+                <span class="dl">ON THE DOCKET —</span> Tonight’s 48 Hours, “The Mother I Wish I
+                Knew,” opens a story no outlet has filed before: the 1988 murder of Deborah Atrops.
+                It goes on the wire as a single-source story.
+              </p>
+              <p>
+                If a second outlet follows inside 90 days, it breaks: the flash watch runs to
+                <b>Fri 24 Apr</b>. 48 Hours has followed once on record (JonBenét Ramsey, 8 days
+                behind 20/20), but has never led a convergence.
+              </p>
+            </div>
+
+            <div class="rule-top">
+              <div class="sect">
+                BACK ON THE WIRE <span class="right">★ PERSON · NICHOLAS ROSSI</span>
+              </div>
+              <div class="lead-meta">
+                <span class="pri pri-urgent">URGENT</span>
+                <span class="slug">ROSSI-2020</span>
+                <span class="src">2020</span>
+                <span class="muted">FRI 16 JAN · DSP-0243</span>
+              </div>
+              <h3 class="second-hl">Nicholas Rossi resurfaces on 20/20 after 13 months dark</h3>
+              <div class="copy">
+                <p>
+                  <span class="dl">REVIVAL —</span> 20/20’s “The Hunt for Mr. Right” put the Rossi
+                  fugitive case back on the air 399 days after Dateline’s “The Man of Many Faces.”
+                  The gap is past the 90-day window, so this counts as a revival, not a convergence,
+                  and the clock restarts. If Dateline comes back before <b>Thu 16 Apr</b>, the story
+                  breaks.
+                </p>
+              </div>
+            </div>
+          </section>
+
+          <section aria-labelledby="overnight">
+            <div class="sect" id="overnight">SINCE YOUR LAST READ <span class="right">7</span></div>
+            <ul class="tightlist">
+              <li>
+                <span class="when">FRI 23<br /><span class="src">DTL</span></span>
+                <span
+                  ><span class="hl">Dateline files on Death of Patricia Leigh Mills</span
+                  ><span class="muted"
+                    >“Secrets in the Ashes” · South Texas · first outlet</span
+                  ></span
+                >
+              </li>
+              <li>
+                <span class="when">FRI 23<br /><span class="src">2020</span></span>
+                <span
+                  ><span class="hl muted">20/20 airs “Her Last Note”</span
+                  ><span class="muted">RAW · no story filed · <a href="#">file it</a></span></span
+                >
+              </li>
+              <li>
+                <span class="when">THU 22<br /><span class="src">F48</span></span>
+                <span
+                  ><span class="hl muted">The First 48 airs “The Cool Mum”</span
+                  ><span class="muted">RAW · no story filed</span></span
+                >
+              </li>
+              <li>
+                <span class="when">SUN 18<br /><span class="src">SNP</span></span>
+                <span
+                  ><span class="hl muted">Snapped airs “Deborah Frazier”</span
+                  ><span class="muted">RAW · no story filed</span></span
+                >
+              </li>
+              <li>
+                <span class="when">SAT 17<br /><span class="src">48H</span></span>
+                <span
+                  ><span class="hl"
+                    ><span class="star">★</span> 48 Hours files on Death of Melissa Rocuba</span
+                  ><span class="muted">“Melissa Rocuba’s Final Moments”</span></span
+                >
+              </li>
+              <li>
+                <span class="when">FRI 16<br /><span class="src">2020</span></span>
+                <span
+                  ><span class="hl" style="color: var(--red)"
+                    ><span class="star">★</span> Back on the wire: Nicholas Rossi</span
+                  ><span class="muted">URGENT · see left</span></span
+                >
+              </li>
+              <li>
+                <span class="when">FRI 16<br /><span class="src">DTL</span></span>
+                <span
+                  ><span class="hl">Dateline files on Death of Joseph Hartsfield</span
+                  ><span class="muted"
+                    >“The Trouble with Sarah” · 2023 · Sarah Hartsfield, suspect</span
+                  ></span
+                >
+              </li>
+            </ul>
+
+            <div class="rule-top">
+              <div class="sect">BREAKING <span class="right">NONE THIS EDITION</span></div>
+              <p class="copy" style="margin: 0">
+                No story pulled a second outlet this week. The last bulletin was
+                <b>Murder of Leslie Preer</b> (Dateline after 20/20, 5 weeks behind), and its window
+                closed on 15 Jan.
+              </p>
+            </div>
+          </section>
+
+          <section aria-labelledby="sched">
+            <div class="tonight">
+              <div class="k">● TONIGHT · 22:00 ET</div>
+              <div class="t">48 Hours: “The Mother I Wish I Knew”</div>
+              <div class="s">Murder of Deborah Atrops · 1988 · ★ on your beat</div>
+            </div>
+
+            <div class="box" style="margin-bottom: 14px">
+              <div class="box-h hold">ON HOLD <span class="right">COPY DESK</span></div>
+              <div class="box-b" style="font-size: 12px">
+                <b style="text-transform: uppercase">★ Kristil Krug: one confirm from breaking.</b>
+                <div class="muted" style="margin-top: 3px">
+                  20/20’s “He’s Right Behind You” (26 Sep) is a machine link. Confirm it and the
+                  story converges: 48 Hours, 7 weeks behind.
+                </div>
+                <div style="margin-top: 8px">
+                  <button class="btn btn-sm btn-ink">Review link</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="sect" id="sched">
+              ON THE SCHEDULE <span class="right">NEXT 8 DAYS</span>
+            </div>
+            <div class="schedrow">
+              <b>SAT 24 JAN</b><span class="src">48H</span
+              ><span><span class="star">★</span> “The Mother I Wish I Knew”</span>
+            </div>
+            <div class="schedrow">
+              <b>SUN 25 JAN</b><span class="src">SNP</span><span>“Brookey Lee West”</span>
+            </div>
+            <div class="schedrow">
+              <b>THU 29 JAN</b><span class="src">F48</span><span>“Unfriendly Fire”</span>
+            </div>
+            <div class="schedrow">
+              <b>SUN 01 FEB</b><span class="src">SNP</span><span>“Samantha Rabon”</span>
+            </div>
+            <p class="muted" style="font-size: 11px; margin: 8px 0 0">
+              No Dateline or 20/20 listing published yet for Fri 30 Jan.
+            </p>
+          </section>
+        </div>
+
+        <section
+          aria-labelledby="beat-report"
+          style="margin-top: 22px; border-top: 2px solid var(--ink); padding-top: 12px"
+        >
+          <div class="sect" id="beat-report">
+            BEAT REPORT <span class="right">7 BEATS · <a href="beats.html">MANAGE ›</a></span>
+          </div>
+          <table class="beat-report">
+            <thead>
+              <tr>
+                <th>BEAT</th>
+                <th>SINCE LAST READ</th>
+                <th>LAST HIT</th>
+                <th>STATUS</th>
+                <th>NEXT UP</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="k">SHOW</span><br /><b>48 Hours</b></td>
+                <td class="hide-m">1 filed · Rocuba</td>
+                <td class="hide-m">SAT 17 JAN</td>
+                <td><span class="status st-active">ON AIR TONIGHT</span></td>
+                <td class="hide-m">22:00 · “The Mother I Wish I Knew”</td>
+              </tr>
+              <tr>
+                <td><span class="k">PERSON</span><br /><b>Nicholas Rossi</b></td>
+                <td class="hide-m"><span class="pri pri-urgent">URGENT</span> revival</td>
+                <td class="hide-m">FRI 16 JAN</td>
+                <td><span class="status st-urgent">REVIVED</span></td>
+                <td class="hide-m">Nothing scheduled · breaks if anyone follows by 16 Apr</td>
+              </tr>
+              <tr>
+                <td><span class="k">PLACE</span><br /><b>California</b></td>
+                <td class="hide-m">—</td>
+                <td class="hide-m">SAT 01 NOV · Han family murders</td>
+                <td><span class="status st-fading">COLD IN 6 DAYS</span></td>
+                <td class="hide-m">Nothing scheduled</td>
+              </tr>
+              <tr>
+                <td><span class="k">PLACE</span><br /><b>Massachusetts</b></td>
+                <td class="hide-m">—</td>
+                <td class="hide-m">SAT 06 DEC · Molly Bish</td>
+                <td><span class="status st-active">ACTIVE</span></td>
+                <td class="hide-m">Nothing scheduled</td>
+              </tr>
+              <tr>
+                <td><span class="k">KEYWORD</span><br /><b>“poison”</b></td>
+                <td class="hide-m">—</td>
+                <td class="hide-m">SAT 10 JAN · Hannah Pettey</td>
+                <td><span class="status st-active">ACTIVE</span></td>
+                <td class="hide-m">Nothing scheduled</td>
+              </tr>
+              <tr>
+                <td><span class="k">STORY</span><br /><b>Murder of Kristil Krug</b></td>
+                <td class="hide-m"><span class="pri pri-hold">HOLD</span></td>
+                <td class="hide-m">SAT 15 NOV · 48 Hours</td>
+                <td><span class="status st-active" style="background: var(--hi)">ON HOLD</span></td>
+                <td class="hide-m">Confirm the 20/20 link on the copy desk</td>
+              </tr>
+              <tr>
+                <td><span class="k">STORY</span><br /><b>Death of John O’Keefe</b></td>
+                <td class="hide-m">—</td>
+                <td class="hide-m">THU 19 JUN 25 · Dateline</td>
+                <td><span class="status st-cold">COLD · 219D</span></td>
+                <td class="hide-m">Nothing scheduled · a new airing would be back on the wire</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+
+        <footer class="foot">
+          <span>THE DOCKET · NO. 0024 · CRIMEWEB DISPATCH · MOCK-UP · REAL SEED DATA</span>
+          <span>NEXT EDITION SUN 25 JAN 06:00 ET</span>
+        </footer>
+      </main>
+    </div>
+
+    <nav class="bottom-keys" aria-label="Desk">
+      <a href="wire.html"><span>▤</span>WIRE</a>
+      <a href="docket.html" aria-current="page"><span>☰</span>DOCKET</a>
+      <a href="story.html"><span>◆</span>BREAKING</a>
+      <a href="beats.html"><span>★</span>BEATS</a>
+      <a href="#"><span>⌕</span>MORGUE</a>
+    </nav>
+
+    <script src="dispatch.js"></script>
+  </body>
+</html>

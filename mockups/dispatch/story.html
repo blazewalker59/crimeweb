@@ -1,0 +1,755 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>BULLETIN — Death of John O’Keefe — CrimeWeb Dispatch</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="dispatch.css" />
+    <style>
+      .layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 340px;
+        gap: 28px;
+        align-items: start;
+      }
+      .crumbs {
+        font-size: 11px;
+        letter-spacing: 0.12em;
+        color: var(--ink-3);
+        margin-bottom: 12px;
+      }
+      .crumbs a {
+        color: var(--ink-2);
+      }
+      .flashbar {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        background: var(--ink);
+        color: var(--paper);
+        padding: 8px 12px;
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+      }
+      .flashbar .pri-bulletin {
+        background: var(--paper);
+        color: var(--ink);
+        border-color: var(--paper);
+      }
+      .flashbar .right {
+        margin-left: auto;
+        color: #b9b2a2;
+        font-weight: 500;
+      }
+      .story-hl {
+        font: 900 78px/0.88 var(--cond);
+        font-stretch: 62%;
+        text-transform: uppercase;
+        margin: 16px 0 12px;
+        max-width: 17ch;
+      }
+      .story-hl em {
+        font-style: normal;
+        color: var(--red);
+      }
+      .hl-row {
+        display: flex;
+        gap: 20px;
+        align-items: flex-start;
+      }
+      .hl-row .stamp {
+        margin-top: 26px;
+        flex: none;
+        font-size: 34px;
+      }
+      .lede {
+        font-size: 15px;
+        line-height: 1.65;
+        color: var(--ink-2);
+        max-width: 72ch;
+        columns: 2;
+        column-gap: 28px;
+        column-rule: 1px solid var(--rule);
+        margin: 0 0 18px;
+      }
+      .lede .dl {
+        font-weight: 700;
+        color: var(--ink);
+      }
+      .facts {
+        display: grid;
+        grid-template-columns: repeat(5, auto);
+        justify-content: start;
+        gap: 0;
+        border: 1.5px solid var(--ink);
+        margin-bottom: 20px;
+      }
+      .facts div {
+        padding: 8px 14px;
+        border-right: 1px dashed var(--rule-strong);
+        font-size: 12px;
+      }
+      .facts div:last-child {
+        border-right: 0;
+      }
+      .facts small {
+        display: block;
+        font-size: 9px;
+        letter-spacing: 0.16em;
+        color: var(--ink-3);
+        font-weight: 700;
+      }
+      .relay {
+        display: flex;
+        align-items: stretch;
+        gap: 0;
+        margin: 6px 0 24px;
+        flex-wrap: wrap;
+      }
+      .leg {
+        border: 1.5px solid var(--ink);
+        padding: 8px 14px;
+        min-width: 180px;
+      }
+      .leg small {
+        display: block;
+        font-size: 9px;
+        font-weight: 700;
+        letter-spacing: 0.16em;
+        color: var(--ink-3);
+      }
+      .leg b {
+        font: 900 26px/1 var(--cond);
+        font-stretch: 70%;
+        text-transform: uppercase;
+      }
+      .leg.lead {
+        background: var(--ink);
+        color: var(--paper);
+      }
+      .leg.lead small {
+        color: #ff8a8a;
+      }
+      .leg.ghost {
+        border-style: dashed;
+        color: var(--ink-3);
+      }
+      .arrow {
+        display: flex;
+        align-items: center;
+        padding: 0 10px;
+        font-weight: 700;
+        font-size: 12px;
+        color: var(--red);
+        white-space: nowrap;
+      }
+      .lanes-wrap {
+        border: 1.5px solid var(--ink);
+        padding: 30px 14px 10px;
+        margin-bottom: 24px;
+        background: rgba(255, 255, 255, 0.3);
+      }
+      .lane-name.ghost {
+        color: var(--ink-3);
+        font-weight: 500;
+      }
+      .lane-row.ghost::before {
+        border-top-style: dashed;
+        border-color: var(--rule);
+      }
+      .now {
+        position: absolute;
+        top: -26px;
+        bottom: 0;
+        border-left: 2px solid var(--red);
+        z-index: 2;
+      }
+      .now span {
+        position: absolute;
+        top: 0;
+        left: 4px;
+        background: var(--red);
+        color: #fff;
+        font-size: 9px;
+        padding: 1px 4px;
+        letter-spacing: 0.1em;
+        white-space: nowrap;
+      }
+      .watch {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        border: 1.5px dashed var(--red);
+        border-left: 0;
+        background: repeating-linear-gradient(
+          90deg,
+          rgba(184, 18, 28, 0.06) 0 1px,
+          transparent 1px 7px
+        );
+      }
+      .watch span {
+        position: absolute;
+        bottom: 4px;
+        right: 6px;
+        color: var(--red);
+        font-size: 9px;
+        letter-spacing: 0.12em;
+        white-space: nowrap;
+      }
+      .legend {
+        display: flex;
+        gap: 18px;
+        font-size: 10px;
+        color: var(--ink-3);
+        letter-spacing: 0.06em;
+        margin-top: 10px;
+      }
+      .beatbtn {
+        display: flex;
+        width: 100%;
+        align-items: center;
+        gap: 8px;
+        border: 1.5px solid var(--ink);
+        background: var(--paper);
+        padding: 8px 10px;
+        font: 600 12px/1.2 var(--mono);
+        text-align: left;
+        cursor: pointer;
+        margin-bottom: 6px;
+        color: var(--ink);
+      }
+      .beatbtn small {
+        font-size: 9px;
+        letter-spacing: 0.14em;
+        color: var(--ink-3);
+        width: 58px;
+        flex: none;
+      }
+      .beatbtn [data-label] {
+        margin-left: auto;
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        white-space: nowrap;
+      }
+      .beatbtn[aria-pressed="true"] {
+        background: var(--red);
+        border-color: var(--red);
+        color: #fff;
+      }
+      .beatbtn[aria-pressed="true"] small {
+        color: #ffd9d6;
+      }
+      .alert-level {
+        display: flex;
+        margin-top: 8px;
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+      }
+      .alert-level span {
+        flex: 1;
+        text-align: center;
+        border: 1.5px solid var(--ink);
+        padding: 5px 0;
+        margin-left: -1.5px;
+      }
+      .alert-level span.on {
+        background: var(--ink);
+        color: var(--paper);
+      }
+      .watchrow {
+        display: grid;
+        grid-template-columns: 18px 1fr;
+        gap: 8px;
+        font-size: 12px;
+        padding: 6px 0;
+        border-bottom: 1px dashed var(--rule);
+      }
+      .watchrow:last-child {
+        border-bottom: 0;
+      }
+      .cb {
+        width: 16px;
+        height: 16px;
+        border: 1.5px solid var(--ink);
+        margin-top: 1px;
+        display: grid;
+        place-items: center;
+        font-size: 11px;
+        font-weight: 700;
+      }
+      .cb.on {
+        background: var(--ink);
+        color: var(--paper);
+      }
+      .countdown {
+        font: 900 64px/0.9 var(--cond);
+        font-stretch: 66%;
+        color: var(--red);
+      }
+      @media (max-width: 1100px) {
+        .layout {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .lede {
+          columns: 1;
+        }
+      }
+      @media (max-width: 760px) {
+        .story-hl {
+          font-size: 50px;
+        }
+        .hl-row {
+          flex-direction: column;
+          gap: 0;
+        }
+        .hl-row .stamp {
+          margin-top: 0;
+          font-size: 24px;
+        }
+        .facts {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="masthead">
+      <div class="masthead-inner">
+        <a class="brand" href="wire.html" aria-label="CrimeWeb Dispatch — the wire">
+          <span class="brand-mark">CrimeWeb<b>Dispatch</b></span>
+          <span class="brand-sub">TRUE CRIME WIRE SERVICE</span>
+        </a>
+        <div class="clock">
+          <span class="live" style="color: var(--hi)">REPLAY</span>
+          <span
+            ><time data-clock="2025-06-19T22:05:12">THU 19 JUN 2025 22:05:12</time>
+            <span class="tz-long">ET</span></span
+          >
+          <span class="desk-id">DESK 01 · 7 BEATS</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="replay" role="status">
+      <div class="replay-inner">
+        <span>◀◀ REPLAY · THE WIRE AS IT STOOD THU 19 JUN 2025, 22:05 ET</span>
+        <span style="font-weight: 500">Nothing after this moment is shown.</span>
+        <a href="wire.html">RETURN TO LIVE ▶</a>
+      </div>
+    </div>
+
+    <div class="ticker" role="marquee" aria-label="Wire ticker">
+      <span class="ticker-label">ON THE WIRE</span>
+      <div class="ticker-track">
+        <span
+          ><b>BULLETIN</b>OKEEFE-DTL · DATELINE JOINS 20/20 ON DEATH OF JOHN O’KEEFE — 1 DAY
+          BEHIND</span
+        >
+        <span
+          ><b>URGENT</b>OKEEFE-2020 · BACK ON THE WIRE: KAREN READ CASE RESURFACES ON 20/20 AFTER 8
+          MONTHS QUIET</span
+        >
+        <span><b>FLASH WATCH</b>OKEEFE · A THIRD OUTLET BEFORE WED 17 SEP FIRES A FLASH</span>
+        <span
+          ><b>BULLETIN</b>OKEEFE-DTL · DATELINE JOINS 20/20 ON DEATH OF JOHN O’KEEFE — 1 DAY
+          BEHIND</span
+        >
+        <span
+          ><b>URGENT</b>OKEEFE-2020 · BACK ON THE WIRE: KAREN READ CASE RESURFACES ON 20/20 AFTER 8
+          MONTHS QUIET</span
+        >
+        <span><b>FLASH WATCH</b>OKEEFE · A THIRD OUTLET BEFORE WED 17 SEP FIRES A FLASH</span>
+      </div>
+    </div>
+
+    <nav class="keys" aria-label="Desk">
+      <div class="keys-inner">
+        <a class="key" href="wire.html"><kbd>1</kbd>WIRE</a>
+        <a class="key" href="docket.html"><kbd>2</kbd>DOCKET</a>
+        <a class="key" href="story.html" aria-current="page"
+          ><kbd>3</kbd>BREAKING <span class="count">1</span></a
+        >
+        <a class="key" href="story.html"><kbd>4</kbd>STORIES</a>
+        <a class="key" href="beats.html"><kbd>5</kbd>BEATS</a>
+        <a class="key" href="#" aria-disabled="true"><kbd>6</kbd>MORGUE</a>
+        <a class="key" href="#" aria-disabled="true"><kbd>7</kbd>COPY DESK</a>
+        <div class="keys-right">
+          <label class="cmd"
+            ><b>&gt;</b> <span>search the morgue: case, name, place, show</span
+            ><span class="cursor" aria-hidden="true"></span
+          ></label>
+        </div>
+      </div>
+    </nav>
+
+    <div class="feed">
+      <main class="page">
+        <div class="crumbs">
+          <a href="#">STORIES</a> › <a href="#">MASSACHUSETTS</a> › STORY FILE <b>OKEEFE</b> ·
+          OPENED 18 OCT 2024
+        </div>
+
+        <div class="layout">
+          <article aria-labelledby="hl">
+            <div class="flashbar">
+              <span class="pri pri-bulletin">BULLETIN</span>
+              <span>DSP-0168 · OKEEFE-DTL · THU 19 JUN 2025 21:00 ET</span>
+              <span class="right">STORY IS BREAKING · 2 OUTLETS IN 24 HOURS</span>
+            </div>
+
+            <div class="hl-row">
+              <h1 id="hl" class="story-hl">
+                Dateline joins 20/20 on the death of John O’Keefe — <em>1 day behind</em>
+              </h1>
+              <span class="stamp" aria-hidden="true">Breaking</span>
+            </div>
+
+            <p class="lede">
+              <span class="dl">CANTON, MASS. —</span> The Karen Read case is back on the wire, and
+              two outlets are on it. ABC’s 20/20 brought it back Wednesday night with “Karen Read:
+              The Verdict.” NBC’s Dateline followed 24 hours later with “Center of the Storm.”
+              Dateline had the story first, on Oct. 18, 2024, with “The Night of the Nor’easter.”
+              Then the wire went quiet for 8 months. This second wave stays open until Sept. 17. If
+              a third outlet files before then, it goes out as a FLASH.
+            </p>
+
+            <div class="facts" aria-label="Story facts">
+              <div><small>CASE</small>Death of John O’Keefe</div>
+              <div><small>WHERE · WHEN</small>Canton, Massachusetts · 2022</div>
+              <div><small>VICTIM</small>John O’Keefe</div>
+              <div><small>SUSPECT</small>Karen Read</div>
+              <div><small>ON FILE</small>3 dispatches · 2 outlets · 2 waves</div>
+            </div>
+
+            <div
+              class="sect"
+              style="
+                font-size: 11px;
+                font-weight: 700;
+                letter-spacing: 0.2em;
+                border-bottom: 1px solid var(--ink);
+                padding-bottom: 4px;
+                margin-bottom: 10px;
+              "
+            >
+              THE RELAY · WAVE 2
+            </div>
+            <div class="relay" aria-label="Order of coverage in wave 2">
+              <div class="leg lead">
+                <small>FIRST ON THE WIRE</small><b>20/20</b>
+                <div style="font-size: 11px">WED 18 JUN · “Karen Read: The Verdict”</div>
+              </div>
+              <div class="arrow">+1 DAY →</div>
+              <div class="leg">
+                <small>FOLLOWED</small><b>Dateline</b>
+                <div style="font-size: 11px">THU 19 JUN · “Center of the Storm”</div>
+              </div>
+              <div class="arrow" style="color: var(--ink-3)">→ ?</div>
+              <div class="leg ghost">
+                <small>FLASH IF FILED BY 17 SEP</small><b>3rd outlet</b>
+                <div style="font-size: 11px">48 Hours · Snapped · The First 48</div>
+              </div>
+            </div>
+
+            <div class="lanes-wrap" aria-label="Coverage lanes, October 2024 to September 2025">
+              <div class="lanes">
+                <div>
+                  <div class="lane-name">20/20</div>
+                  <div class="lane-name">DATELINE</div>
+                  <div class="lane-name ghost">48 HOURS</div>
+                  <div class="lane-name ghost">SNAPPED</div>
+                  <div class="lane-name ghost">FIRST 48</div>
+                </div>
+                <div class="lane-track">
+                  <div class="band" style="left: 4.3%; width: 1%">
+                    <span class="band-label">WAVE 1</span>
+                  </div>
+                  <div class="band conv" style="left: 71.1%; width: 1.2%">
+                    <span
+                      class="band-label"
+                      style="color: var(--red); left: auto; right: calc(100% + 6px)"
+                      >WAVE 2 · CONVERGED</span
+                    >
+                  </div>
+                  <div class="watch" style="left: 72.3%; width: 24.1%">
+                    <span>FLASH WATCH → WED 17 SEP</span>
+                  </div>
+                  <div class="now" style="left: 71.7%"><span>NOW · REPLAY</span></div>
+                  <div class="lane-row">
+                    <span
+                      class="mark red"
+                      style="left: 71.4%"
+                      title="20/20 · 18 Jun 2025 · Karen Read: The Verdict"
+                    ></span>
+                  </div>
+                  <div class="lane-row">
+                    <span
+                      class="mark"
+                      style="left: 4.7%"
+                      title="Dateline · 18 Oct 2024 · The Night of the Nor'easter"
+                    ></span>
+                    <span
+                      class="mark red"
+                      style="left: 72%"
+                      title="Dateline · 19 Jun 2025 · Center of the Storm"
+                    ></span>
+                  </div>
+                  <div class="lane-row ghost"></div>
+                  <div class="lane-row ghost"></div>
+                  <div class="lane-row ghost"></div>
+                </div>
+                <div class="axis">
+                  <span>OCT 24</span><span>JAN 25</span><span>APR 25</span><span>JUL 25</span
+                  ><span>SEP 25</span>
+                </div>
+              </div>
+              <div class="legend">
+                <span>◆ DISPATCH</span>
+                <span style="color: var(--red)">◆ CONVERGING DISPATCH</span>
+                <span>▥ WAVE (NO GAP OVER 90 DAYS)</span>
+                <span style="color: var(--red)">┆ FLASH WATCH WINDOW</span>
+              </div>
+            </div>
+
+            <div
+              class="sect"
+              style="
+                font-size: 11px;
+                font-weight: 700;
+                letter-spacing: 0.2em;
+                border-bottom: 1px solid var(--ink);
+                padding-bottom: 4px;
+                margin-bottom: 0;
+                display: flex;
+              "
+            >
+              WIRE LOG
+              <span
+                style="
+                  margin-left: auto;
+                  color: var(--ink-3);
+                  font-weight: 500;
+                  letter-spacing: 0.06em;
+                "
+                >3 DISPATCHES · NEWEST FIRST</span
+              >
+            </div>
+            <table class="wire" style="border-top: 0">
+              <tbody>
+                <tr class="daybreak">
+                  <td colspan="6">WAVE 2 · 18–19 JUN 2025 · CONVERGED · REVIVAL AFTER 8 MONTHS</td>
+                </tr>
+                <tr>
+                  <td class="c-seq">DSP-0168</td>
+                  <td class="c-date">19 JUN</td>
+                  <td class="c-pri"><span class="pri pri-bulletin">BULLETIN</span></td>
+                  <td class="c-src"><span class="src">DTL</span></td>
+                  <td class="c-copy">
+                    <span class="hl"
+                      >Dateline joins 20/20 on Death of John O’Keefe — 1 day behind</span
+                    ><span class="sub">“Center of the Storm”</span>
+                  </td>
+                  <td class="c-age">TONIGHT</td>
+                </tr>
+                <tr>
+                  <td class="c-seq">DSP-0167</td>
+                  <td class="c-date">18 JUN</td>
+                  <td class="c-pri"><span class="pri pri-urgent">URGENT</span></td>
+                  <td class="c-src"><span class="src">2020</span></td>
+                  <td class="c-copy">
+                    <span class="hl"
+                      >Back on the wire: Death of John O’Keefe resurfaces on 20/20 after 8 months
+                      quiet</span
+                    ><span class="sub">“Karen Read: The Verdict”</span>
+                  </td>
+                  <td class="c-age">1D AGO</td>
+                </tr>
+                <tr class="daybreak">
+                  <td colspan="6">WAVE 1 · 18 OCT 2024 · SINGLE OUTLET</td>
+                </tr>
+                <tr>
+                  <td class="c-seq">DSP-0046</td>
+                  <td class="c-date">18 OCT 24</td>
+                  <td class="c-pri"><span class="pri pri-routine">ROUTINE</span></td>
+                  <td class="c-src"><span class="src">DTL</span></td>
+                  <td class="c-copy">
+                    <span class="hl"
+                      >Dateline files on Death of John O’Keefe: “The Night of the Nor’easter”</span
+                    ><span class="sub">Story file opened.</span>
+                  </td>
+                  <td class="c-age">8MO AGO</td>
+                </tr>
+              </tbody>
+            </table>
+          </article>
+
+          <aside aria-label="Story desk">
+            <div class="box">
+              <div class="box-h red">FLASH WATCH <span class="right">WAVE 2</span></div>
+              <div class="box-b">
+                <div class="countdown num">90 DAYS</div>
+                <div style="font-size: 12px; margin-top: 6px">
+                  Until <b>WED 17 SEP 2025</b>, the wave stays open. A third outlet before then goes
+                  out as a <span class="pri pri-flash" style="min-width: 0">FLASH</span>.
+                </div>
+                <div class="muted" style="font-size: 11px; margin-top: 6px">
+                  Not yet filed: 48 Hours · Snapped · The First 48
+                </div>
+              </div>
+            </div>
+
+            <div class="box">
+              <div class="box-h">PUT IT ON YOUR BEAT</div>
+              <div class="box-b">
+                <button
+                  class="beatbtn"
+                  aria-pressed="true"
+                  data-beat-toggle
+                  data-on="★ ON BEAT"
+                  data-off="+ ADD"
+                >
+                  <small>STORY</small>Death of John O’Keefe<span data-label>★ ON BEAT</span>
+                </button>
+                <button
+                  class="beatbtn"
+                  aria-pressed="false"
+                  data-beat-toggle
+                  data-on="★ ON BEAT"
+                  data-off="+ ADD"
+                >
+                  <small>PERSON</small>Karen Read<span data-label>+ ADD</span>
+                </button>
+                <button
+                  class="beatbtn"
+                  aria-pressed="false"
+                  data-beat-toggle
+                  data-on="★ ON BEAT"
+                  data-off="+ ADD"
+                >
+                  <small>PERSON</small>John O’Keefe<span data-label>+ ADD</span>
+                </button>
+                <button
+                  class="beatbtn"
+                  aria-pressed="true"
+                  data-beat-toggle
+                  data-on="★ ON BEAT"
+                  data-off="+ ADD"
+                >
+                  <small>PLACE</small>Massachusetts<span data-label>★ ON BEAT</span>
+                </button>
+                <button
+                  class="beatbtn"
+                  aria-pressed="false"
+                  data-beat-toggle
+                  data-on="★ ON BEAT"
+                  data-off="+ ADD"
+                >
+                  <small>PLACE</small>Canton, Mass.<span data-label>+ ADD</span>
+                </button>
+                <div
+                  style="
+                    font-size: 10px;
+                    letter-spacing: 0.14em;
+                    color: var(--ink-3);
+                    margin-top: 10px;
+                    font-weight: 700;
+                  "
+                >
+                  ALERT ME ON THIS STORY
+                </div>
+                <div class="alert-level">
+                  <span>FLASH</span><span class="on">BULLETIN +</span><span>EVERYTHING</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="box">
+              <div class="box-h">YOUR VIEWING <span class="right">PRIVATE</span></div>
+              <div class="box-b">
+                <div class="watchrow">
+                  <span class="cb"></span
+                  ><span
+                    ><b>DTL</b> · 19 JUN · “Center of the Storm” <span class="new">NEW</span></span
+                  >
+                </div>
+                <div class="watchrow">
+                  <span class="cb on">✓</span
+                  ><span><b>2020</b> · 18 JUN · “Karen Read: The Verdict”</span>
+                </div>
+                <div class="watchrow">
+                  <span class="cb on">✓</span
+                  ><span><b>DTL</b> · 18 OCT 24 · “The Night of the Nor’easter”</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="box">
+              <div class="box-h">
+                WHO GETS THERE FIRST <span class="right">AS OF 19 JUN 25</span>
+              </div>
+              <div class="box-b">
+                <table class="ledger">
+                  <thead>
+                    <tr>
+                      <th>OUTLET</th>
+                      <th>LED</th>
+                      <th>FOLLOWED</th>
+                      <th>TYP. LAG</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><b>20/20</b></td>
+                      <td>5</td>
+                      <td>0</td>
+                      <td>—</td>
+                    </tr>
+                    <tr>
+                      <td><b>Dateline</b></td>
+                      <td>2</td>
+                      <td>2</td>
+                      <td>11 D</td>
+                    </tr>
+                    <tr>
+                      <td><b>48 Hours</b></td>
+                      <td>0</td>
+                      <td>1</td>
+                      <td>8 D</td>
+                    </tr>
+                  </tbody>
+                </table>
+                <div class="muted" style="font-size: 11px; margin-top: 6px">
+                  20/20 has led every convergence on record. Tonight it led again.
+                </div>
+              </div>
+            </div>
+          </aside>
+        </div>
+
+        <footer class="foot">
+          <span>STORY FILE OKEEFE · CRIMEWEB DISPATCH · MOCK-UP · REAL SEED DATA</span>
+          <span>EPISODE DATA: TMDB</span>
+        </footer>
+      </main>
+    </div>
+
+    <nav class="bottom-keys" aria-label="Desk">
+      <a href="wire.html"><span>▤</span>WIRE</a>
+      <a href="docket.html"><span>☰</span>DOCKET</a>
+      <a href="story.html" aria-current="page"><span>◆</span>BREAKING</a>
+      <a href="beats.html"><span>★</span>BEATS</a>
+      <a href="#"><span>⌕</span>MORGUE</a>
+    </nav>
+
+    <script src="dispatch.js"></script>
+  </body>
+</html>
