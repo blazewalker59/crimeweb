@@ -6,6 +6,8 @@ import { useEffect } from "react";
 import appCss from "../styles.css?url";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
+import { TabBar } from "@/components/layout/TabBar";
+import { getViewer } from "@/server/stories";
 
 // Register service worker for PWA
 function useServiceWorker() {
@@ -20,17 +22,14 @@ function useServiceWorker() {
 
 function NotFoundComponent() {
   return (
-    <div className="min-h-[60vh] flex flex-col items-center justify-center px-4">
-      <h1 className="text-6xl font-bold text-blood mb-4">404</h1>
-      <h2 className="text-2xl font-semibold text-chalk mb-2">Page Not Found</h2>
-      <p className="text-chalk-muted mb-8 text-center max-w-md">
-        The page you're looking for doesn't exist or has been moved.
+    <div className="mx-auto flex min-h-[60vh] max-w-xl flex-col items-start justify-center px-[18px] sm:px-10">
+      <div className="label label-crimson">404 · Missing reel</div>
+      <h1 className="display mt-3 text-5xl sm:text-7xl">Nothing on this reel.</h1>
+      <p className="narrator mt-4 text-lg">
+        The page isn't here. Maybe it never was; maybe it was cut.
       </p>
-      <Link
-        to="/"
-        className="px-6 py-3 bg-blood hover:bg-blood-light text-chalk rounded-lg transition-colors"
-      >
-        Go Home
+      <Link to="/" className="btn btn-sodium mt-8">
+        Back to Now Following
       </Link>
     </div>
   );
@@ -47,17 +46,17 @@ export const Route = createRootRoute({
         content: "width=device-width, initial-scale=1, viewport-fit=cover",
       },
       {
-        title: "CrimeWeb - Latest True Crime Episodes",
+        title: "CrimeWeb — every case is a story",
       },
       {
         name: "description",
         content:
-          "Latest episodes from Dateline, 20/20, 48 Hours, Forensic Files and more true crime shows.",
+          "True crime, followed as a story: every telling of a case in story order, with a spoiler shield for the parts you haven't seen.",
       },
       // PWA meta tags
       {
         name: "theme-color",
-        content: "#000000",
+        content: "#0b0a09",
       },
       {
         name: "apple-mobile-web-app-capable",
@@ -97,6 +96,10 @@ export const Route = createRootRoute({
     ],
   }),
 
+  // Who is reading and their shield setting, for the header. Cached briefly:
+  // anything that changes it calls router.invalidate().
+  loader: async () => ({ viewer: await getViewer() }),
+  staleTime: 60_000,
   component: RootComponent,
   notFoundComponent: NotFoundComponent,
 });
@@ -112,16 +115,26 @@ function RootComponent() {
 function RootDocument({ children }: { children: React.ReactNode }) {
   // Register service worker for PWA support
   useServiceWorker();
+  const { viewer } = Route.useLoaderData();
 
   return (
     <html lang="en" className="dark">
       <head>
         <HeadContent />
       </head>
-      <body className="min-h-screen bg-crime-black text-chalk flex flex-col">
-        <Header />
-        <main className="flex-1">{children}</main>
+      <body className="flex min-h-screen flex-col">
+        <a
+          href="#main"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[200] focus:bg-sodium focus:px-3 focus:py-2 focus:text-ink"
+        >
+          Skip to content
+        </a>
+        <Header viewer={viewer} />
+        <main id="main" className="flex-1">
+          {children}
+        </main>
         <Footer />
+        {viewer && <TabBar />}
 
         {/* Dev tools only in development */}
         {import.meta.env.DEV && (

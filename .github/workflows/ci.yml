@@ -52,7 +52,7 @@ name: CI/CD
 #
 # Deliberate divergence from tome:
 # - tome shards `test` three ways because its runners are the bottleneck. This
-#   suite is 53 tests in ~0.5s, so sharding would triple runner startup to
+#   suite is ~50 tests in under a second, so sharding would triple runner startup to
 #   parallelise nothing. Revisit if the suite grows past ~30s.
 on:
   push:

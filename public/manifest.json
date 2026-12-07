@@ -1,7 +1,7 @@
 {
   "short_name": "CrimeWeb",
-  "name": "CrimeWeb - True Crime Episodes",
-  "description": "Track and discover episodes from Dateline, 20/20, and other true crime shows",
+  "name": "CrimeWeb — every case is a story",
+  "description": "True crime, followed as a story: every telling of a case in story order, with a spoiler shield for the parts you haven’t seen.",
   "icons": [
     {
       "src": "favicon.svg",
@@ -25,8 +25,8 @@
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "theme_color": "#0f172a",
-  "background_color": "#0f172a",
+  "theme_color": "#0b0a09",
+  "background_color": "#0b0a09",
   "orientation": "portrait-primary",
   "categories": ["entertainment", "news"]
 }

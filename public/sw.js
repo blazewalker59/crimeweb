@@ -1,6 +1,6 @@
 /// <reference lib="webworker" />
 
-const CACHE_NAME = "crimeweb-v1";
+const CACHE_NAME = "crimeweb-v2";
 const OFFLINE_URL = "/";
 
 // Assets to cache immediately on install

@@ -82,6 +82,23 @@ export const sources = sqliteTable("sources", {
   // Curated seed sources are a permanent floor; discovery never drops them.
   isCurated: integer("is_curated", { mode: "boolean" }).notNull().default(false),
   createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+
+  // How this Source's Media Items map onto Cases (ADR-0005). `episode`: each
+  // item is its own Case candidate (Dateline, Forensic Files, anthologies,
+  // the films bucket). `season`: one Case per season (Wild Crime). `series`:
+  // one Case across every episode (Making a Murderer, The Jinx).
+  caseScope: text("case_scope", { enum: ["episode", "season", "series"] })
+    .notNull()
+    .default("episode"),
+  // The series overview — the best single description of a docuseries' Case,
+  // read by series- and season-scope extraction. Null for the films bucket.
+  overview: text("overview"),
+  // TMDb's own status ("Returning Series", "Ended", "Canceled"). An ended
+  // Source is re-walked rarely rather than daily.
+  tmdbStatus: text("tmdb_status"),
+  // Last COMPLETE refresh walk. Refresh visits least-recently-refreshed first
+  // under a per-run TMDb budget, so an interrupted backfill resumes here.
+  refreshedAt: integer("refreshed_at", { mode: "timestamp" }),
 });
 
 export const mediaItems = sqliteTable(
@@ -285,6 +302,11 @@ export const userMediaState = sqliteTable(
   (t) => [primaryKey({ columns: [t.userId, t.mediaItemId] })],
 );
 
+/**
+ * Following a Story (ADR-0006). The table predates the Story model; the two
+ * columns below were added in 0002 and are nullable so the migration stays
+ * additive.
+ */
 export const watchlist = sqliteTable(
   "watchlist",
   {
@@ -295,6 +317,21 @@ export const watchlist = sqliteTable(
       .notNull()
       .references(() => cases.id, { onDelete: "cascade" }),
     addedAt: integer("added_at", { mode: "timestamp" }).notNull(),
+    // When the follower last opened the Story; a telling released after this
+    // is a "new chapter". Null until the first visit after following.
+    lastSeenAt: integer("last_seen_at", { mode: "timestamp" }),
+    // Per-story override of the user's shield setting. Null inherits it.
+    spoilerShield: integer("spoiler_shield", { mode: "boolean" }),
   },
   (t) => [primaryKey({ columns: [t.userId, t.caseId] })],
 );
+
+/** Per-user preferences. A missing row means every default applies. */
+export const userSettings = sqliteTable("user_settings", {
+  userId: text("user_id")
+    .primaryKey()
+    .references(() => user.id, { onDelete: "cascade" }),
+  // The spoiler shield is up unless the reader takes it down.
+  spoilerShield: integer("spoiler_shield", { mode: "boolean" }).notNull().default(true),
+  updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
+});

@@ -15,6 +15,20 @@
       "when": 1786579921121,
       "tag": "0001_fts",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1796613066838,
+      "tag": "0002_source_case_scope",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1796614445259,
+      "tag": "0003_following",
+      "breakpoints": true
     }
   ]
 }

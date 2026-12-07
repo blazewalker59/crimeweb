@@ -1,115 +1,543 @@
 @import "tailwindcss";
 
-/* Crime Scene Theme - Dark blacks, white, blood red */
+/*
+ * Self-hosted, OFL-licensed fonts (ADR-0005). Bundled at build time from
+ * @fontsource — no runtime dependency on Google Fonts or any CDN. Each file
+ * carries unicode-range subsets, so a browser fetches only what it renders.
+ *   Bodoni Moda  — Didot-style title cards (optical-size axis)
+ *   Oswald       — condensed caps for labels and navigation
+ *   Source Serif — the narrator's italic
+ */
+@import "@fontsource-variable/bodoni-moda/opsz.css";
+@import "@fontsource-variable/oswald/wght.css";
+@import "@fontsource-variable/source-serif-4/wght.css";
+@import "@fontsource-variable/source-serif-4/wght-italic.css";
+
+/*
+ * CrimeWeb noir: ink, bone, sodium-amber for progress, crimson for "broke
+ * wide" and anything new. bone-3 is lifted from the mock-ups' #7a7266 to
+ * clear 4.5:1 on ink for small text; bone-4 is for decoration only.
+ */
 @theme {
-  /* True black backgrounds */
-  --color-crime-black: #000000;
-  --color-crime-dark: #0a0a0a;
-  --color-crime-surface: #111111;
-  --color-crime-elevated: #1a1a1a;
+  --color-ink: #0b0a09;
+  --color-ink-2: #12100e;
+  --color-ink-3: #1b1815;
+  --color-line: rgb(236 228 212 / 0.1);
+  --color-line-2: rgb(236 228 212 / 0.18);
+  --color-bone: #ece4d4;
+  --color-bone-2: #bdb3a1;
+  --color-bone-3: #8f8679;
+  --color-bone-4: #4d473f;
+  --color-sodium: #e3a23b;
+  --color-sodium-2: #f2c27a;
+  --color-crimson: #c0392b;
+  --color-crimson-2: #e8645a;
 
-  /* Blood red accents */
-  --color-blood: #b91c1c;
-  --color-blood-dark: #7f1d1d;
-  --color-blood-light: #dc2626;
-  --color-blood-glow: #ef4444;
-
-  /* Evidence tape yellow */
-  --color-tape: #eab308;
-
-  /* Chalk outline white */
-  --color-chalk: #ffffff;
-  --color-chalk-muted: #a3a3a3;
-  --color-chalk-dim: #525252;
+  --font-display: "Bodoni Moda Variable", "Didot", "Bodoni 72", Georgia, serif;
+  --font-serif: "Source Serif 4 Variable", "Iowan Old Style", Charter, Georgia, serif;
+  --font-label: "Oswald Variable", "Avenir Next Condensed", "Arial Narrow", sans-serif;
+  --font-sans:
+    "Avenir Next", Avenir, "Helvetica Neue", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
-/* Base styles */
-body {
-  @apply bg-crime-black text-chalk antialiased;
-  font-family:
-    system-ui,
-    -apple-system,
-    BlinkMacSystemFont,
-    "Segoe UI",
-    Roboto,
-    sans-serif;
-  margin: 0;
+/* ── Base ─────────────────────────────────────────────────────────────── */
+/*
+ * Base rules live in @layer base so component classes (.btn on an <a>) and
+ * utilities can override them — an unlayered `a { color: inherit }` would beat
+ * every layered rule and blank out linked buttons.
+ */
+@layer base {
+  html {
+    background: var(--color-ink);
+    color-scheme: dark;
+  }
+
+  body {
+    @apply bg-ink text-bone antialiased;
+    font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: 1.5;
+    margin: 0;
+    position: relative;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  *:focus-visible {
+    outline: 2px solid var(--color-sodium);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: var(--color-sodium);
+    color: var(--color-ink);
+  }
 }
 
-/* Focus styles - blood red glow */
-*:focus-visible {
-  @apply outline-2 outline-offset-2 outline-blood-light;
+/*
+ * Film grain and a soft vignette over everything. Static — nothing animates —
+ * a small tile so the noise rasterises once, and no blend mode, which would
+ * force the whole page onto its own compositing layer.
+ */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 100;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 160px 160px;
+  opacity: 0.045;
+}
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 99;
+  background: linear-gradient(
+    90deg,
+    rgb(0 0 0 / 0.3),
+    transparent 10%,
+    transparent 90%,
+    rgb(0 0 0 / 0.3)
+  );
 }
 
-/* Custom scrollbar - minimal, dark */
+@media (prefers-contrast: more) {
+  body::before,
+  body::after {
+    display: none;
+  }
+  :root {
+    --color-bone-2: #d6cdbd;
+    --color-bone-3: #b3a999;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
-
 ::-webkit-scrollbar-track {
-  background: #0a0a0a;
+  background: var(--color-ink);
 }
-
 ::-webkit-scrollbar-thumb {
-  background: #333333;
+  background: var(--color-ink-3);
   border-radius: 3px;
 }
 
-::-webkit-scrollbar-thumb:hover {
-  background: #b91c1c;
+/* ── Type ─────────────────────────────────────────────────────────────── */
+@layer components {
+  .label {
+    font-family: var(--font-label);
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--color-bone-3);
+  }
+  .label-sodium {
+    color: var(--color-sodium);
+  }
+  .label-crimson {
+    color: var(--color-crimson-2);
+  }
+  .display {
+    font-family: var(--font-display);
+    font-weight: 400;
+    letter-spacing: -0.01em;
+    line-height: 0.98;
+    margin: 0;
+    font-optical-sizing: auto;
+  }
+  .narrator {
+    font-family: var(--font-serif);
+    font-style: italic;
+    color: var(--color-bone-2);
+  }
+  .src {
+    font-family: var(--font-label);
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    font-size: 11px;
+    color: var(--color-bone-2);
+  }
+
+  /* ── Buttons, pills, tags ───────────────────────────────────────────── */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    font-family: var(--font-label);
+    text-transform: uppercase;
+    letter-spacing: 0.16em;
+    font-size: 12px;
+    font-weight: 500;
+    padding: 12px 18px;
+    min-height: 44px;
+    border-radius: 2px;
+    border: 1px solid var(--color-line-2);
+    color: var(--color-bone);
+    background: rgb(236 228 212 / 0.04);
+    cursor: pointer;
+    transition:
+      background-color 0.15s,
+      border-color 0.15s;
+    white-space: nowrap;
+  }
+  .btn:hover {
+    background: rgb(236 228 212 / 0.09);
+  }
+  .btn:disabled {
+    opacity: 0.5;
+    cursor: progress;
+  }
+  .btn-primary {
+    background: var(--color-bone);
+    color: var(--color-ink);
+    border-color: var(--color-bone);
+  }
+  .btn-primary:hover {
+    background: #fff;
+  }
+  .btn-sodium {
+    background: var(--color-sodium);
+    color: #1a1006;
+    border-color: var(--color-sodium);
+  }
+  .btn-sodium:hover {
+    background: var(--color-sodium-2);
+  }
+  .btn-crimson {
+    background: var(--color-crimson);
+    color: #fff;
+    border-color: var(--color-crimson);
+  }
+  .btn-crimson:hover {
+    background: var(--color-crimson-2);
+  }
+  .btn-sm {
+    padding: 6px 10px;
+    min-height: 32px;
+    font-size: 10.5px;
+    gap: 6px;
+  }
+  .tri {
+    width: 0;
+    height: 0;
+    border-left: 9px solid currentColor;
+    border-top: 6px solid transparent;
+    border-bottom: 6px solid transparent;
+  }
+
+  .pill {
+    font-family: var(--font-label);
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    font-size: 10.5px;
+    border: 1px solid var(--color-line-2);
+    border-radius: 999px;
+    padding: 6px 12px;
+    color: var(--color-bone-2);
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    white-space: nowrap;
+  }
+  .pill-sodium {
+    border-color: rgb(227 162 59 / 0.5);
+    color: var(--color-sodium-2);
+  }
+  .pill-crimson {
+    border-color: rgb(232 100 90 / 0.5);
+    color: var(--color-crimson-2);
+  }
+
+  .tag {
+    display: inline-block;
+    font-family: var(--font-label);
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    font-size: 10px;
+    font-weight: 600;
+    padding: 3px 7px;
+    border-radius: 2px;
+    white-space: nowrap;
+  }
+  .tag-new {
+    background: var(--color-crimson);
+    color: #fff;
+  }
+  .tag-wide {
+    background: rgb(192 57 43 / 0.2);
+    color: var(--color-crimson-2);
+    border: 1px solid rgb(232 100 90 / 0.4);
+  }
+  .tag-open {
+    background: rgb(236 228 212 / 0.08);
+    color: var(--color-bone-2);
+    border: 1px solid var(--color-line-2);
+  }
+  .tag-sodium {
+    background: rgb(227 162 59 / 0.14);
+    color: var(--color-sodium-2);
+    border: 1px solid rgb(227 162 59 / 0.35);
+  }
+
+  /* ── Letterbox (2.39:1 hero) ────────────────────────────────────────── */
+  .letterbox {
+    position: relative;
+    background: #000;
+    padding: 34px 0;
+  }
+  .letterbox-frame {
+    position: relative;
+    overflow: hidden;
+    background: var(
+      --grade,
+      radial-gradient(ellipse at 70% 30%, #2a3c4a 0%, #0d1418 55%, #050607 100%)
+    );
+  }
+  .letterbox-frame::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(90deg, rgb(0 0 0 / 0.85) 0%, rgb(0 0 0 / 0.35) 55%, rgb(0 0 0 / 0.1) 100%),
+      repeating-linear-gradient(0deg, rgb(255 255 255 / 0.018) 0 1px, transparent 1px 3px);
+    pointer-events: none;
+  }
+  .letterbox-crop {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 0 40px;
+    font-family: var(--font-label);
+    font-size: 9.5px;
+    letter-spacing: 0.32em;
+    text-transform: uppercase;
+    color: #5c554c;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  .ghost {
+    position: absolute;
+    right: -10px;
+    bottom: -60px;
+    font-family: var(--font-display);
+    font-size: 340px;
+    line-height: 1;
+    color: transparent;
+    -webkit-text-stroke: 1px rgb(236 228 212 / 0.09);
+    letter-spacing: -0.04em;
+    user-select: none;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+  .light-leak {
+    position: absolute;
+    width: 520px;
+    height: 520px;
+    right: 12%;
+    top: -180px;
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--leak, rgb(227 162 59 / 0.2)), transparent 65%);
+    pointer-events: none;
+  }
+
+  /* ── Title cards ────────────────────────────────────────────────────── */
+  .art {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border-radius: 3px;
+    background: radial-gradient(
+      ellipse at 75% 20%,
+      var(--a, #333) 0%,
+      var(--b, #111) 70%,
+      #050505 100%
+    );
+    box-shadow:
+      inset 0 0 0 1px rgb(255 255 255 / 0.06),
+      0 18px 40px -20px rgb(0 0 0 / 0.9);
+  }
+  .art::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(180deg, transparent 30%, rgb(0 0 0 / 0.78) 100%),
+      repeating-linear-gradient(0deg, rgb(255 255 255 / 0.02) 0 1px, transparent 1px 3px);
+  }
+  .art-year {
+    position: absolute;
+    right: -6px;
+    top: -24px;
+    font-family: var(--font-display);
+    font-size: 120px;
+    line-height: 1;
+    color: transparent;
+    -webkit-text-stroke: 1px rgb(236 228 212 / 0.13);
+    user-select: none;
+  }
+  .art-title {
+    position: absolute;
+    left: 16px;
+    right: 16px;
+    bottom: 28px;
+    font-family: var(--font-display);
+    font-size: 24px;
+    line-height: 1.02;
+    text-wrap: balance;
+  }
+  .art-kicker {
+    position: absolute;
+    left: 14px;
+    top: 12px;
+  }
+  .art-badge {
+    position: absolute;
+    right: 12px;
+    top: 12px;
+  }
+  .card-link:hover .art,
+  .card-link:focus-visible .art {
+    box-shadow:
+      inset 0 0 0 1px rgb(227 162 59 / 0.45),
+      0 18px 40px -20px rgb(0 0 0 / 0.9);
+  }
+
+  .pips {
+    display: flex;
+    gap: 4px;
+  }
+  .pips i {
+    flex: 1;
+    height: 3px;
+    background: rgb(236 228 212 / 0.2);
+    border-radius: 1px;
+  }
+  .pips i[data-pip="seen"] {
+    background: var(--color-sodium);
+  }
+  .pips i[data-pip="untold"] {
+    background: transparent;
+    border: 1px dashed rgb(236 228 212 / 0.28);
+  }
+  .art .pips {
+    position: absolute;
+    left: 16px;
+    right: 16px;
+    bottom: 12px;
+  }
+
+  /* Horizontal shelf rows that scroll on narrow screens. */
+  .shelf-row {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: calc((100% - 3 * 20px) / 4);
+    gap: 20px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    scroll-snap-type: x mandatory;
+  }
+  .shelf-row > * {
+    scroll-snap-align: start;
+  }
+  .shelf-row::-webkit-scrollbar {
+    display: none;
+  }
+  .shelf-row-5 {
+    grid-auto-columns: calc((100% - 4 * 18px) / 5);
+    gap: 18px;
+  }
+
+  /* ── The spoiler shield ─────────────────────────────────────────────── */
+  /* A sealed span carries no text, only width. */
+  .rd {
+    display: inline-block;
+    vertical-align: -0.15em;
+    height: 1.05em;
+    border-radius: 1px;
+    background: var(--color-bone);
+    box-shadow: 0 0 0 1px var(--color-bone);
+    forced-color-adjust: none;
+  }
+  .rd-dark {
+    background: #2e2925;
+    box-shadow: 0 0 0 1px #2e2925;
+  }
+  /* What the shield would have hidden, shown with it down. */
+  .rv {
+    background: rgb(192 57 43 / 0.24);
+    color: #ffd9d3;
+    box-shadow: inset 0 -1px 0 var(--color-crimson-2);
+    border-radius: 1px;
+    padding: 0 2px;
+  }
 }
 
-code {
-  font-family: "JetBrains Mono", source-code-pro, Menlo, Monaco, Consolas, "Courier New", monospace;
+@media (max-width: 640px) {
+  body {
+    font-size: 14px;
+  }
+  .letterbox {
+    padding: 18px 0;
+  }
+  .letterbox-crop {
+    height: 18px;
+    padding: 0 18px;
+    font-size: 7.5px;
+  }
+  .ghost {
+    font-size: 170px;
+    bottom: -24px;
+  }
+  .shelf-row,
+  .shelf-row-5 {
+    grid-auto-columns: 76%;
+    gap: 12px;
+    margin-right: -18px;
+    padding-right: 18px;
+  }
+  .art-title {
+    font-size: 21px;
+  }
 }
 
-/* Hide scrollbar utility */
-.scrollbar-hide {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
+@media (min-width: 641px) and (max-width: 1024px) {
+  .shelf-row,
+  .shelf-row-5 {
+    grid-auto-columns: calc((100% - 2 * 16px) / 3);
+    gap: 16px;
+  }
 }
 
-.scrollbar-hide::-webkit-scrollbar {
-  display: none;
-}
-
-/* Crime scene tape pattern for decorative borders */
-.crime-tape {
-  background: repeating-linear-gradient(-45deg, #eab308, #eab308 10px, #000000 10px, #000000 20px);
-}
-
-/* Blood drip effect for accents */
-.blood-gradient {
-  background: linear-gradient(180deg, #b91c1c 0%, #7f1d1d 100%);
-}
-
-/* Subtle noise texture overlay */
-.noise-overlay::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
-  opacity: 0.03;
-  pointer-events: none;
-}
-
-/* Red glow effect for hover states */
-.glow-red {
-  box-shadow: 0 0 20px rgba(185, 28, 28, 0.3);
-}
-
-/* Selection styling */
-::selection {
-  background: #b91c1c;
-  color: #ffffff;
-}
-
-/* PWA safe area utilities */
+/* PWA safe areas */
 @utility pt-safe {
   padding-top: env(safe-area-inset-top);
 }
-
 @utility pb-safe {
   padding-bottom: env(safe-area-inset-bottom);
 }

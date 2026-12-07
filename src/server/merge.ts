@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
-import { and, eq, isNull, ne, sql } from "drizzle-orm";
-import { currentUser } from "./auth";
+import { and, eq, inArray, isNull, ne, sql } from "drizzle-orm";
+import { requireUser } from "./auth";
+import { recomputeHeatInputs } from "./ingest/heat";
 import { db } from "@/db";
 import { casePeople, cases, coverage, graphAudit, mediaItems, sources } from "@/db/schema";
 
@@ -45,12 +46,6 @@ export interface MergePair {
   sharedName: string;
   left: MergeCandidate;
   right: MergeCandidate;
-}
-
-async function requireUser() {
-  const user = await currentUser();
-  if (!user) throw new Error("Not signed in");
-  return user;
 }
 
 async function candidate(caseId: string): Promise<MergeCandidate | null> {
@@ -116,6 +111,7 @@ async function candidate(caseId: string): Promise<MergeCandidate | null> {
  */
 export const listMergeCandidates = createServerFn({ method: "GET" }).handler(
   async (): Promise<Array<MergePair>> => {
+    await requireUser();
     const rows = await db().all<{ nm: string; ids: string }>(sql`
       SELECT lower(cp.name) AS nm, group_concat(DISTINCT cp.case_id) AS ids
       FROM case_people cp
@@ -139,6 +135,7 @@ export const listMergeCandidates = createServerFn({ method: "GET" }).handler(
 
 export const listProvisionalCases = createServerFn({ method: "GET" }).handler(
   async (): Promise<Array<MergeCandidate>> => {
+    await requireUser();
     const rows = await db()
       .select({ id: cases.id })
       .from(cases)
@@ -153,18 +150,88 @@ export const listProvisionalCases = createServerFn({ method: "GET" }).handler(
   },
 );
 
+export interface RecentMerge {
+  auditId: string;
+  at: string;
+  loserTitle: string;
+  survivorTitle: string;
+  movedCount: number;
+}
+
+/**
+ * Merges that are still in effect, newest first — where Undo lives.
+ *
+ * `reverseMerge` existed from the start, but nothing called it, so in practice
+ * a merge was permanent. ADR-0002 makes reversal the ENTIRE correction
+ * mechanism; a reversal with no button is not one.
+ */
+export const listRecentMerges = createServerFn({ method: "GET" }).handler(
+  async (): Promise<Array<RecentMerge>> => {
+    await requireUser();
+    const rows = await db().all<{
+      auditId: string;
+      at: number;
+      loserTitle: string;
+      survivorTitle: string;
+      detail: string | null;
+    }>(sql`
+      SELECT ga.id AS auditId, ga.at AS at, l.display_title AS loserTitle,
+             s.display_title AS survivorTitle, ga.detail AS detail
+      FROM graph_audit ga
+      JOIN cases l ON l.id = ga.entity_id
+      JOIN cases s ON s.id = l.merged_into
+      WHERE ga.entity_type = 'case' AND ga.action = 'merge'
+        -- Only the merge that is currently in effect for this loser: a case
+        -- merged, undone and merged again has two merge rows.
+        AND ga.at = (
+          SELECT max(g2.at) FROM graph_audit g2
+          WHERE g2.entity_id = ga.entity_id AND g2.action = 'merge'
+        )
+      ORDER BY ga.at DESC
+      LIMIT 20
+    `);
+    return rows.map((r) => {
+      let moved = 0;
+      try {
+        const detail = r.detail
+          ? (JSON.parse(r.detail) as { movedCoverage?: Array<string> })
+          : null;
+        moved = detail?.movedCoverage?.length ?? 0;
+      } catch {
+        moved = 0;
+      }
+      return {
+        auditId: r.auditId,
+        at: new Date(r.at * 1000).toISOString(),
+        loserTitle: r.loserTitle,
+        survivorTitle: r.survivorTitle,
+        movedCount: moved,
+      };
+    });
+  },
+);
+
 /**
  * Merge `loser` into `survivor`: Coverage moves across, `merged_into` is set.
  * Nothing is deleted — reads follow the chain and merged-away Cases simply
  * never surface, which is what makes the merge reversible.
  */
 export const mergeCases = createServerFn({ method: "POST" })
-  .inputValidator((input: { loserId: string; survivorId: string }) => input)
+  .validator((input: { loserId: string; survivorId: string }) => input)
   .handler(async ({ data }) => {
     const user = await requireUser();
     const d = db();
     const now = new Date();
     if (data.loserId === data.survivorId) throw new Error("Cannot merge a case into itself");
+
+    // Both ends must be live. The queue is a snapshot, so a second tab (or a
+    // second person) can try to merge into a Case that has since been merged
+    // away — which would park Coverage on a Case that never surfaces.
+    const live = await d
+      .select({ id: cases.id })
+      .from(cases)
+      .where(and(inArray(cases.id, [data.loserId, data.survivorId]), isNull(cases.mergedInto)));
+    if (live.length !== 2) throw new Error("One of these cases no longer exists or was merged");
 
     const moved = await d
       .update(coverage)
@@ -190,12 +257,14 @@ export const mergeCases = createServerFn({ method: "POST" })
       },
       at: now,
     });
+    // Heat inputs are per-Case aggregates over Coverage, which just moved.
+    await recomputeHeatInputs();
     return { ok: true, moved: moved.length };
   });
 
 /** Undo a merge: Coverage returns to the loser and `merged_into` is cleared. */
 export const reverseMerge = createServerFn({ method: "POST" })
-  .inputValidator((auditId: string) => String(auditId))
+  .validator((auditId: string) => String(auditId))
   .handler(async ({ data: auditId }) => {
     const user = await requireUser();
     const d = db();
@@ -203,6 +272,11 @@ export const reverseMerge = createServerFn({ method: "POST" })
 
     const [audit] = await d.select().from(graphAudit).where(eq(graphAudit.id, auditId));
     if (!audit || audit.action !== "merge") throw new Error("Not a merge audit entry");
+    const [loser] = await d
+      .select({ mergedInto: cases.mergedInto })
+      .from(cases)
+      .where(eq(cases.id, audit.entityId));
+    if (!loser?.mergedInto) throw new Error("This merge has already been undone");
     const detail = audit.detail as { movedCoverage?: Array<string> } | null;
 
     for (const covId of detail?.movedCoverage ?? []) {
@@ -222,12 +296,13 @@ export const reverseMerge = createServerFn({ method: "POST" })
       detail: { reversed: auditId },
       at: now,
     });
+    await recomputeHeatInputs();
     return { ok: true };
   });
 
 /** A Provisional Case stops being provisional when a human confirms it. */
 export const confirmProvisional = createServerFn({ method: "POST" })
-  .inputValidator((caseId: string) => String(caseId))
+  .validator((caseId: string) => String(caseId))
   .handler(async ({ data: caseId }) => {
     const user = await requireUser();
     const d = db();

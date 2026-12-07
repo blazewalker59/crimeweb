@@ -1,17 +1,21 @@
 # CrimeWeb
 
-A true crime tracker built around **cases** rather than releases. It surfaces which criminal cases are being covered right now across television and streaming, and cross-references coverage of the same case between sources.
+A true crime tracker built around **cases** rather than releases — and every case is a story. CrimeWeb finds every programme's telling of a case, puts the tellings back in story order, and never tells you how it ends before you get there.
 
 Invite-only: access is a hand-maintained allowlist, enforced at Google sign-in.
 
 ## Features
 
-- **Coverage timeline** - Every release, newest first, with a disclosure showing where else a case was covered and how far apart
-- **Cases, not episodes** - One Case is one criminal incident; episodes and films are _coverage_ of it
-- **Heat** - Cases ranked by recency of coverage multiplied by how many distinct sources converged on them
-- **Correction surface** - A triage inbox for links the pipeline was not confident about, plus merge for cases minted twice
+- **Stories** - Each case told in chapters (crime → trail → accused → trial → verdict → after), classified from every telling's synopsis, with untold chapters shown in place and story order drawn against air order (ADR-0006)
+- **Watch it in order** - Follow a story, mark tellings watched; the watch order sorts by what each telling covers, not when it aired, and keeps duplicate tellings as alternate angles
+- **Spoiler shield** - Seals chapter names, outcomes and the accused's name past your place in the story — on the server, so the words never reach the page; per-user and per-story
+- **Now Following** - The home shelf: continue, new chapters, stories that broke wide, stories told once so far, stories still waiting for an ending
+- **Broke Wide** - Each convergence read as a relay — who told it first, who followed and how far behind, whether it was a revival — with "pick your telling" and a ledger of which programmes tend to lead (ADR-0004)
+- **The Reel** - Every telling as it aired, newest first, with where else the story was told
+- **Heat** - Stories ranked by recency of coverage multiplied by how many distinct programmes converged on them
+- **The Cutting Room** - A triage inbox for links the pipeline was not confident about, plus merge for stories minted twice, all undoable
 - **Search** - Full-text over cases and media, via D1 FTS5
-- **Continuous ingest** - Daily refresh and extraction, weekly discovery, on Cloudflare cron
+- **Continuous ingest** - Daily refresh, weekly guarded discovery, and four-hourly extraction drains on Cloudflare cron, over a versioned, hand-verified catalogue of episodic shows, docuseries and documentary films (ADR-0005)
 
 ## Tech Stack
 
@@ -30,21 +34,33 @@ Invite-only: access is a hand-maintained allowlist, enforced at Google sign-in.
 ### Prerequisites
 
 - [Bun](https://bun.sh/) installed
-- TMDb API key (get one at [themoviedb.org](https://www.themoviedb.org/settings/api))
+- A Google OAuth client, for sign-in
+- TMDb API key (get one at [themoviedb.org](https://www.themoviedb.org/settings/api)) — only to run ingest
 
 ### Installation
 
 ```bash
 # Clone the repository
-git clone https://github.com/yourusername/crimeweb.git
+git clone https://github.com/blazewalker59/crimeweb.git
 cd crimeweb
 
 # Install dependencies
 bun install
 
-# Set up environment variables
-cp .env.example .env
-# Add your TMDB_API_KEY to .env
+# Local secrets (see the file for what each one is)
+cp .dev.vars.example .dev.vars
+
+# Create the local D1 schema
+bun run db:migrate:local
+```
+
+The local database starts empty. Ingest is cron-driven and its extraction step
+needs Workers AI, which has no local implementation, so to get data to look at
+load the v1 catalogue and the hand-verified development cases:
+
+```bash
+bunx wrangler d1 execute crimeweb-db --local --file scripts/import-v1-catalogue.sql
+bunx wrangler d1 execute crimeweb-db --local --file scripts/seed-local-cases.sql
 ```
 
 ### Development
@@ -69,41 +85,37 @@ does the same thing locally.
 
 ```
 src/
-├── components/
-│   ├── common/      # Reusable UI components (Badge, Loading, etc.)
-│   └── layout/      # Header, Footer
-├── lib/
-│   ├── episodes/    # Episode context and viewed state
-│   ├── matching/    # Related episode matching logic
-│   ├── tmdb/        # TMDb API client
-│   └── utils/       # Formatters and helpers
-├── routes/
-│   ├── __root.tsx   # Root layout
-│   ├── index.tsx    # Home page
-│   └── episodes/    # Episode detail pages
-└── styles.css       # Global styles and Tailwind config
-scripts/
-├── fetch-episodes.ts    # Refresh episode data from TMDb
-└── test-matching.ts     # Test fuzzy matching logic
-data/
-└── episodes.json        # Cached episode database
+├── components/      # Shared UI (common/) and the Header/Footer (layout/)
+├── db/              # Drizzle schema and the per-request D1 client
+├── lib/             # Auth, allowlist, and small pure helpers
+├── routes/          # TanStack Router pages (file-based)
+├── server/          # Server functions, one module per surface
+│   └── ingest/      # The cron pipeline: refresh, discover, extract, heat
+├── __tests__/       # Unit tests (node) and integration/ (real D1 under workerd)
+├── worker.ts        # Worker entry: TanStack Start fetch + scheduled ingest
+└── styles.css       # Tailwind theme
+drizzle/             # Generated migrations, applied by CI before deploy
+docs/                # Schema notes, ADRs and research
+scripts/             # One-off import, local seed, extraction benchmark
 ```
 
 ## Scripts
 
-| Command                         | Description                                        |
-| ------------------------------- | -------------------------------------------------- |
-| `bun run dev`                   | Start development server                           |
-| `bun run build`                 | Build for production                               |
-| `bun run check`                 | Prettier check + ESLint                            |
-| `bun run typecheck`             | Type-check only                                    |
-| `bun run test`                  | Tests in watch mode                                |
-| `bun run test:run`              | Tests once                                         |
-| `bun run ci`                    | Everything CI runs: check, typecheck, tests, build |
-| `bun run ship`                  | `ci`, then deploy to Cloudflare Workers            |
-| `bun run cf:tail`               | Tail production Worker logs                        |
-| `bun scripts/fetch-episodes.ts` | Refresh episode data from TMDb                     |
-| `bun scripts/test-matching.ts`  | Test fuzzy matching logic                          |
+| Command                    | Description                                         |
+| -------------------------- | --------------------------------------------------- |
+| `bun run dev`              | Start development server                            |
+| `bun run build`            | Build for production                                |
+| `bun run check`            | Prettier check + ESLint                             |
+| `bun run typecheck`        | Type-check only                                     |
+| `bun run test`             | Tests in watch mode                                 |
+| `bun run test:run`         | Unit tests once                                     |
+| `bun run test:integration` | Integration tests against a real local D1           |
+| `bun run ci`               | Everything CI runs: check, typecheck, tests, build  |
+| `bun run db:generate`      | Generate a migration from `src/db/schema.ts`        |
+| `bun run db:migrate:local` | Apply migrations to the local D1                    |
+| `bun run ingest:dry-run`   | What the curated catalogue would ingest (no writes) |
+| `bun run ship`             | `ci`, then deploy to Cloudflare Workers             |
+| `bun run cf:tail`          | Tail production Worker logs                         |
 
 ## Theme
 
@@ -114,11 +126,20 @@ CrimeWeb uses a crime scene inspired dark theme:
 - **Text**: Chalk white (`#ffffff`)
 - **Highlights**: Evidence tape yellow (`#eab308`)
 
-## Environment Variables
+## Secrets and configuration
 
-| Variable       | Description                  |
-| -------------- | ---------------------------- |
-| `TMDB_API_KEY` | Your TMDb API key (required) |
+Secrets are Worker secrets (`wrangler secret put`), and `.dev.vars` locally:
+
+| Secret                 | Used by                                                               |
+| ---------------------- | --------------------------------------------------------------------- |
+| `BETTER_AUTH_SECRET`   | Session signing                                                       |
+| `GOOGLE_CLIENT_ID`     | Google sign-in                                                        |
+| `GOOGLE_CLIENT_SECRET` | Google sign-in                                                        |
+| `TMDB_API_KEY`         | Ingest (daily refresh, weekly discovery), and `ingest:dry-run --live` |
+
+Plain configuration lives in `wrangler.toml` `[vars]`: `BETTER_AUTH_URL`, and
+`ALLOWLIST_EMAILS`, the comma-separated invite list. The list fails closed —
+if it is empty, nobody can sign in.
 
 ## Data Attribution
 

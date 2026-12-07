@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { asc, desc, eq, inArray } from "drizzle-orm";
-import { currentUser } from "./auth";
+import { requireUser } from "./auth";
 import { db } from "@/db";
 import { cases, coverage, graphAudit, mediaItems, sources } from "@/db/schema";
 
@@ -36,14 +36,9 @@ export interface ReviewedItem {
   caseTitle: string;
 }
 
-async function requireUser() {
-  const user = await currentUser();
-  if (!user) throw new Error("Not signed in");
-  return user;
-}
-
 export const listReviewQueue = createServerFn({ method: "GET" }).handler(
   async (): Promise<Array<ReviewItem>> => {
+    await requireUser();
     const rows = await db()
       .select({
         coverageId: coverage.id,
@@ -70,6 +65,7 @@ export const listReviewQueue = createServerFn({ method: "GET" }).handler(
  *  error-correction mechanism there is — it needs somewhere to happen. */
 export const listRecentlyReviewed = createServerFn({ method: "GET" }).handler(
   async (): Promise<Array<ReviewedItem>> => {
+    await requireUser();
     const audits = await db()
       .select()
       .from(graphAudit)
@@ -137,11 +133,11 @@ async function decide(coverageId: string, decision: "confirmed" | "rejected") {
 }
 
 export const confirmCoverage = createServerFn({ method: "POST" })
-  .inputValidator((coverageId: string) => String(coverageId))
+  .validator((coverageId: string) => String(coverageId))
   .handler(async ({ data }) => decide(data, "confirmed"));
 
 export const rejectCoverage = createServerFn({ method: "POST" })
-  .inputValidator((coverageId: string) => String(coverageId))
+  .validator((coverageId: string) => String(coverageId))
   .handler(async ({ data }) => decide(data, "rejected"));
 
 /**
@@ -150,7 +146,7 @@ export const rejectCoverage = createServerFn({ method: "POST" })
  * what makes reversal safe, so it must not be erasable.
  */
 export const reverseReview = createServerFn({ method: "POST" })
-  .inputValidator((auditId: string) => String(auditId))
+  .validator((auditId: string) => String(auditId))
   .handler(async ({ data: auditId }) => {
     const user = await requireUser();
     const d = db();

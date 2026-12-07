@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { sql } from "drizzle-orm";
+import { requireUser } from "./auth";
 import { db } from "@/db";
 
 /**
@@ -42,8 +43,9 @@ function toMatchQuery(raw: string): string | null {
 }
 
 export const search = createServerFn({ method: "GET" })
-  .inputValidator((q: string) => String(q))
+  .validator((q: string) => String(q))
   .handler(async ({ data }): Promise<{ cases: Array<CaseHit>; media: Array<MediaHit> }> => {
+    await requireUser();
     const match = toMatchQuery(data);
     if (!match) return { cases: [], media: [] };
     const d = db();
@@ -66,8 +68,10 @@ export const search = createServerFn({ method: "GET" })
       FROM media_fts f
       JOIN media_items m ON m.rowid = f.rowid
       JOIN sources s ON s.id = m.source_id
-      LEFT JOIN coverage cv ON cv.media_item_id = m.id
-      LEFT JOIN cases c ON c.id = cv.case_id
+      -- A rejected link is a human saying "not this Case"; showing it as the
+      -- hit's Case would contradict them. Merged-away Cases never surface.
+      LEFT JOIN coverage cv ON cv.media_item_id = m.id AND cv.status <> 'rejected'
+      LEFT JOIN cases c ON c.id = cv.case_id AND c.merged_into IS NULL
       WHERE media_fts MATCH ${match}
       ORDER BY rank
       LIMIT 25

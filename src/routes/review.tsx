@@ -1,5 +1,6 @@
 /**
- * The correction surface — a triage inbox (issue #15, #25).
+ * The correction surface — a triage inbox (issue #15, #25). Presented as the
+ * Cutting Room's first bench (ADR-0006).
  *
  * Promotes the accepted prototype design (variant A). The prototype lives at
  * /prototype/corrections and is deleted in #28.
@@ -11,6 +12,7 @@ import { createFileRoute, redirect, useRouter } from "@tanstack/react-router";
 import { useState } from "react";
 import { Check, Link2, Undo2, X } from "lucide-react";
 import { Loading } from "@/components/common";
+import { CuttingRoomHeader } from "@/components/noir/CuttingRoom";
 import { currentUser } from "@/server/auth";
 import {
   confirmCoverage,
@@ -29,7 +31,8 @@ export const Route = createFileRoute("/review")({
     queue: await listReviewQueue(),
     reviewed: await listRecentlyReviewed(),
   }),
-  pendingComponent: () => <Loading message="Loading review queue..." />,
+  head: () => ({ meta: [{ title: "The Cutting Room — CrimeWeb" }] }),
+  pendingComponent: () => <Loading message="Lacing up the review reel…" />,
   component: Review,
 });
 
@@ -49,59 +52,54 @@ function Review() {
   };
 
   return (
-    <div className="max-w-3xl mx-auto px-4 py-8">
-      <header className="mb-6">
-        <h1 className="text-3xl font-bold text-chalk">Needs review</h1>
-        <p className="text-chalk-muted mt-1">
-          {queue.length === 0
-            ? "Nothing awaiting review."
-            : `${queue.length} proposal${queue.length === 1 ? "" : "s"} below the confidence threshold. Least certain first.`}
-        </p>
-      </header>
+    <div className="mx-auto max-w-3xl px-[18px] sm:px-10">
+      <CuttingRoomHeader
+        current="review"
+        title="Review"
+        lede={
+          queue.length === 0
+            ? "Nothing on the bench. Every telling is filed under its story."
+            : `${queue.length} telling${queue.length === 1 ? "" : "s"} filed under a story by extraction, below the confidence line. Least certain first. Confirm and it joins the watch order; reject and it’s cut.`
+        }
+      />
 
-      <ul className="space-y-3">
+      <ul className="mt-8 list-none space-y-3 p-0">
         {queue.map((r) => (
-          <li key={r.coverageId} className="rounded-xl bg-crime-surface ring-1 ring-white/5 p-4">
-            <div className="flex items-center gap-2 text-xs">
-              <Link2 className="h-3.5 w-3.5 text-chalk" />
-              <span className="font-semibold uppercase tracking-wide text-chalk">
-                Coverage link
-              </span>
-              <span className="ml-auto tabular-nums text-chalk-dim">
+          <li key={r.coverageId} className="border border-line-2 bg-ink-2 p-5">
+            <div className="flex items-center gap-2">
+              <Link2 className="h-3.5 w-3.5 text-bone-2" aria-hidden />
+              <span className="label">Telling → story</span>
+              <span className="label ml-auto tabular-nums">
                 {r.confidence === null ? "—" : `${Math.round(r.confidence * 100)}% confident`}
               </span>
             </div>
 
-            <p className="mt-3 text-chalk">
-              <span className="text-chalk-muted">{r.sourceName}</span> · {r.mediaTitle}
+            <p className="mt-3 mb-0">
+              <span className="src">{r.sourceName}</span>{" "}
+              <span className="font-serif text-lg">{r.mediaTitle}</span>
             </p>
-            {r.mediaOverview && (
-              <p className="text-sm text-chalk-muted mt-0.5">{r.mediaOverview}</p>
-            )}
+            {r.mediaOverview && <p className="mt-1 mb-0 text-sm text-bone-2">{r.mediaOverview}</p>}
 
-            <p className="mt-3 text-sm text-chalk">
-              <span className="text-chalk-dim">proposed →</span> {r.caseTitle}
-              {r.caseIsProvisional && (
-                <span className="ml-2 rounded bg-tape/15 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-tape">
-                  Provisional
-                </span>
-              )}
+            <p className="mt-3 mb-0 text-sm">
+              <span className="text-bone-3">filed under →</span>{" "}
+              <span className="font-display text-base">{r.caseTitle}</span>
+              {r.caseIsProvisional && <span className="tag tag-sodium ml-2">Provisional</span>}
             </p>
 
             <div className="mt-4 flex gap-2">
               <button
                 disabled={busy === r.coverageId}
                 onClick={() => void act(r.coverageId, confirmCoverage)}
-                className="flex items-center gap-1.5 rounded-lg bg-green-700 px-3 py-1.5 text-sm font-medium text-chalk hover:bg-green-600 transition-colors disabled:opacity-50"
+                className="btn btn-sm btn-sodium"
               >
-                <Check className="h-4 w-4" /> Confirm
+                <Check className="h-4 w-4" aria-hidden /> Confirm
               </button>
               <button
                 disabled={busy === r.coverageId}
                 onClick={() => void act(r.coverageId, rejectCoverage)}
-                className="flex items-center gap-1.5 rounded-lg bg-crime-elevated px-3 py-1.5 text-sm font-medium text-chalk hover:bg-white/10 transition-colors disabled:opacity-50"
+                className="btn btn-sm"
               >
-                <X className="h-4 w-4" /> Reject
+                <X className="h-4 w-4" aria-hidden /> Cut it
               </button>
             </div>
           </li>
@@ -110,35 +108,33 @@ function Review() {
 
       {reviewed.length > 0 && (
         <section className="mt-10">
-          <h2 className="text-sm font-semibold uppercase tracking-wide text-chalk-dim">
-            Recently reviewed
-          </h2>
-          <p className="mt-1 text-xs text-chalk-dim">
+          <h2 className="display border-b border-line pb-3 text-[26px]">Recently reviewed</h2>
+          <p className="mt-2 text-xs text-bone-3">
             Anyone on the invite list can undo any of these. There is no approval queue — the audit
             trail and reversal are the whole correction mechanism.
           </p>
-          <ul className="mt-3 space-y-2">
+          <ul className="mt-3 list-none space-y-2 p-0">
             {reviewed.map((r) => (
               <li
                 key={r.auditId}
-                className="flex items-start gap-3 rounded-lg bg-crime-surface p-3 text-sm"
+                className="flex items-start gap-3 border-b border-line py-3 text-sm"
               >
                 <div className="min-w-0 flex-1">
-                  <p className="text-chalk">
-                    <span className="font-semibold capitalize">{r.action}</span>{" "}
-                    <span className="text-chalk-muted">{r.mediaTitle}</span>{" "}
-                    <span className="text-chalk-dim">→</span>{" "}
-                    <span className="text-chalk-muted">{r.caseTitle}</span>
+                  <p className="m-0">
+                    <span className="label !text-bone-2">{r.action}</span>{" "}
+                    <span className="text-bone">{r.mediaTitle}</span>{" "}
+                    <span className="text-bone-3">→</span>{" "}
+                    <span className="text-bone-2">{r.caseTitle}</span>
                   </p>
-                  <p className="text-xs text-chalk-dim">{new Date(r.at).toLocaleString()}</p>
+                  <p className="m-0 text-xs text-bone-3">{new Date(r.at).toLocaleString()}</p>
                 </div>
                 {r.action !== "reverse" && (
                   <button
                     disabled={busy === r.auditId}
                     onClick={() => void act(r.auditId, reverseReview)}
-                    className="flex shrink-0 items-center gap-1 rounded-md bg-crime-elevated px-2 py-1 text-xs font-medium text-chalk-muted hover:text-chalk transition-colors disabled:opacity-50"
+                    className="btn btn-sm shrink-0"
                   >
-                    <Undo2 className="h-3 w-3" /> Undo
+                    <Undo2 className="h-3 w-3" aria-hidden /> Undo
                   </button>
                 )}
               </li>
