@@ -4,6 +4,7 @@ import { sendHark } from "@/server/hark";
 import {
   HARK_LIMITS,
   alertCopy,
+  appIconUrl,
   digestCopy,
   isQuiet,
   localMinutes,
@@ -147,6 +148,13 @@ describe("planHark", () => {
       individual: [],
       digest: ["f0", "f1"],
     });
+  });
+});
+
+describe("appIconUrl", () => {
+  it("is the public PNG mark on an https origin, and nothing locally", () => {
+    expect(appIconUrl("https://crimeweb.example/")).toBe("https://crimeweb.example/icon-512.png");
+    expect(appIconUrl("http://localhost:3000")).toBeNull();
   });
 });
 

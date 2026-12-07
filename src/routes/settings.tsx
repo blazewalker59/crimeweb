@@ -172,6 +172,7 @@ function Settings() {
         configured={view.pushConfigured}
         publicKey={view.vapidPublicKey}
         devices={view.devices}
+        harkOnly={view.harkConfigured && s.harkEnabled && !s.pushAlso}
         run={run}
         busy={busy}
         setNotice={setNotice}
@@ -197,6 +198,13 @@ function Settings() {
                 checked={s.digestOnly}
                 disabled={busy === "digestOnly" || !s.harkEnabled}
                 onChange={(on) => save("digestOnly", { digestOnly: on })}
+              />
+              <Toggle
+                label="Also send to this browser"
+                hint="Off, your alerts arrive by Hark only. On, every browser where you've turned alerts on gets them too."
+                checked={s.pushAlso}
+                disabled={busy === "pushAlso" || !s.harkEnabled}
+                onChange={(on) => save("pushAlso", { pushAlso: on })}
               />
               <button
                 type="button"
@@ -353,6 +361,7 @@ function ThisDevice({
   configured,
   publicKey,
   devices,
+  harkOnly,
   run,
   busy,
   setNotice,
@@ -360,6 +369,7 @@ function ThisDevice({
   configured: boolean;
   publicKey: string | null;
   devices: number;
+  harkOnly: boolean;
   run: (key: string, fn: () => Promise<unknown>) => Promise<void>;
   busy: string | null;
   setNotice: (s: string | null) => void;
@@ -386,6 +396,12 @@ function ThisDevice({
             <BellRing className="h-4 w-4 text-sodium" aria-hidden />
             {device ? DEVICE_COPY[device.state] : "Checking this device…"}
           </p>
+          {harkOnly && (
+            <p className="m-0 text-[12.5px] text-bone-3">
+              Your alerts go to Hark. Turn on “Also send to this browser” under Hark to get them
+              here too; test pushes always arrive.
+            </p>
+          )}
           <div className="flex flex-wrap gap-2">
             {device?.state === "off" && publicKey && (
               <button

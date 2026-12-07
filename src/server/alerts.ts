@@ -16,6 +16,7 @@ import { alertConfig, sendHarkOnce } from "./ingest/alerts";
 import type { AlertSettingsPatch, PushSubscriptionInput } from "./alerts-data";
 import type { FollowedKind } from "@/lib/alerts";
 import { db } from "@/db";
+import { appIconUrl } from "@/lib/alerts";
 import { sendPush } from "@/lib/web-push";
 
 /**
@@ -119,6 +120,7 @@ export const sendTestHark = createServerFn({ method: "POST" }).handler(async () 
       body: TEST_BODY,
       summary: "Test from CrimeWeb",
       url: `${config.baseUrl}/settings`,
+      imageUrl: appIconUrl(config.baseUrl),
     },
   );
   return r.ok

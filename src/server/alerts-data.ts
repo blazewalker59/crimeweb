@@ -58,6 +58,8 @@ export interface AlertSettingsPatch {
   newStories?: boolean;
   harkEnabled?: boolean;
   digestOnly?: boolean;
+  /** Owner only: Web Push as well as Hark. */
+  pushAlso?: boolean;
   /** "HH:MM" local, or null to clear quiet hours. */
   quietStart?: string | null;
   quietEnd?: string | null;
@@ -87,6 +89,7 @@ export async function saveAlertSettings(
     alertNewStories: bool(patch.newStories),
     harkEnabled: bool(patch.harkEnabled),
     harkDigestOnly: bool(patch.digestOnly),
+    ownerPushAlso: bool(patch.pushAlso),
     quietStart: toMinutes(patch.quietStart),
     quietEnd: toMinutes(patch.quietEnd),
     timeZone:

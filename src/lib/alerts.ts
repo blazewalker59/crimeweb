@@ -34,6 +34,13 @@ export interface AlertCopy {
 export const TMDB_IMAGE_BASE = "https://image.tmdb.org/t/p/w500";
 
 /**
+ * The app's PNG mark, Hark's avatar when there is no safe still. Hark only
+ * takes public HTTPS images, so a local (http) origin gets none.
+ */
+export const appIconUrl = (baseUrl: string): string | null =>
+  baseUrl.startsWith("https://") ? `${baseUrl.replace(/\/+$/, "")}/icon-512.png` : null;
+
+/**
  * A Story title fit for a lock screen. Titles are neutral labels ("Murder of
  * Leslie Preer"), but a title carrying an outcome word is replaced: the
  * shield would seal it, so a notification may not show it.

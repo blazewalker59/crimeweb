@@ -348,6 +348,9 @@ export const userSettings = sqliteTable("user_settings", {
   harkEnabled: integer("hark_enabled", { mode: "boolean" }),
   // Only ever send Hark digests, never a notification per story.
   harkDigestOnly: integer("hark_digest_only", { mode: "boolean" }).notNull().default(false),
+  // With Hark on, the owner's alerts go to Hark only; this sends them to the
+  // owner's push-enabled browsers as well. Ignored for everyone else.
+  ownerPushAlso: integer("owner_push_also", { mode: "boolean" }).notNull().default(false),
   // Quiet hours, minutes after local midnight; both null means none.
   quietStart: integer("quiet_start"),
   quietEnd: integer("quiet_end"),

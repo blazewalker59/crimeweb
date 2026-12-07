@@ -19,7 +19,15 @@ import {
   userStorySettings,
   watchlist,
 } from "@/db/schema";
-import { HARK_LIMITS, alertCopy, digestCopy, isQuiet, localMinutes, planHark } from "@/lib/alerts";
+import {
+  HARK_LIMITS,
+  alertCopy,
+  appIconUrl,
+  digestCopy,
+  isQuiet,
+  localMinutes,
+  planHark,
+} from "@/lib/alerts";
 import { parseAllowlist } from "@/lib/allowlist";
 import { airOrder, isEnded, phaseIndex } from "@/lib/chapters";
 import { daysBetween, groupByCase, waves } from "@/lib/convergence";
@@ -83,6 +91,8 @@ export interface AlertSettings {
   newStories: boolean;
   harkEnabled: boolean;
   digestOnly: boolean;
+  /** The owner's "also send to this browser" (Hark otherwise takes it all). */
+  pushAlso: boolean;
   quiet: { start: number | null; end: number | null; timeZone: string | null };
 }
 
@@ -96,6 +106,7 @@ export function resolveSettings(row: SettingsRow | undefined, isOwner: boolean):
     newStories: row?.alertNewStories ?? isOwner,
     harkEnabled: isOwner && (row?.harkEnabled ?? true),
     digestOnly: row?.harkDigestOnly ?? false,
+    pushAlso: isOwner && (row?.ownerPushAlso ?? false),
     quiet: {
       start: row?.quietStart ?? null,
       end: row?.quietEnd ?? null,
@@ -347,6 +358,12 @@ async function fanOut(
   const settingsOf = new Map(settings.map((s) => [s.userId, s]));
   const resolved = (userId: string) => resolveSettings(settingsOf.get(userId), userId === owner);
   const hasDevice = new Set(subs.map((s) => s.userId));
+  // The owner hears on one channel: Hark when it is on, unless they asked
+  // for their browsers too. Everyone else is on Web Push alone.
+  const harkTakesIt = (userId: string, s: AlertSettings) =>
+    userId === owner && config.harkUrl !== null && s.harkEnabled;
+  const wantsPush = (userId: string, s: AlertSettings) =>
+    hasDevice.has(userId) && (!harkTakesIt(userId, s) || s.pushAlso);
   const storyOf = new Map(storySettings.map((s) => [`${s.userId}|${s.caseId}`, s]));
 
   const rows: Array<typeof alertDeliveries.$inferInsert> = [];
@@ -368,7 +385,7 @@ async function fanOut(
       }
       for (const userId of hasDevice) {
         const s = resolved(userId);
-        if (s.enabled && s.newStories) add(e, userId, "webpush");
+        if (s.enabled && s.newStories && wantsPush(userId, s)) add(e, userId, "webpush");
       }
       continue;
     }
@@ -376,8 +393,8 @@ async function fanOut(
       const s = resolved(f.userId);
       const override = storyOf.get(`${f.userId}|${e.caseId}`)?.[KIND_STORY_COLUMN[e.kind]];
       if (!s.enabled || !(override ?? s[KIND_SETTING[e.kind]])) continue;
-      if (hasDevice.has(f.userId)) add(e, f.userId, "webpush");
-      if (f.userId === owner && config.harkUrl && s.harkEnabled) add(e, f.userId, "hark");
+      if (wantsPush(f.userId, s)) add(e, f.userId, "webpush");
+      if (harkTakesIt(f.userId, s)) add(e, f.userId, "hark");
     }
   }
   let n = 0;
@@ -685,9 +702,11 @@ async function deliverHark(
   );
   const byId = new Map(pending.map((p) => [p.id, p]));
 
+  const avatar = appIconUrl(config.baseUrl);
   for (const id of plan.individual) {
     const p = byId.get(id)!;
     const copy = alertCopy(p.kind, p.payload as EventPayload, config.baseUrl);
+    copy.imageUrl ??= avatar;
     const key = `crimeweb-${p.eventId}`;
     const result = await sendHarkOnce(
       d,
@@ -721,6 +740,7 @@ async function deliverHark(
       config.baseUrl,
       evening >= 17 * 60 || evening < 5 * 60 ? "tonight" : "today",
     );
+    copy.imageUrl ??= avatar;
     const key = digestKey(plan.digest);
     const result = await sendHarkOnce(
       d,

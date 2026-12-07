@@ -189,13 +189,15 @@ describe("detection", () => {
     expect(again.hark.calls).toHaveLength(0);
   });
 
-  it("withholds a still from a telling that reaches the accused", async () => {
+  it("withholds a still from a telling that reaches the accused, and sends the app mark instead", async () => {
     await insertCase("new1", "Murder of Ryan Cooper");
     await told("new1", "mi_n1", "src_dl", "2026-12-01", "Karina Cooper was arrested and charged.", {
       still: "/courtroom.jpg",
     });
     const { hark } = await run(NOW);
-    expect((hark.calls[0].body as { imageUrl?: string }).imageUrl).toBeUndefined();
+    expect((hark.calls[0].body as { imageUrl?: string }).imageUrl).toBe(
+      "https://crimeweb.test/icon-512.png",
+    );
   });
 
   it("only counts a Story once it has a confirmed telling", async () => {
@@ -430,6 +432,50 @@ describe("followed stories over Web Push", () => {
     );
   });
 
+  it("the owner hears on Hark only, unless they ask for their browsers too", async () => {
+    await follow(d, "owner", "known");
+    await subscribe("owner");
+    await told("known", "mi_o1", "src_dl", "2026-12-04");
+    const first = await run(NOW);
+    expect(first.hark.calls).toHaveLength(1);
+    // Alice still gets hers; the owner's device gets nothing.
+    expect(first.push.calls.map((c) => c.url)).toEqual([
+      "https://fcm.googleapis.com/fcm/send/alice",
+    ]);
+
+    await saveAlertSettings(d, "owner", { pushAlso: true }, NOW);
+    await told("known", "mi_o2", "src_dl", "2026-12-05");
+    const both = await run(at(1));
+    expect(both.hark.calls).toHaveLength(1);
+    expect(both.push.calls.map((c) => c.url).sort()).toEqual([
+      "https://fcm.googleapis.com/fcm/send/alice",
+      "https://fcm.googleapis.com/fcm/send/owner",
+    ]);
+  });
+
+  it("with Hark off or unconfigured, the owner falls back to Web Push", async () => {
+    await follow(d, "owner", "known");
+    await subscribe("owner");
+    await saveAlertSettings(d, "owner", { harkEnabled: false }, NOW);
+    await told("known", "mi_o3", "src_dl", "2026-12-04");
+    const off = await run(NOW);
+    expect(off.hark.calls).toHaveLength(0);
+    expect(off.push.calls.map((c) => c.url)).toContain("https://fcm.googleapis.com/fcm/send/owner");
+
+    await saveAlertSettings(d, "owner", { harkEnabled: true }, NOW);
+    config = { ...config, harkUrl: null };
+    await told("known", "mi_o4", "src_dl", "2026-12-05");
+    const unset = await run(at(1));
+    expect(unset.push.calls.map((c) => c.url)).toContain(
+      "https://fcm.googleapis.com/fcm/send/owner",
+    );
+  });
+
+  it("'also send to this browser' does nothing for anyone but the owner", async () => {
+    await saveAlertSettings(d, "alice", { pushAlso: true }, NOW);
+    expect((await loadAlertSettings(d, "alice", config)).settings.pushAlso).toBe(false);
+  });
+
   it("drops a subscription the push service says is gone", async () => {
     await told("known", "mi_k7", "src_dl", "2026-12-04");
     await run(NOW, fakeService(), fakeService([410]));
@@ -453,7 +499,12 @@ describe("settings", () => {
     const owner = await loadAlertSettings(d, "owner", config);
     const alice = await loadAlertSettings(d, "alice", config);
     expect(owner).toMatchObject({ isOwner: true, harkConfigured: true });
-    expect(owner.settings).toMatchObject({ enabled: true, newStories: true, harkEnabled: true });
+    expect(owner.settings).toMatchObject({
+      enabled: true,
+      newStories: true,
+      harkEnabled: true,
+      pushAlso: false,
+    });
     expect(alice).toMatchObject({ isOwner: false, harkConfigured: false });
     expect(alice.settings).toMatchObject({ newStories: false, harkEnabled: false });
   });
