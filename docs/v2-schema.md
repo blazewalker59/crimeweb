@@ -38,6 +38,16 @@ export const sources = sqliteTable("sources", {
   // Curated seed sources are never dropped by discovery — see ADR on ingest.
   isCurated: integer("is_curated", { mode: "boolean" }).notNull().default(false),
   createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+
+  // Added in migration 0002 (ADR-0005). How items map onto Cases — per
+  // episode, per season, or one Case for a whole docuseries — plus what
+  // refresh needs to schedule and resume walks.
+  caseScope: text("case_scope", { enum: ["episode", "season", "series"] })
+    .notNull()
+    .default("episode"),
+  overview: text("overview"),
+  tmdbStatus: text("tmdb_status"),
+  refreshedAt: integer("refreshed_at", { mode: "timestamp" }),
 });
 
 export const mediaItems = sqliteTable(

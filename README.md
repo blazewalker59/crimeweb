@@ -13,7 +13,7 @@ Invite-only: access is a hand-maintained allowlist, enforced at Google sign-in.
 - **Case dossier** - Every case's own page, with its whole coverage history drawn one lane per source, split into waves
 - **Correction surface** - A triage inbox for links the pipeline was not confident about, plus merge for cases minted twice
 - **Search** - Full-text over cases and media, via D1 FTS5
-- **Continuous ingest** - Daily refresh and extraction, weekly discovery, on Cloudflare cron
+- **Continuous ingest** - Daily refresh, weekly guarded discovery, and four-hourly extraction drains on Cloudflare cron, over a versioned, hand-verified catalogue of episodic shows, docuseries and documentary films (ADR-0005)
 
 ## Tech Stack
 
@@ -99,20 +99,21 @@ scripts/             # One-off import, local seed, extraction benchmark
 
 ## Scripts
 
-| Command                    | Description                                        |
-| -------------------------- | -------------------------------------------------- |
-| `bun run dev`              | Start development server                           |
-| `bun run build`            | Build for production                               |
-| `bun run check`            | Prettier check + ESLint                            |
-| `bun run typecheck`        | Type-check only                                    |
-| `bun run test`             | Tests in watch mode                                |
-| `bun run test:run`         | Unit tests once                                    |
-| `bun run test:integration` | Integration tests against a real local D1          |
-| `bun run ci`               | Everything CI runs: check, typecheck, tests, build |
-| `bun run db:generate`      | Generate a migration from `src/db/schema.ts`       |
-| `bun run db:migrate:local` | Apply migrations to the local D1                   |
-| `bun run ship`             | `ci`, then deploy to Cloudflare Workers            |
-| `bun run cf:tail`          | Tail production Worker logs                        |
+| Command                    | Description                                         |
+| -------------------------- | --------------------------------------------------- |
+| `bun run dev`              | Start development server                            |
+| `bun run build`            | Build for production                                |
+| `bun run check`            | Prettier check + ESLint                             |
+| `bun run typecheck`        | Type-check only                                     |
+| `bun run test`             | Tests in watch mode                                 |
+| `bun run test:run`         | Unit tests once                                     |
+| `bun run test:integration` | Integration tests against a real local D1           |
+| `bun run ci`               | Everything CI runs: check, typecheck, tests, build  |
+| `bun run db:generate`      | Generate a migration from `src/db/schema.ts`        |
+| `bun run db:migrate:local` | Apply migrations to the local D1                    |
+| `bun run ingest:dry-run`   | What the curated catalogue would ingest (no writes) |
+| `bun run ship`             | `ci`, then deploy to Cloudflare Workers             |
+| `bun run cf:tail`          | Tail production Worker logs                         |
 
 ## Theme
 
@@ -127,12 +128,12 @@ CrimeWeb uses a crime scene inspired dark theme:
 
 Secrets are Worker secrets (`wrangler secret put`), and `.dev.vars` locally:
 
-| Secret                 | Used by                                  |
-| ---------------------- | ---------------------------------------- |
-| `BETTER_AUTH_SECRET`   | Session signing                          |
-| `GOOGLE_CLIENT_ID`     | Google sign-in                           |
-| `GOOGLE_CLIENT_SECRET` | Google sign-in                           |
-| `TMDB_API_KEY`         | Ingest (daily refresh, weekly discovery) |
+| Secret                 | Used by                                                               |
+| ---------------------- | --------------------------------------------------------------------- |
+| `BETTER_AUTH_SECRET`   | Session signing                                                       |
+| `GOOGLE_CLIENT_ID`     | Google sign-in                                                        |
+| `GOOGLE_CLIENT_SECRET` | Google sign-in                                                        |
+| `TMDB_API_KEY`         | Ingest (daily refresh, weekly discovery), and `ingest:dry-run --live` |
 
 Plain configuration lives in `wrangler.toml` `[vars]`: `BETTER_AUTH_URL`, and
 `ALLOWLIST_EMAILS`, the comma-separated invite list. The list fails closed —

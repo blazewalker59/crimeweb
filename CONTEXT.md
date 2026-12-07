@@ -33,8 +33,20 @@ The relationship asserting that a Media Item is about a Case or a Case Series. C
 _Avoid_: match, related episode, link, association
 
 **Source**:
-The programme or outlet a Media Item comes from — Dateline, 20/20, Netflix.
+The programme or outlet a Media Item comes from — Dateline, Forensic Files, a docuseries such as Making a Murderer. Documentary films share one Source, Documentary films.
 _Avoid_: show, network, provider, publisher
+
+**Case Scope**:
+How a Source's Media Items map onto Cases: per episode (Dateline, anthologies, films), per season, or per series (a single-case docuseries, whose every episode covers one Case). See ADR-0005.
+_Avoid_: granularity, mode, format
+
+**Docuseries**:
+A Source that tells one Case across many episodes — Case Scope `series` (or `season`, when each season is its own Case). Resolved once for the whole series, not episode by episode.
+_Avoid_: limited series, miniseries (TMDb's labels, which also cover anthologies)
+
+**Curated Catalogue**:
+The versioned, hand-verified list of Sources and documentary films that ingest always covers, whatever discovery finds. A floor, not a ceiling.
+_Avoid_: seed list, whitelist, allowlist
 
 ### Surfacing
 

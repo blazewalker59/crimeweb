@@ -25,6 +25,15 @@
   workerd, applying the same `./drizzle` migrations wrangler applies to
   production. Use it for anything touching SQL: CHECK constraints, FTS
   triggers, and SQLite functions are invisible to a fake.
+- `bun run ingest:dry-run` reports what the curated catalogue
+  (`src/server/ingest/catalogue.ts`) would ingest — per-Source Tellings, model
+  and TMDb calls, likely matches to existing Cases — from recorded TMDb data
+  and the local D1. It writes nothing and needs no keys; `--live` re-reads
+  TMDb with `TMDB_API_KEY`. Adding a catalogue entry means verifying its TMDb
+  id and recording it in `docs/research/curated-catalogue.verified.json`
+  (see `docs/research/curated-catalogue.md`); the unit suite enforces it.
+- Ingest tests never call TMDb or Workers AI: TMDb is faked from
+  `src/__tests__/fixtures/tmdb/`, and extraction takes an injected model.
 - Ingest runs on cron; there is no manual fetch script. To exercise it locally,
   `wrangler dev --test-scheduled` then POST `/cdn-cgi/handler/scheduled`.
   **Workers AI has no local implementation** — use plain `wrangler dev`, since
