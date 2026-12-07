@@ -9,6 +9,7 @@ import {
 import { narrateStories } from "./server/ingest/narrate";
 import { alertConfig, deliverAlerts, detectStoryEvents } from "./server/ingest/alerts";
 import { db } from "./db";
+import { privateNoStore } from "./lib/headers";
 import { recomputeHeatInputs } from "./server/ingest/heat";
 import { pendingCount, refreshEpisodes } from "./server/ingest/refresh";
 
@@ -21,7 +22,14 @@ import { pendingCount, refreshEpisodes } from "./server/ingest/refresh";
  * alongside it, because ingest runs on cron.
  */
 
-const fetch = createStartHandler(defaultStreamHandler);
+const startFetch = createStartHandler(defaultStreamHandler) as (
+  request: Request,
+  ...rest: Array<unknown>
+) => Promise<Response> | Response;
+
+async function fetch(request: Request, ...rest: Array<unknown>): Promise<Response> {
+  return privateNoStore(request, await startFetch(request, ...rest));
+}
 
 /** Must match the weekly entry in wrangler.toml [triggers]. */
 const WEEKLY_CRON = "0 7 * * 1";
