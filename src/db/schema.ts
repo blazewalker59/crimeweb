@@ -334,6 +334,27 @@ export const userSettings = sqliteTable("user_settings", {
   // The spoiler shield is up unless the reader takes it down.
   spoilerShield: integer("spoiler_shield", { mode: "boolean" }).notNull().default(true),
   updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
+
+  // "Tell me when" (ADR-0008). The master switch, then each kind of alert
+  // for followed Stories; a Story can override each kind.
+  alertsEnabled: integer("alerts_enabled", { mode: "boolean" }).notNull().default(true),
+  alertNewChapter: integer("alert_new_chapter", { mode: "boolean" }).notNull().default(true),
+  alertBrokeWide: integer("alert_broke_wide", { mode: "boolean" }).notNull().default(true),
+  alertEnding: integer("alert_ending", { mode: "boolean" }).notNull().default(true),
+  // New Stories from ingest. Null is the default: on for the owner, off for
+  // everyone else.
+  alertNewStories: integer("alert_new_stories", { mode: "boolean" }),
+  // Hark is the owner's channel (one webhook). Null is the default: on.
+  harkEnabled: integer("hark_enabled", { mode: "boolean" }),
+  // Only ever send Hark digests, never a notification per story.
+  harkDigestOnly: integer("hark_digest_only", { mode: "boolean" }).notNull().default(false),
+  // Quiet hours, minutes after local midnight; both null means none.
+  quietStart: integer("quiet_start"),
+  quietEnd: integer("quiet_end"),
+  // IANA zone the quiet hours are in, from the reader's browser.
+  timeZone: text("time_zone"),
+  // The test buttons are rate-limited per user.
+  lastTestAt: integer("last_test_at", { mode: "timestamp" }),
 });
 
 // ── Narration (ADR-0007) ─────────────────────────────────────────────────────
@@ -407,6 +428,108 @@ export const userStorySettings = sqliteTable(
       .references(() => cases.id, { onDelete: "cascade" }),
     spoilerShield: integer("spoiler_shield", { mode: "boolean" }),
     updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
+    // Per-story "tell me when" overrides (ADR-0008); null inherits.
+    alertNewChapter: integer("alert_new_chapter", { mode: "boolean" }),
+    alertBrokeWide: integer("alert_broke_wide", { mode: "boolean" }),
+    alertEnding: integer("alert_ending", { mode: "boolean" }),
   },
   (t) => [primaryKey({ columns: [t.userId, t.caseId] })],
 );
+
+// ── Alerts (ADR-0008) ────────────────────────────────────────────────────────
+
+/** A browser's Web Push subscription. One user, many devices. */
+export const pushSubscriptions = sqliteTable(
+  "push_subscriptions",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    endpoint: text("endpoint").notNull().unique(),
+    p256dh: text("p256dh").notNull(),
+    auth: text("auth").notNull(),
+    userAgent: text("user_agent"),
+    createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+    lastSentAt: integer("last_sent_at", { mode: "timestamp" }),
+    failures: integer("failures").notNull().default(0),
+  },
+  (t) => [index("push_subscriptions_user_idx").on(t.userId)],
+);
+
+/**
+ * What each Story looked like at the last cron, so the next one can tell
+ * what changed. `tellings` is every confirmed telling id; rows for merged-away
+ * Stories are kept, so a telling moved by a merge is never "new".
+ */
+export const storyAlertState = sqliteTable("story_alert_state", {
+  caseId: text("case_id").primaryKey(),
+  tellings: text("tellings", { mode: "json" }).$type<Array<string>>().notNull(),
+  brokeWide: integer("broke_wide", { mode: "boolean" }).notNull(),
+  ended: integer("ended", { mode: "boolean" }).notNull(),
+  updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
+});
+
+/**
+ * Something that happened to a Story, detected from an ingest diff. Global:
+ * fanned out to readers as `alert_deliveries`. `dedupe_key` makes detection
+ * idempotent — a story is new once, a telling arrives once.
+ */
+export const storyEvents = sqliteTable(
+  "story_events",
+  {
+    id: text("id").primaryKey(),
+    caseId: text("case_id").notNull(),
+    kind: text("kind", { enum: ["new_story", "new_chapter", "broke_wide", "ending"] }).notNull(),
+    mediaId: text("media_id"),
+    dedupeKey: text("dedupe_key").notNull().unique(),
+    // Spoiler-safe facts the copy is written from: title, programme, still.
+    payload: text("payload", { mode: "json" }).notNull(),
+    // Aired in the last fortnight; older arrivals are backfill, digest-only.
+    fresh: integer("fresh", { mode: "boolean" }).notNull(),
+    detectedAt: integer("detected_at", { mode: "timestamp" }).notNull(),
+  },
+  (t) => [index("story_events_case_idx").on(t.caseId)],
+);
+
+/** One event for one reader on one channel. The unique key dedupes fan-out. */
+export const alertDeliveries = sqliteTable(
+  "alert_deliveries",
+  {
+    id: text("id").primaryKey(),
+    eventId: text("event_id")
+      .notNull()
+      .references(() => storyEvents.id, { onDelete: "cascade" }),
+    // A user id. Not a foreign key: the owner's Hark channel works before the
+    // owner has ever signed in, as "owner".
+    userId: text("user_id").notNull(),
+    channel: text("channel", { enum: ["webpush", "hark"] }).notNull(),
+    status: text("status", {
+      enum: ["pending", "sent", "digested", "suppressed", "failed"],
+    }).notNull(),
+    // The send that carried it: a Hark idempotency key or a push batch id.
+    batchKey: text("batch_key"),
+    attempts: integer("attempts").notNull().default(0),
+    error: text("error"),
+    createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+    sentAt: integer("sent_at", { mode: "timestamp" }),
+  },
+  (t) => [
+    unique("alert_deliveries_once").on(t.eventId, t.userId, t.channel),
+    index("alert_deliveries_pending_idx").on(t.channel, t.status),
+  ],
+);
+
+/**
+ * Every Hark request, by its Idempotency-Key, so a retried run never sends
+ * twice and the daily caps can be counted.
+ */
+export const harkSends = sqliteTable("hark_sends", {
+  key: text("key").primaryKey(),
+  kind: text("kind", { enum: ["story", "digest", "followed", "test"] }).notNull(),
+  status: text("status", { enum: ["sending", "sent", "failed"] }).notNull(),
+  events: integer("events").notNull().default(0),
+  error: text("error"),
+  createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+  sentAt: integer("sent_at", { mode: "timestamp" }),
+});

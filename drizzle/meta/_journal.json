@@ -43,6 +43,13 @@
       "when": 1796616211190,
       "tag": "0005_story_settings",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1796616335706,
+      "tag": "0006_alerts",
+      "breakpoints": true
     }
   ]
 }

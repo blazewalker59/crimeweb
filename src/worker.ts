@@ -7,6 +7,7 @@ import {
   extractPending,
 } from "./server/ingest/extract";
 import { narrateStories } from "./server/ingest/narrate";
+import { alertConfig, deliverAlerts, detectStoryEvents } from "./server/ingest/alerts";
 import { db } from "./db";
 import { recomputeHeatInputs } from "./server/ingest/heat";
 import { pendingCount, refreshEpisodes } from "./server/ingest/refresh";
@@ -126,6 +127,27 @@ export default {
           );
         } catch (err) {
           console.error(`[narrate] ${err instanceof Error ? err.message : String(err)}`);
+        }
+
+        // Phase 5: "tell me when" — diff every Story against the last run,
+        // fan out to the readers who asked, deliver (ADR-0008). Last, so a
+        // new telling's narration spans already decide whether it ended.
+        try {
+          const config = alertConfig(env);
+          const det = await detectStoryEvents(db(), now, config);
+          const ev = det.events;
+          console.log(
+            `[alerts] ${det.initialised ? "snapshot taken (first run, nothing sent) " : ""}` +
+              `stories+=${ev.new_story} chapters+=${ev.new_chapter} wide+=${ev.broke_wide} ` +
+              `endings+=${ev.ending} likely-dupes=${det.likelyDuplicates} deliveries=${det.deliveries}`,
+          );
+          const del = await deliverAlerts(db(), now, config);
+          console.log(
+            `[alerts] pushes=${del.pushes} hark=${del.harkIndividual} digests=${del.harkDigests} ` +
+              `deferred=${del.deferred} suppressed=${del.suppressed} failed=${del.failed}`,
+          );
+        } catch (err) {
+          console.error(`[alerts] ${err instanceof Error ? err.message : String(err)}`);
         }
       })(),
     );
