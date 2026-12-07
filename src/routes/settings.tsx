@@ -329,8 +329,12 @@ function QuietHours({
         )}
       </div>
       <p className="m-0 text-[12.5px] text-bone-3">
-        {on ? `Quiet ${hhmm(start)}–${hhmm(end)}, ${timeZone ?? "UTC"} time.` : "No quiet hours."}{" "}
-        Times are in {zone}.
+        {on
+          ? `Quiet ${hhmm(start)}–${hhmm(end)}, ${(timeZone ?? "UTC").replace(/_/g, " ")} time.`
+          : `No quiet hours. Times are in ${zone.replace(/_/g, " ")} time.`}
+        {on &&
+          timeZone !== zone &&
+          ` Saving again uses this device's zone, ${zone.replace(/_/g, " ")}.`}
       </p>
     </Section>
   );

@@ -420,24 +420,25 @@ function CopyField({
   const edited = edit !== undefined;
   const value = edit ?? ai ?? "";
   const cls = `field ${edited ? "field-edited" : ""}`;
+  const id = `copy-${label.replace(/[^a-z0-9]+/gi, "-").toLowerCase()}`;
   return (
     <div>
-      <label className={showLabel ? "label mb-1.5 block" : "sr-only"}>
+      <label htmlFor={id} className={showLabel ? "label mb-1.5 block" : "sr-only"}>
         {label}
-        {multiline ? (
-          <textarea
-            className={`${cls} mt-1.5 block normal-case tracking-normal`}
-            rows={2}
-            maxLength={max}
-            value={value}
-            placeholder={placeholder}
-            onChange={(e) => onChange(e.target.value)}
-          />
-        ) : null}
       </label>
-      {!multiline && (
+      {multiline ? (
+        <textarea
+          id={id}
+          className={cls}
+          rows={2}
+          maxLength={max}
+          value={value}
+          placeholder={placeholder}
+          onChange={(e) => onChange(e.target.value)}
+        />
+      ) : (
         <input
-          aria-label={label}
+          id={id}
           className={cls}
           maxLength={max}
           value={value}
