@@ -117,6 +117,18 @@ _Avoid_: watchlist (in the UI), subscribe, bookmark
 The furthest Chapter reached by any Telling the reader has marked watched. It is never earlier than Chapter I.
 _Avoid_: progress, position, bookmark
 
+**Passed over**:
+A Chapter inside a Telling's span that it does not tell — today only the trial, when a guilty plea means there was no trial. Shown as passed over, not untold, except while sealed.
+_Avoid_: skipped (in the UI), missing
+
+**Narration**:
+A Story's chapter titles, loglines and recap tiers, drafted by AI once per telling set and checked by the classifier, with an editor's changes laid over them (ADR-0007).
+_Avoid_: summary, description, blurb
+
+**Recap tier**:
+The "Previously on…" for a reader whose Place is a given Chapter. One per Chapter, so no recap is ever written for one reader.
+_Avoid_: personal recap, catch-up
+
 **Spoiler shield**:
 Seals anything past the reader's Place: Chapter names, outcome terms, and the names of perpetrators and suspects the Story's title doesn't already contain. It is applied on the server, so sealed words never reach the page.
 _Avoid_: spoiler filter, blur, hide
@@ -132,4 +144,12 @@ The home shelf. It holds the Story you're in the middle of, new chapters, everyt
 Every Telling as it aired, newest first. Formerly the coverage timeline.
 
 **The Cutting Room**:
-Review and Merge, where the case graph is corrected. Editing the case graph is editing the story.
+Review, Merge and Narration, where the case graph and its telling are corrected. Editing the case graph is editing the story.
+
+**Alert**:
+A notice that something happened to a Story — a new story, a new chapter aired, broke wide, an ending arrived — detected from an ingest diff and sent by Web Push to a reader's device or by Hark to the owner. It never says what happened in the Story (ADR-0008).
+_Avoid_: notification (for the event), ping, update
+
+**Digest**:
+One Alert standing for several, sent instead of one per Story when they arrive together or during a backfill.
+_Avoid_: batch, summary
