@@ -91,6 +91,9 @@ export interface DossierCoverage {
   releasedAt: string | null;
   status: "proposed" | "confirmed";
   confidence: number | null;
+  seasonNumber: number | null;
+  episodeNumber: number | null;
+  caseScope: "episode" | "season" | "series";
 }
 
 export interface DossierData {
@@ -145,6 +148,9 @@ export async function loadDossier(d: Db, caseId: string): Promise<DossierData | 
       releasedAt: mediaItems.releasedAt,
       status: coverage.status,
       confidence: coverage.confidence,
+      seasonNumber: mediaItems.seasonNumber,
+      episodeNumber: mediaItems.episodeNumber,
+      caseScope: sources.caseScope,
     })
     .from(coverage)
     .innerJoin(mediaItems, eq(mediaItems.id, coverage.mediaItemId))

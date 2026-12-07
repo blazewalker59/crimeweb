@@ -1,5 +1,5 @@
 /**
- * A Story (ADR-0005) — the Case told as chapters, replacing the case dossier.
+ * A Story (ADR-0006) — the Case told as chapters, replacing the case dossier.
  *
  * The title card, the spoiler shield, story order against air order, the
  * chapters, and the reader's path through them. The dossier's coverage lanes

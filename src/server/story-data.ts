@@ -14,7 +14,7 @@ import {
 } from "@/db/schema";
 
 /**
- * The queries behind Stories, Following and the spoiler shield (ADR-0005).
+ * The queries behind Stories, Following and the spoiler shield (ADR-0006).
  *
  * Plain functions over a Drizzle instance, like coverage-points.ts, so the
  * integration suite runs them against real D1. Every function that touches
@@ -71,6 +71,9 @@ export async function loadStoryInputs(
       stillPath: mediaItems.stillPath,
       kind: mediaItems.kind,
       releasedAt: mediaItems.releasedAt,
+      seasonNumber: mediaItems.seasonNumber,
+      episodeNumber: mediaItems.episodeNumber,
+      caseScope: sources.caseScope,
       status: coverage.status,
     })
     .from(coverage)
@@ -99,6 +102,9 @@ export async function loadStoryInputs(
       kind: r.kind,
       releasedAt: r.releasedAt ? iso(r.releasedAt) : null,
       status: r.status === "confirmed" ? "confirmed" : "proposed",
+      seasonNumber: r.seasonNumber,
+      episodeNumber: r.episodeNumber,
+      caseScope: r.caseScope,
     });
   }
   return out;

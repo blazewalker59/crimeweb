@@ -1,11 +1,12 @@
 /**
- * The Story read model (ADR-0005): a Case told as chapters, with a watch
+ * The Story read model (ADR-0006): a Case told as chapters, with a watch
  * order, the reader's progress through it, and the spoiler shield applied.
  *
  * Pure. The server loads rows and the reader's state, calls `buildStory`, and
  * ships the result; nothing sealed ever leaves this function as text.
  */
 import {
+  PHASES,
   PHASE_TITLES,
   airOrder,
   chapterSpan,
@@ -50,6 +51,54 @@ export interface TellingRow {
   /** YYYY-MM-DD or null. */
   releasedAt: string | null;
   status: "confirmed" | "proposed";
+  seasonNumber?: number | null;
+  episodeNumber?: number | null;
+  /** The Source's case scope (ADR-0005). `series`/`season` mean a docuseries:
+   *  its episodes are chapters of one telling, watched in order. */
+  caseScope?: "episode" | "season" | "series";
+}
+
+/** The films bucket is a Source in the model, not a programme to a reader. */
+export const FILMS_SOURCE_NAME = "Documentary films";
+
+/** What the reader calls where a telling came from: a programme, or "Film". */
+export const programmeName = (t: { sourceName: string; kind: "episode" | "film" }) =>
+  t.kind === "film" || t.sourceName === FILMS_SOURCE_NAME ? "Film" : t.sourceName;
+
+const isSerial = (t: TellingRow) => t.caseScope === "series" || t.caseScope === "season";
+
+/**
+ * Classify every telling, then keep each docuseries in episode order. Its
+ * episodes are chapters of one telling: a later episode never opens earlier,
+ * or reaches less far, than the one before it. Without this, a quiet middle
+ * episode whose synopsis names no phase would sort back to Chapter I.
+ */
+export function classifyTellings<T extends TellingRow>(rows: Array<T>) {
+  const out = rows.map((t) => ({ ...t, ...classifyTelling(t), serial: isSerial(t) }));
+  const groups = new Map<string, typeof out>();
+  for (const t of out) {
+    if (!t.serial) continue;
+    const key = `${t.sourceName}|${t.caseScope === "season" ? (t.seasonNumber ?? 0) : ""}`;
+    const g = groups.get(key) ?? [];
+    g.push(t);
+    groups.set(key, g);
+  }
+  for (const g of groups.values()) {
+    g.sort(
+      (a, b) =>
+        (a.seasonNumber ?? 0) - (b.seasonNumber ?? 0) ||
+        (a.episodeNumber ?? 0) - (b.episodeNumber ?? 0),
+    );
+    let opens = 0;
+    let reaches = 0;
+    for (const t of g) {
+      opens = Math.max(opens, phaseIndex(t.opens));
+      reaches = Math.max(reaches, opens, phaseIndex(t.reaches));
+      t.opens = PHASES[opens];
+      t.reaches = PHASES[reaches];
+    }
+  }
+  return out;
 }
 
 export interface ReaderState {
@@ -82,6 +131,8 @@ export interface TellingView {
   airRank: number;
   /** Covers nothing the path does not already cover: an alternate angle. */
   alternate: boolean;
+  /** "S1 E3" for a docuseries episode; null otherwise. */
+  episodeLabel: string | null;
 }
 
 export type ChapterState = "seen" | "unseen" | "untold";
@@ -217,17 +268,18 @@ function joinNames(names: Array<string>): string {
  * telling whose chapters the path already covers becomes an alternate angle,
  * so the watch order never nags anyone to watch the same chapter twice.
  */
-export function pathAndAlternates<T extends { mediaId: string; opens: Phase; reaches: Phase }>(
-  ordered: Array<T>,
-  watched: Set<string>,
-): Set<string> {
+export function pathAndAlternates<
+  T extends { mediaId: string; opens: Phase; reaches: Phase; serial?: boolean },
+>(ordered: Array<T>, watched: Set<string>): Set<string> {
   const covered = new Set<Phase>();
   const onPath = new Set<string>();
   const add = (t: T) => {
     onPath.add(t.mediaId);
     for (const p of spanPhases(t)) covered.add(p);
   };
-  for (const t of ordered) if (watched.has(t.mediaId)) add(t);
+  // Watched tellings, and every episode of a docuseries — it is watched
+  // through, not dipped into — are always on the path.
+  for (const t of ordered) if (watched.has(t.mediaId) || t.serial) add(t);
   for (const t of ordered) {
     if (onPath.has(t.mediaId)) continue;
     if (spanPhases(t).some((p) => !covered.has(p))) add(t);
@@ -248,9 +300,7 @@ export interface BuildInput {
 
 export function buildStory({ case: c, people, tellings, waves, reader }: BuildInput): StoryView {
   const mode: ShieldMode = reader.shield ? "seal" : "reveal";
-  const names = protectedNames(people, c.displayTitle);
-
-  const classified = tellings.map((t) => ({ ...t, ...classifyTelling(t) }));
+  const classified = classifyTellings(tellings);
   const confirmed = classified.filter((t) => t.status === "confirmed");
   const ordered = watchOrder(confirmed);
   const aired = airOrder(confirmed);
@@ -259,6 +309,9 @@ export function buildStory({ case: c, people, tellings, waves, reader }: BuildIn
 
   const watchedReaches = ordered.filter((t) => reader.watched.has(t.mediaId)).map((t) => t.reaches);
   const place = readerPlace(watchedReaches);
+  // Once the reader has watched a telling that reaches the accused, who was
+  // accused is no longer a spoiler — later tellings may name them.
+  const names = place >= phaseIndex("accused") ? [] : protectedNames(people, c.displayTitle);
   const phases = storyPhases(confirmed);
   const lastSeen = reader.following
     ? (reader.following.lastSeenAt ?? reader.following.since)
@@ -273,7 +326,7 @@ export function buildStory({ case: c, people, tellings, waves, reader }: BuildIn
     const r = (text: string) => (past ? redact(text, names, mode) : plain(text));
     return {
       mediaId: t.mediaId,
-      sourceName: t.sourceName,
+      sourceName: programmeName(t),
       title: r(t.title),
       overview: t.overview ? r(t.overview) : [],
       stillPath: sealed ? null : t.stillPath,
@@ -287,6 +340,8 @@ export function buildStory({ case: c, people, tellings, waves, reader }: BuildIn
       isNew: lastSeen !== null && !watched && t.releasedAt !== null && t.releasedAt > lastSeen,
       airRank: airRank.get(t.mediaId) ?? 0,
       alternate: alternates.has(t.mediaId),
+      episodeLabel:
+        t.serial && t.episodeNumber != null ? `S${t.seasonNumber ?? 1} E${t.episodeNumber}` : null,
     };
   };
 
@@ -369,7 +424,9 @@ export function buildStory({ case: c, people, tellings, waves, reader }: BuildIn
   const watchedIdx = order.map((t, i) => (t.watched ? i : -1)).filter((i) => i >= 0);
   const newGoesEarlier = newOnes.some((n) => watchedIdx.some((w) => order.indexOf(n) < w));
 
-  const sources = [...new Set(aired.map((t) => t.sourceName))];
+  const sources = [
+    ...new Set(aired.map((t) => (programmeName(t) === "Film" ? "a film" : t.sourceName))),
+  ];
 
   return {
     id: c.id,

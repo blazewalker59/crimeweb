@@ -1,5 +1,5 @@
 /**
- * Broke Wide — the Convergence briefing (ADR-0004), retold (ADR-0005).
+ * Broke Wide — the Convergence briefing (ADR-0004), retold (ADR-0006).
  *
  * Convergence is the signal the product exists to surface, and it is rare —
  * roughly one Case in twenty. Here it is the subject: the night a second
@@ -14,8 +14,8 @@ import { Letterbox } from "@/components/noir/Letterbox";
 import { Redacted } from "@/components/noir/Redacted";
 import { TitleCard } from "@/components/noir/StoryCard";
 import { useAction } from "@/components/noir/useAction";
-import { DEFAULT_PERIOD, humanDays, isPeriod } from "@/lib/convergence";
-import { fmtDay } from "@/lib/story";
+import { humanDays, isPeriod } from "@/lib/convergence";
+import { FILMS_SOURCE_NAME, fmtDay } from "@/lib/story";
 import { currentUser } from "@/server/auth";
 import { getBriefing } from "@/server/briefing";
 import { followStory } from "@/server/stories";
@@ -35,14 +35,15 @@ const PERIOD_PHRASE: Record<Period, string> = {
 };
 
 export const Route = createFileRoute("/broke-wide")({
-  // Omitted rather than defaulted in the URL, so plain /broke-wide links work.
+  // No period in the URL means "open on something": the default window, or
+  // the nearest wider one with content (the server decides and says so).
   validateSearch: (s: Record<string, unknown>): { period?: Period } =>
-    isPeriod(s.period) && s.period !== DEFAULT_PERIOD ? { period: s.period } : {},
+    isPeriod(s.period) ? { period: s.period } : {},
   beforeLoad: async () => {
     const user = await currentUser();
     if (!user) throw redirect({ to: "/signin" });
   },
-  loaderDeps: ({ search }) => ({ period: search.period ?? DEFAULT_PERIOD }),
+  loaderDeps: ({ search }) => ({ period: search.period }),
   loader: async ({ deps }) => await getBriefing({ data: deps.period }),
   head: () => ({ meta: [{ title: "Broke Wide — CrimeWeb" }] }),
   pendingComponent: () => <Loading message="Reading the wires…" />,
@@ -56,7 +57,7 @@ function PeriodTabs({ current }: { current: Period }) {
         <Link
           key={p}
           to="/broke-wide"
-          search={p === DEFAULT_PERIOD ? {} : { period: p }}
+          search={{ period: p }}
           aria-current={current === p ? "page" : undefined}
           className={`pill ${current === p ? "pill-crimson" : "hover:text-bone"}`}
         >
@@ -100,7 +101,7 @@ function MiniRelay({ item }: { item: BriefingItem }) {
             <span className="sr-only">
               {a.lagDays === 0 ? "Opened: " : `Followed ${humanDays(a.lagDays)} later: `}
             </span>
-            {a.sourceName}
+            {a.sourceName === FILMS_SOURCE_NAME ? "Film" : a.sourceName}
           </b>
         </li>
       ))}
@@ -319,7 +320,7 @@ function Ledger({ records, period }: { records: Array<SourceRecord>; period: Per
 
 function BrokeWide() {
   const briefing = Route.useLoaderData();
-  const { period, items, records, casesCovered, lead } = briefing;
+  const { period, fellBackFrom, items, records, casesCovered, lead } = briefing;
   const convergedCases = new Set(items.map((i) => i.case.id)).size;
   const share = casesCovered > 0 ? Math.round((convergedCases / casesCovered) * 100) : 0;
   const keys = Object.keys(PERIOD_LABELS) as Array<Period>;
@@ -339,6 +340,12 @@ function BrokeWide() {
             {items.length} {items.length === 1 ? "story" : "stories"} broke wide{" "}
             {PERIOD_PHRASE[period]}
           </div>
+          {fellBackFrom && (
+            <p className="narrator mt-2 mb-0 text-base text-bone-2">
+              Nothing broke wide {PERIOD_PHRASE[fellBackFrom]}, so here’s{" "}
+              {period === "all" ? "every time it has" : PERIOD_PHRASE[period].replace(/^in /, "")}.
+            </p>
+          )}
           <h1 className="display mt-3 text-[52px] sm:text-[100px]">
             The Night It
             <br />

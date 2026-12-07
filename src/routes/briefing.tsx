@@ -1,4 +1,4 @@
-/** The Convergence briefing is presented as Broke Wide (ADR-0005). */
+/** The Convergence briefing is presented as Broke Wide (ADR-0006). */
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import type { Period } from "@/lib/convergence";
 import { isPeriod } from "@/lib/convergence";

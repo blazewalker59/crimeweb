@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { CoveragePoint } from "@/lib/convergence";
 import {
   convergencesSince,
+  effectivePeriod,
   humanDays,
   isPeriod,
   periodStart,
@@ -182,5 +183,26 @@ describe("humanDays", () => {
     [1200, "3 years"],
   ])("%i -> %s", (days, text) => {
     expect(humanDays(days)).toBe(text);
+  });
+});
+
+describe("effectivePeriod", () => {
+  const today = "2026-12-06";
+  const wide = [pt("c", "Dateline", "2026-03-01"), pt("c", "20/20", "2026-03-10")];
+
+  it("honours an explicit choice, even an empty one", () => {
+    expect(effectivePeriod(wide, "30d", today)).toEqual({ period: "30d", fellBackFrom: null });
+  });
+
+  it("falls back from an empty default to the nearest window with content", () => {
+    expect(effectivePeriod(wide, null, today)).toEqual({ period: "1y", fellBackFrom: "90d" });
+    const old = [pt("o", "Dateline", "2020-01-01"), pt("o", "20/20", "2020-01-02")];
+    expect(effectivePeriod(old, null, today)).toEqual({ period: "all", fellBackFrom: "90d" });
+  });
+
+  it("keeps the default when it has content, or when nothing ever converged", () => {
+    const recent = [pt("r", "Dateline", "2026-11-20"), pt("r", "20/20", "2026-11-21")];
+    expect(effectivePeriod(recent, null, today)).toEqual({ period: "90d", fellBackFrom: null });
+    expect(effectivePeriod([], null, today)).toEqual({ period: "90d", fellBackFrom: null });
   });
 });

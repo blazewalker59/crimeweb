@@ -65,7 +65,7 @@ export function WatchOrder({ story, busy, onWatched }: Props) {
               <div className="text-[12.5px] text-bone-3">
                 {t.releasedAt ? `Aired ${fmtDay(t.releasedAt)}` : "Air date unknown"}
                 {story.ordersDiffer && ` · aired ${ordinal(t.airRank)}`}
-                {t.kind === "film" && " · film"}
+                {t.episodeLabel && ` · ${t.episodeLabel}`}
               </div>
               <div
                 className="mt-2.5 flex items-center gap-[3px]"

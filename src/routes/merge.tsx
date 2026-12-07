@@ -1,6 +1,6 @@
 /**
  * Merge and the Provisional Case queue (issue #26) — the Cutting Room's
- * second bench (ADR-0005). In the UI a Case is a Story.
+ * second bench (ADR-0006). In the UI a Case is a Story.
  *
  * Side-by-side, because judging a merge needs both cases visible at once —
  * which no discovery surface provides. That was variant B of the

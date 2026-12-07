@@ -1,5 +1,5 @@
 /**
- * Chapters: where in a Story each Telling begins and ends (ADR-0005).
+ * Chapters: where in a Story each Telling begins and ends (ADR-0006).
  *
  * A Story moves through six phases — the crime, the trail, the accused, the
  * trial, the verdict, and what came after. Programmes cover whichever stretch
@@ -147,6 +147,9 @@ export interface Ordered {
   reaches: Phase;
   /** YYYY-MM-DD, or null. */
   releasedAt: string | null;
+  /** A docuseries binge-drops every episode on one date; these keep its order. */
+  seasonNumber?: number | null;
+  episodeNumber?: number | null;
 }
 
 /**
@@ -161,9 +164,13 @@ export function watchOrder<T extends Ordered>(tellings: Array<T>): Array<T> {
       phaseIndex(a.reaches) - phaseIndex(b.reaches) ||
       phaseIndex(a.opens) - phaseIndex(b.opens) ||
       compareDates(a.releasedAt, b.releasedAt) ||
+      compareEpisodes(a, b) ||
       a.mediaId.localeCompare(b.mediaId),
   );
 }
+
+const compareEpisodes = (a: Ordered, b: Ordered) =>
+  (a.seasonNumber ?? 0) - (b.seasonNumber ?? 0) || (a.episodeNumber ?? 0) - (b.episodeNumber ?? 0);
 
 function compareDates(a: string | null, b: string | null): number {
   if (a === b) return 0;
@@ -175,7 +182,10 @@ function compareDates(a: string | null, b: string | null): number {
 /** Air order, oldest first, for showing story order against it. */
 export function airOrder<T extends Ordered>(tellings: Array<T>): Array<T> {
   return [...tellings].sort(
-    (a, b) => compareDates(a.releasedAt, b.releasedAt) || a.mediaId.localeCompare(b.mediaId),
+    (a, b) =>
+      compareDates(a.releasedAt, b.releasedAt) ||
+      compareEpisodes(a, b) ||
+      a.mediaId.localeCompare(b.mediaId),
   );
 }
 

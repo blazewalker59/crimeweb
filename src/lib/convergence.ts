@@ -238,3 +238,23 @@ export function humanDays(days: number): string {
   if (d < 730) return `${Math.round(d / 30.44)} months`;
   return `${Math.round(d / 365.25)} years`;
 }
+
+/**
+ * The period Broke Wide shows. An explicit choice is honoured as is. With no
+ * choice, it is the default window — or, when nothing converged in it, the
+ * narrowest wider window that has something, so the page opens on content
+ * and says which window it fell back from.
+ */
+export function effectivePeriod(
+  points: Array<CoveragePoint>,
+  requested: Period | null,
+  today: string,
+): { period: Period; fellBackFrom: Period | null } {
+  if (requested !== null) return { period: requested, fellBackFrom: null };
+  const order = Object.keys(PERIODS) as Array<Period>;
+  for (const p of order.slice(order.indexOf(DEFAULT_PERIOD))) {
+    if (convergencesSince(points, periodStart(p, today)).length > 0)
+      return { period: p, fellBackFrom: p === DEFAULT_PERIOD ? null : DEFAULT_PERIOD };
+  }
+  return { period: DEFAULT_PERIOD, fellBackFrom: null };
+}

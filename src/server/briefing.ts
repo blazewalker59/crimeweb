@@ -10,8 +10,8 @@ import type { StoryView } from "@/lib/story";
 import { db } from "@/db";
 import { pickYourTelling } from "@/lib/broke-wide";
 import {
-  DEFAULT_PERIOD,
   convergencesSince,
+  effectivePeriod,
   groupByCase,
   isPeriod,
   periodStart,
@@ -22,7 +22,7 @@ import { toCard } from "@/lib/shelf";
 import { buildStory } from "@/lib/story";
 
 /**
- * The Convergence briefing (ADR-0004), presented as Broke Wide (ADR-0005).
+ * The Convergence briefing (ADR-0004), presented as Broke Wide (ADR-0006).
  *
  * The timeline answers "what aired"; Heat answers "what is hot". Neither says
  * what the product's core signal looked like as an EVENT: which Cases just
@@ -52,6 +52,9 @@ export interface BriefingItem {
 
 export interface Briefing {
   period: Period;
+  /** Set when no period was chosen and the default window was empty: the
+   *  page shows `period` instead, and says so. */
+  fellBackFrom: Period | null;
   since: string | null;
   today: string;
   items: Array<BriefingItem>;
@@ -68,14 +71,17 @@ export interface Briefing {
 const MAX_ITEMS = 60;
 
 export const getBriefing = createServerFn({ method: "GET" })
-  .validator((period: unknown): Period => (isPeriod(period) ? period : DEFAULT_PERIOD))
-  .handler(async ({ data: period }): Promise<Briefing> => {
+  // No period means "whatever is worth showing": the default window, or the
+  // nearest wider one with something in it.
+  .validator((period: unknown): Period | null => (isPeriod(period) ? period : null))
+  .handler(async ({ data: requested }): Promise<Briefing> => {
     const user = await requireUser();
     const d = db();
     const today = new Date().toISOString().slice(0, 10);
+    const points = await loadCoveragePoints(d);
+    const { period, fellBackFrom } = effectivePeriod(points, requested, today);
     const since = periodStart(period, today);
 
-    const points = await loadCoveragePoints(d);
     const all = convergencesSince(points, since);
     const shown = all.slice(0, MAX_ITEMS);
     const ids = [...new Set(shown.map((c) => c.caseId))];
@@ -142,5 +148,14 @@ export const getBriefing = createServerFn({ method: "GET" })
       points.filter((p) => since === null || p.releasedAt >= since).map((p) => p.caseId),
     ).size;
 
-    return { period, since, today, items, records: sourceRecords(all), casesCovered, lead };
+    return {
+      period,
+      fellBackFrom,
+      since,
+      today,
+      items,
+      records: sourceRecords(all),
+      casesCovered,
+      lead,
+    };
   });

@@ -1,5 +1,5 @@
 /**
- * The spoiler shield (ADR-0005).
+ * The spoiler shield (ADR-0006).
  *
  * A reader's PLACE in a Story is the furthest phase any telling they have
  * watched reaches — never less than the first chapter, since knowing a crime

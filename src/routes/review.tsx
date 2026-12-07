@@ -1,6 +1,6 @@
 /**
  * The correction surface — a triage inbox (issue #15, #25). Presented as the
- * Cutting Room's first bench (ADR-0005).
+ * Cutting Room's first bench (ADR-0006).
  *
  * Promotes the accepted prototype design (variant A). The prototype lives at
  * /prototype/corrections and is deleted in #28.

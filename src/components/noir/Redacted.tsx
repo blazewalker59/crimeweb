@@ -1,5 +1,5 @@
 /**
- * Renders shielded text (ADR-0005).
+ * Renders shielded text (ADR-0006).
  *
  * A sealed segment arrives from the server as a LENGTH, not words, so there
  * is nothing here to leak: the bar is sized in `ch` and announced to screen

@@ -26,7 +26,7 @@ import { buildStory } from "@/lib/story";
 import { toPlainText } from "@/lib/spoiler-shield";
 
 /**
- * Stories, Following and the spoiler shield (ADR-0005).
+ * Stories, Following and the spoiler shield (ADR-0006).
  *
  * Every handler calls `requireUser()` itself — server functions are public
  * HTTP endpoints, and reader state is private per user (ADR-0002). The
@@ -43,6 +43,9 @@ const toTelling = (c: DossierCoverage): TellingRow => ({
   kind: c.kind,
   releasedAt: c.releasedAt,
   status: c.status,
+  seasonNumber: c.seasonNumber,
+  episodeNumber: c.episodeNumber,
+  caseScope: c.caseScope,
 });
 
 export interface StoryPage {

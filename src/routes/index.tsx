@@ -1,5 +1,5 @@
 /**
- * Now Following — the home shelf (ADR-0005).
+ * Now Following — the home shelf (ADR-0006).
  *
  * The story you're in the middle of, new chapters in stories you follow, the
  * rest of what you follow, then discovery: the nights stories broke wide,
@@ -511,7 +511,11 @@ function NowFollowing() {
                   <StoryCard
                     card={c}
                     showPips={false}
-                    kicker={<span className="tag tag-open">Pilot</span>}
+                    kicker={
+                      <span className="tag tag-open">
+                        {c.tellings > 1 ? `${c.tellings} episodes` : "Pilot"}
+                      </span>
+                    }
                     src={`${c.sources[0]}${c.latestAt ? ` · ${fmtDay(c.latestAt)}` : ""}`}
                     sub={<Logline card={c} />}
                   />

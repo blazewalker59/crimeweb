@@ -18,7 +18,7 @@ import { buildStory } from "@/lib/story";
  * actually means — a ranked grid puts cases in order, a timeline shows sources
  * converging.
  *
- * Presented as The Reel (ADR-0005). Titles go through the reader's spoiler
+ * Presented as The Reel (ADR-0006). Titles go through the reader's spoiler
  * shield like everywhere else — "Karen Read: The Verdict" is a spoiler on a
  * feed as much as on a Story page.
  */

@@ -1,4 +1,4 @@
-/** Cases are Stories now (ADR-0005); the old address forwards. */
+/** Cases are Stories now (ADR-0006); the old address forwards. */
 import { createFileRoute, redirect } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/cases/")({

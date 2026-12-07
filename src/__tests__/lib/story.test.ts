@@ -69,7 +69,10 @@ describe("buildStory — the spoiler shield", () => {
     const twenty = s.order.find((t) => t.sourceName === "20/20")!;
     expect(twenty.sealed).toBe(true);
     expect(twenty.stillPath).toBeNull();
-    expect(JSON.stringify(twenty)).not.toMatch(/guilty|Kohberger/i);
+    // The outcome stays sealed; the accused's name doesn't — the reader has
+    // already watched a telling that reaches the accused.
+    expect(JSON.stringify(twenty)).not.toMatch(/guilty/i);
+    expect(JSON.stringify(twenty)).toContain("Kohberger");
     expect(s.chapters.map((ch) => ch.state)).toEqual(["seen", "seen", "seen", "unseen", "unseen"]);
     expect(s.next?.sourceName).toBe("20/20");
     expect(s.chapters.find((ch) => ch.isNext)?.phase).toBe("trial");
@@ -203,6 +206,67 @@ describe("buildStory — order, progress and following", () => {
     });
     expect(s.order).toHaveLength(1);
     expect(s.unconfirmed).toHaveLength(1);
+  });
+});
+
+describe("docuseries and films", () => {
+  const ep = (n: number, title: string, overview: string): TellingRow => ({
+    mediaId: `ds${n}`,
+    sourceName: "A Body in the Snow",
+    title,
+    overview,
+    stillPath: null,
+    kind: "episode",
+    releasedAt: "2025-06-20",
+    status: "confirmed",
+    seasonNumber: 1,
+    episodeNumber: n,
+    caseScope: "series",
+  });
+  const series = [
+    ep(3, "Part Three", "A second jury hears the case. The verdict."),
+    ep(1, "Part One", "A police officer is found dead in the snow."),
+    // Names no phase: classified alone it would sort back to Chapter I.
+    ep(2, "Part Two", "The town takes sides."),
+  ];
+  const film: TellingRow = {
+    ...SEED.read[0],
+    mediaId: "film",
+    sourceName: "Documentary films",
+    kind: "film",
+    title: "A Film",
+    overview: "Investigators charged his girlfriend.",
+  };
+  const story = (r = reader()) =>
+    buildStory({
+      case: kase("r", "Death of John O'Keefe"),
+      people: [{ name: "Karen Read", role: "suspect" }],
+      tellings: [...SEED.read, ...series, film],
+      waves: [],
+      reader: r,
+    });
+
+  it("keeps a docuseries in episode order, its episodes never alternates", () => {
+    const s = story();
+    const ds = s.order.filter((t) => t.sourceName === "A Body in the Snow");
+    expect(ds.map((t) => t.episodeLabel)).toEqual(["S1 E1", "S1 E2", "S1 E3"]);
+    expect(ds.every((t) => !t.alternate)).toBe(true);
+    // Part Two inherits Part One's reach rather than falling back to Chapter I.
+    expect(ds[1].opens).toBe("crime");
+  });
+
+  it("calls a film a film", () => {
+    const s = story();
+    expect(s.order.find((t) => t.mediaId === "film")?.sourceName).toBe("Film");
+    expect(s.sources).toContain("a film");
+    expect(s.sources).not.toContain("Documentary films");
+  });
+
+  it("unseals the accused's name once the reader's place reaches the accused", () => {
+    const before = JSON.stringify(story().order);
+    expect(before).not.toContain("Karen");
+    const after = JSON.stringify(story(reader({ watched: new Set(["film"]) })).order);
+    expect(after).toContain("Karen Read");
   });
 });
 

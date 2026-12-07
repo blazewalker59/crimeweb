@@ -1,5 +1,5 @@
 /**
- * The Now Following shelf (ADR-0005): the home screen, assembled from Story
+ * The Now Following shelf (ADR-0006): the home screen, assembled from Story
  * views that already have the reader's spoiler shield applied.
  *
  * Pure. Rows, in order: the story you're in the middle of, new chapters in
@@ -11,6 +11,7 @@
 import { numeral } from "./chapters";
 import { humanDays } from "./convergence";
 import { plain } from "./spoiler-shield";
+import { FILMS_SOURCE_NAME } from "./story";
 import type { Convergence } from "./convergence";
 import type { Redacted } from "./spoiler-shield";
 import type { StoryView, TellingView } from "./story";
@@ -152,8 +153,9 @@ export function lagLabel(c: Convergence): string {
 export function relayLabel(c: Convergence): string {
   const parts: Array<string> = [];
   c.wave.arrivals.forEach((a, i) => {
-    if (i === 0) parts.push(a.sourceName);
-    else parts.push(`${a.lagDays === 0 ? "+" : "→"} ${a.sourceName}`);
+    const name = a.sourceName === FILMS_SOURCE_NAME ? "Film" : a.sourceName;
+    if (i === 0) parts.push(name);
+    else parts.push(`${a.lagDays === 0 ? "+" : "→"} ${name}`);
   });
   return parts.join(" ");
 }
@@ -230,7 +232,9 @@ export function composeShelf(
     brokeWide: brokeWide.slice(0, limits.wide),
     brokeWideTotal: brokeWide.length,
     premieres: told
-      .filter((s) => s.order.length === 1)
+      // One programme, however many episodes: a docuseries alone is still a
+      // story told once.
+      .filter((s) => s.sources.length === 1)
       .sort(byLatest)
       .slice(0, limits.premieres)
       .map(toCard),

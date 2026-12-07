@@ -1,23 +1,18 @@
 /**
- * Broke Wide's "pick your telling" (ADR-0005).
+ * Broke Wide's "pick your telling" (ADR-0006).
  *
  * When a story breaks wide, two programmes usually cover the same stretch of
  * it. Rather than ask the reader to watch both, the watch order keeps one on
  * the path and marks the other an alternate angle. This explains that choice
  * in a sentence, from the same rules the Story's watch order uses.
  */
-import { chapterSpan, classifyTelling, covers, numeral, watchOrder } from "./chapters";
+import { chapterSpan, covers, numeral, watchOrder } from "./chapters";
 import { daysBetween, humanDays } from "./convergence";
-import { pathAndAlternates } from "./story";
+import { classifyTellings, pathAndAlternates, programmeName } from "./story";
 import type { Phase } from "./chapters";
+import type { TellingRow } from "./story";
 
-export interface WideTelling {
-  mediaId: string;
-  sourceName: string;
-  title: string;
-  overview: string | null;
-  releasedAt: string | null;
-}
+export type WideTelling = TellingRow;
 
 /** No titles or synopses: the page renders those from the shielded Story. */
 export interface Pick {
@@ -48,7 +43,7 @@ export function pickYourTelling(
   story: Array<WideTelling>,
   wave: Array<string>,
 ): PickYourTelling | null {
-  const classified = story.map((t) => ({ ...t, ...classifyTelling(t) }));
+  const classified = classifyTellings(story);
   const ordered = watchOrder(classified);
   const alternates = pathAndAlternates(ordered, new Set());
   const inWave = ordered.filter((t) => wave.includes(t.mediaId));
@@ -89,7 +84,7 @@ export function pickYourTelling(
     }
     return {
       mediaId: t.mediaId,
-      sourceName: t.sourceName,
+      sourceName: programmeName(t),
       releasedAt: t.releasedAt,
       span: chapterSpan(t.opens, t.reaches),
       onPath,
