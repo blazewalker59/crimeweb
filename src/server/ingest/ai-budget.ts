@@ -10,10 +10,11 @@ import { aiUsage } from "@/db/schema";
  *
  * - CEILING (9,000) leaves 10% headroom for estimation error: extraction
  *   records an estimate, not the metered figure.
- * - Extraction keeps first claim, as before, up to 7,000 — the catalogue
- *   backfill's ~2,300 calls at ~15–45 neurons drain in about a week either way.
- * - Narration gets the other 2,000: ~25 typical stories a day, ≥11 even if
- *   every call hit its output cap.
+ * - Extraction runs first each cron, up to 7,000 — ~330 episode calls at an
+ *   estimated ~21 neurons, so the catalogue backfill's ~2,300 calls still
+ *   drain in about a week.
+ * - Narration gets the other 2,000: ~25 typical stories a day (~75 neurons
+ *   each), ≥9 even if every call hit its ~205-neuron ceiling.
  *
  * Each purpose stops at its own share AND at the shared ceiling, so a heavy
  * extraction day can only starve narration, never push past the allocation.

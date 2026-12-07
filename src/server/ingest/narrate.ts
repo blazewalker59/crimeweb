@@ -41,19 +41,24 @@ export const MAX_ATTEMPTS = 3;
 
 export type Narrator = (prompt: { system: string; user: string }) => Promise<unknown>;
 
-export const workersAiNarrator: Narrator = async (prompt) =>
-  await env.AI.run(
-    NARRATION_MODEL as never,
-    {
-      messages: [
-        { role: "system", content: prompt.system },
-        { role: "user", content: prompt.user },
-      ],
-      response_format: { type: "json_schema", json_schema: NARRATION_SCHEMA },
-      max_tokens: NARRATION_MAX_TOKENS,
-      temperature: 0.3,
-    } as never,
-  );
+/** A narrator over any Workers AI binding — the Worker's, or a script's proxy. */
+export const aiNarrator =
+  (ai: Pick<Ai, "run">): Narrator =>
+  async (prompt) =>
+    await ai.run(
+      NARRATION_MODEL as never,
+      {
+        messages: [
+          { role: "system", content: prompt.system },
+          { role: "user", content: prompt.user },
+        ],
+        response_format: { type: "json_schema", json_schema: NARRATION_SCHEMA },
+        max_tokens: NARRATION_MAX_TOKENS,
+        temperature: 0.3,
+      } as never,
+    );
+
+export const workersAiNarrator: Narrator = (prompt) => aiNarrator(env.AI)(prompt);
 
 export interface NarrateReport {
   /** Stories whose cached narration is missing or stale. */

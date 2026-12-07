@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { SEED } from "../_fixtures/seed";
-import { IDAHO_GOOD, IDAHO_IDS, asWorkersAi } from "../_fixtures/narration";
+import { IDAHO_GOOD, IDAHO_IDS, READ_GOOD, asWorkersAi } from "../_fixtures/narration";
 import type { NarrationInput } from "@/lib/narration";
 import type { ReaderState, TellingRow } from "@/lib/story";
 import {
@@ -72,6 +72,17 @@ describe("validateNarration", () => {
     });
     expect(Object.keys(v.draft.chapters)).toEqual(["crime", "trail", "accused", "verdict"]);
     expect(Object.keys(v.draft.recap)).toEqual(["crime", "trail", "accused", "verdict"]);
+  });
+
+  it("passes the Karen Read fixture whole (the local screenshot data is honest)", () => {
+    const people = [
+      { name: "John O'Keefe", role: "victim" },
+      { name: "Karen Read", role: "suspect" },
+    ];
+    const input = { ...inputOf(SEED.read, "Death of John O'Keefe"), people };
+    const v = validateNarration(asWorkersAi(READ_GOOD), input, heuristic(SEED.read))!;
+    expect(v.rejected).toEqual([]);
+    expect(Object.keys(v.draft.chapters)).toHaveLength(5);
   });
 
   it("rejects a response that is not the schema outright", () => {

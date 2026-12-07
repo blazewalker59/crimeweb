@@ -68,3 +68,69 @@ export const asWorkersAi = (
   choices: [{ message: { content: JSON.stringify(body) } }],
   usage,
 });
+
+export const READ_IDS = {
+  night: ref("read", "Dateline"), // The Night of the Nor'easter (first Dateline)
+};
+
+/** Air order: Dateline 2024-10-18 (t1), 20/20 2025-06-18 (t2), Dateline 2025-06-19 (t3). */
+export const READ_GOOD = {
+  tellings: [
+    { ref: "t1", opens: "crime", reaches: "accused", skipsTrial: false },
+    { ref: "t2", opens: "accused", reaches: "verdict", skipsTrial: false },
+    { ref: "t3", opens: "trial", reaches: "verdict", skipsTrial: false },
+  ],
+  chapters: [
+    {
+      phase: "crime",
+      title: "A Body in the Snow",
+      logline:
+        "A nor'easter hits Canton, Massachusetts, and police officer John O'Keefe is found dead outside a colleague's house.",
+    },
+    {
+      phase: "trail",
+      title: "The Night of the Storm",
+      logline:
+        "Investigators try to piece together what happened in the hours before he was found.",
+    },
+    {
+      phase: "accused",
+      title: "The Girlfriend",
+      logline: "Karen Read, his girlfriend, is charged with his death, and the town takes sides.",
+    },
+    {
+      phase: "trial",
+      title: "Dedham",
+      logline: "The case goes before a jury in Dedham, Massachusetts.",
+    },
+    {
+      phase: "verdict",
+      title: "Her Fate",
+      logline: "At the end of the retrial, Karen Read learns her fate.",
+    },
+  ],
+  recap: [
+    {
+      through: "crime",
+      text: "During a nor'easter in Canton, Massachusetts, police officer John O'Keefe is found dead in the snow outside another officer's house.",
+    },
+    {
+      through: "trail",
+      text: "Police officer John O'Keefe is found dead in the snow in Canton during a nor'easter. Investigators try to piece together what happened that night.",
+    },
+    {
+      through: "accused",
+      text: "Police officer John O'Keefe is found dead in the snow in Canton during a nor'easter. His girlfriend, Karen Read, is charged with his death — and the question of whether she was to blame divides the town.",
+    },
+    {
+      through: "verdict",
+      text: "John O'Keefe is found dead in the snow in Canton. Karen Read is charged with his death, goes before a jury twice in Dedham, and at the end of the retrial learns her fate.",
+    },
+  ],
+};
+
+/** Local Story id → the model response `scripts/narrate-local.ts --fixture` returns. */
+export const LOCAL_FIXTURES: Record<string, unknown> = {
+  case_dev_idaho: IDAHO_GOOD,
+  case_dev_read: READ_GOOD,
+};
