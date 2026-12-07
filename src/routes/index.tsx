@@ -255,7 +255,9 @@ function NewChapterFeature({ item }: { item: NewChapter }) {
           id={card.id}
           title={card.title}
           year={telling.releasedAt?.slice(0, 4) ?? ""}
-          kicker={<span className="tag tag-new">New chapter</span>}
+          kicker={
+            <span className="tag tag-new">{telling.alternate ? "New telling" : "New chapter"}</span>
+          }
           pips={card.pips}
           titleSize={34}
           className="md:!aspect-[2.39/1]"

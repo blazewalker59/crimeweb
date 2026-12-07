@@ -94,8 +94,7 @@ function Reel() {
       <div className="label label-sodium">Every telling, as it aired</div>
       <h1 className="display mt-3 text-[48px] sm:text-[80px]">The Reel</h1>
       <p className="narrator mt-3 max-w-2xl text-lg">
-        Newest first, uncut and in air order. When a second programme picks a story up, it shows
-        here first.
+        Newest first, in air order. When a second programme picks a story up, it shows here first.
       </p>
 
       <nav className="mt-8 flex flex-wrap gap-2" aria-label="Filter by programme">
