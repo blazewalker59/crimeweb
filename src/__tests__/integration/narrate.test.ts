@@ -13,6 +13,11 @@ import {
   requestRegeneration,
 } from "@/server/ingest/narrate";
 import { loadNarrations, loadStoryInputs } from "@/server/story-data";
+import {
+  loadNarrationEditor,
+  loadNarrationSummaries,
+  saveNarrationEdits,
+} from "@/server/narration-data";
 import { buildStory } from "@/lib/story";
 import { toPlainText } from "@/lib/spoiler-shield";
 
@@ -221,5 +226,69 @@ describe("the ai_usage ledger", () => {
     expect(await rows(`SELECT day, purpose, calls, neurons FROM ai_usage`)).toEqual([
       { day: "2026-12-06", purpose: "extract", calls: 5, neurons: 75 },
     ]);
+  });
+});
+
+describe("the Cutting Room's narration bench", () => {
+  async function editorUser() {
+    await exec(
+      `INSERT INTO user (id, name, email, email_verified, created_at, updated_at)
+       VALUES ('ed', 'Editor', 'ed@example.test', 0, unixepoch(), unixepoch())`,
+    );
+  }
+
+  it("lists each story's narration status", async () => {
+    expect((await loadNarrationSummaries(d)).map((s) => [s.caseId, s.status])).toEqual([
+      ["idaho", "never"],
+    ]);
+    await narrateStories({ now: NOW, narrator: fakeModel().narrator });
+    expect((await loadNarrationSummaries(d))[0].status).toBe("fresh");
+    await requestRegeneration(d, "idaho", NOW);
+    expect((await loadNarrationSummaries(d))[0].status).toBe("requested");
+  });
+
+  it("saves an editor's overrides, keeps them through a redraft, and warns about spoilers", async () => {
+    await editorUser();
+    await narrateStories({ now: NOW, narrator: fakeModel().narrator });
+    const { warnings } = await saveNarrationEdits(
+      d,
+      "ed",
+      "idaho",
+      {
+        spans: {
+          [SEED.idaho[0].mediaId]: { opens: "crime", reaches: "trail", skips: [] },
+          not_this_story: { opens: "crime", reaches: "after", skips: [] },
+        },
+        chapters: { crime: { title: "  King Road,\n4 a.m.  ", logline: "He pleaded guilty." } },
+        recap: { trail: "" },
+      },
+      NOW,
+    );
+    expect(warnings).toEqual([expect.stringMatching(/^Chapter crime: /)]);
+
+    const ed = (await loadNarrationEditor(d, "idaho"))!;
+    expect(ed.editedBy).toBe("Editor");
+    expect(ed.chapters[0].edit).toEqual({
+      title: "King Road, 4 a.m.",
+      logline: "He pleaded guilty.",
+    });
+    expect(ed.tellings.find((t) => t.mediaId === SEED.idaho[0].mediaId)!.edit?.reaches).toBe(
+      "trail",
+    );
+    expect(ed.tellings.every((t) => t.mediaId !== "not_this_story")).toBe(true);
+    expect(ed.recap.find((r) => r.phase === "trail")!.edit).toBe("");
+
+    await requestRegeneration(d, "idaho", NOW);
+    await narrateStories({ now: NOW, narrator: fakeModel().narrator });
+    expect((await loadNarrationEditor(d, "idaho"))!.chapters[0].edit?.title).toBe(
+      "King Road, 4 a.m.",
+    );
+  });
+
+  it("clearing every edit stores none", async () => {
+    await editorUser();
+    await saveNarrationEdits(d, "ed", "idaho", { chapters: { crime: { title: "X" } } }, NOW);
+    await saveNarrationEdits(d, "ed", "idaho", {}, NOW);
+    expect((await narrationRow(d, "idaho"))!.edits).toBeNull();
   });
 });

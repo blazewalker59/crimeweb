@@ -17,6 +17,7 @@ import { useAction } from "@/components/noir/useAction";
 import { ChapterList } from "@/components/story/ChapterList";
 import { StoryVsAir } from "@/components/story/StoryVsAir";
 import { WatchOrder } from "@/components/story/WatchOrder";
+import { phaseIndex } from "@/lib/chapters";
 import { humanDays } from "@/lib/convergence";
 import { ghostYear, letterboxGrade } from "@/lib/grade";
 import { toCard } from "@/lib/shelf";
@@ -362,7 +363,7 @@ function StoryRoute() {
               >
                 {story.following ? "✓ Following" : "+ Follow this story"}
               </button>
-              {story.previously.length > 0 && next && (
+              {(story.recap || story.previously.length > 0) && next && (
                 <a href="#previously" className="btn">
                   Previously on…
                 </a>
@@ -382,24 +383,34 @@ function StoryRoute() {
         <ShieldBar page={page} onSet={setShield} />
         <Arc story={story} />
 
-        {story.previously.length > 0 && next && (
+        {(story.recap || story.previously.length > 0) && next && (
           <section id="previously" aria-labelledby="prev-title" className="mt-14 scroll-mt-24">
             <div className="flex flex-wrap items-baseline gap-4">
               <h2 id="prev-title" className="display text-[30px] sm:text-[36px]">
                 Previously on…
               </h2>
-              <em className="narrator">written only from what you’ve already watched</em>
+              <em className="narrator">
+                {story.recap
+                  ? `the story up to Chapter ${roman(phaseIndex(story.recap.through) + 1)}, where you are — nothing past it`
+                  : "written only from what you’ve already watched"}
+              </em>
             </div>
-            <ol className="mt-5 grid list-none gap-4 p-0 md:grid-cols-2">
-              {story.previously.map((p) => (
-                <li key={p.title} className="border-l-2 border-sodium/50 pl-4">
-                  <div className="src">
-                    {p.sourceName} · <i className="normal-case">{p.title}</i>
-                  </div>
-                  <p className="narrator mt-1.5 mb-0 text-[17px] leading-relaxed">{p.line}</p>
-                </li>
+            {story.recap && (
+              <p className="narrator mt-5 mb-0 max-w-[760px] text-[19px] leading-relaxed text-bone sm:text-[21px]">
+                <Redacted value={story.recap.text} />
+              </p>
+            )}
+            {story.previously.length > 0 &&
+              (story.recap ? (
+                <details className="mt-4 text-sm">
+                  <summary className="cursor-pointer text-bone-3 hover:text-bone-2">
+                    In the synopses’ own words
+                  </summary>
+                  <PreviouslyList story={story} />
+                </details>
+              ) : (
+                <PreviouslyList story={story} />
               ))}
-            </ol>
             {next && (
               <p className="mt-5 mb-0 text-sm text-bone-2">
                 Next: <b className="font-normal text-bone">{next.sourceName}</b> ·{" "}
@@ -435,9 +446,28 @@ function StoryRoute() {
               <h2 id="chapters-title" className="display text-[30px] sm:text-[36px]">
                 The chapters
               </h2>
-              <em className="narrator">drawn from each telling’s published synopsis</em>
+              <em className="narrator">
+                {story.narratedBy.ai || story.narratedBy.human
+                  ? "written from each telling’s published synopsis"
+                  : "drawn from each telling’s published synopsis"}
+              </em>
             </div>
             <ChapterList story={story} />
+            {(story.narratedBy.ai || story.narratedBy.human) && (
+              <p className="mt-2 border-t border-line pt-4 text-[12px] text-bone-3">
+                {story.narratedBy.ai
+                  ? "Chapter titles and lines are drafted by AI from the synopses, then checked against the spoiler shield"
+                  : "Chapter titles and lines are written by the editors"}
+                {story.narratedBy.human && story.narratedBy.ai && ", with an editor’s changes"}.{" "}
+                <Link
+                  to="/narration/$caseId"
+                  params={{ caseId: story.id }}
+                  className="text-bone-2 underline underline-offset-2 hover:text-bone"
+                >
+                  Edit in the Cutting Room
+                </Link>
+              </p>
+            )}
           </section>
 
           <aside aria-labelledby="path-title" className="lg:sticky lg:top-[88px] lg:mt-16">
@@ -491,6 +521,21 @@ function StoryRoute() {
         <CaseFile page={page} />
       </div>
     </>
+  );
+}
+
+function PreviouslyList({ story }: { story: StoryView }) {
+  return (
+    <ol className="mt-5 grid list-none gap-4 p-0 md:grid-cols-2">
+      {story.previously.map((p) => (
+        <li key={p.title} className="border-l-2 border-sodium/50 pl-4">
+          <div className="src">
+            {p.sourceName} · <i className="normal-case">{p.title}</i>
+          </div>
+          <p className="narrator mt-1.5 mb-0 text-[17px] leading-relaxed">{p.line}</p>
+        </li>
+      ))}
+    </ol>
   );
 }
 

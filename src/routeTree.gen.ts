@@ -20,6 +20,8 @@ import { Route as SearchRouteImport } from './routes/search'
 import { Route as SigninRouteImport } from './routes/signin'
 import { Route as CasesIndexRouteImport } from './routes/cases/index'
 import { Route as CasesCaseIdRouteImport } from './routes/cases/$caseId'
+import { Route as NarrationIndexRouteImport } from './routes/narration/index'
+import { Route as NarrationCaseIdRouteImport } from './routes/narration/$caseId'
 import { Route as StoriesIndexRouteImport } from './routes/stories/index'
 import { Route as StoriesCaseIdRouteImport } from './routes/stories/$caseId'
 import { Route as ApiAuthSplatRouteImport } from './routes/api.auth.$'
@@ -79,6 +81,16 @@ const CasesCaseIdRoute = CasesCaseIdRouteImport.update({
   path: '/cases/$caseId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const NarrationIndexRoute = NarrationIndexRouteImport.update({
+  id: '/narration/',
+  path: '/narration/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NarrationCaseIdRoute = NarrationCaseIdRouteImport.update({
+  id: '/narration/$caseId',
+  path: '/narration/$caseId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const StoriesIndexRoute = StoriesIndexRouteImport.update({
   id: '/stories/',
   path: '/stories/',
@@ -106,8 +118,10 @@ export interface FileRoutesByFullPath {
   '/search': typeof SearchRoute
   '/signin': typeof SigninRoute
   '/cases/$caseId': typeof CasesCaseIdRoute
+  '/narration/$caseId': typeof NarrationCaseIdRoute
   '/stories/$caseId': typeof StoriesCaseIdRoute
   '/cases/': typeof CasesIndexRoute
+  '/narration/': typeof NarrationIndexRoute
   '/stories/': typeof StoriesIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
 }
@@ -122,8 +136,10 @@ export interface FileRoutesByTo {
   '/search': typeof SearchRoute
   '/signin': typeof SigninRoute
   '/cases/$caseId': typeof CasesCaseIdRoute
+  '/narration/$caseId': typeof NarrationCaseIdRoute
   '/stories/$caseId': typeof StoriesCaseIdRoute
   '/cases': typeof CasesIndexRoute
+  '/narration': typeof NarrationIndexRoute
   '/stories': typeof StoriesIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
 }
@@ -139,8 +155,10 @@ export interface FileRoutesById {
   '/search': typeof SearchRoute
   '/signin': typeof SigninRoute
   '/cases/$caseId': typeof CasesCaseIdRoute
+  '/narration/$caseId': typeof NarrationCaseIdRoute
   '/stories/$caseId': typeof StoriesCaseIdRoute
   '/cases/': typeof CasesIndexRoute
+  '/narration/': typeof NarrationIndexRoute
   '/stories/': typeof StoriesIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
 }
@@ -157,8 +175,10 @@ export interface FileRouteTypes {
     | '/search'
     | '/signin'
     | '/cases/$caseId'
+    | '/narration/$caseId'
     | '/stories/$caseId'
     | '/cases/'
+    | '/narration/'
     | '/stories/'
     | '/api/auth/$'
   fileRoutesByTo: FileRoutesByTo
@@ -173,8 +193,10 @@ export interface FileRouteTypes {
     | '/search'
     | '/signin'
     | '/cases/$caseId'
+    | '/narration/$caseId'
     | '/stories/$caseId'
     | '/cases'
+    | '/narration'
     | '/stories'
     | '/api/auth/$'
   id:
@@ -189,8 +211,10 @@ export interface FileRouteTypes {
     | '/search'
     | '/signin'
     | '/cases/$caseId'
+    | '/narration/$caseId'
     | '/stories/$caseId'
     | '/cases/'
+    | '/narration/'
     | '/stories/'
     | '/api/auth/$'
   fileRoutesById: FileRoutesById
@@ -206,8 +230,10 @@ export interface RootRouteChildren {
   SearchRoute: typeof SearchRoute
   SigninRoute: typeof SigninRoute
   CasesCaseIdRoute: typeof CasesCaseIdRoute
+  NarrationCaseIdRoute: typeof NarrationCaseIdRoute
   StoriesCaseIdRoute: typeof StoriesCaseIdRoute
   CasesIndexRoute: typeof CasesIndexRoute
+  NarrationIndexRoute: typeof NarrationIndexRoute
   StoriesIndexRoute: typeof StoriesIndexRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
 }
@@ -291,6 +317,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CasesCaseIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/narration/': {
+      id: '/narration/'
+      path: '/narration'
+      fullPath: '/narration/'
+      preLoaderRoute: typeof NarrationIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/narration/$caseId': {
+      id: '/narration/$caseId'
+      path: '/narration/$caseId'
+      fullPath: '/narration/$caseId'
+      preLoaderRoute: typeof NarrationCaseIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/stories/': {
       id: '/stories/'
       path: '/stories'
@@ -326,8 +366,10 @@ const rootRouteChildren: RootRouteChildren = {
   SearchRoute: SearchRoute,
   SigninRoute: SigninRoute,
   CasesCaseIdRoute: CasesCaseIdRoute,
+  NarrationCaseIdRoute: NarrationCaseIdRoute,
   StoriesCaseIdRoute: StoriesCaseIdRoute,
   CasesIndexRoute: CasesIndexRoute,
+  NarrationIndexRoute: NarrationIndexRoute,
   StoriesIndexRoute: StoriesIndexRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
 }

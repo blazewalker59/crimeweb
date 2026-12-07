@@ -35,7 +35,8 @@ export const SECTIONS = [
     to: "/review",
     label: "Cutting Room",
     short: "Cutting",
-    match: (p: string) => p.startsWith("/review") || p.startsWith("/merge"),
+    match: (p: string) =>
+      p.startsWith("/review") || p.startsWith("/merge") || p.startsWith("/narration"),
   },
 ] as const;
 
