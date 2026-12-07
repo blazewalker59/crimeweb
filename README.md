@@ -1,17 +1,19 @@
 # CrimeWeb
 
-A true crime tracker built around **cases** rather than releases. It surfaces which criminal cases are being covered right now across television and streaming, and cross-references coverage of the same case between sources.
+A true crime tracker built around **cases** rather than releases — and every case is a story. CrimeWeb finds every programme's telling of a case, puts the tellings back in story order, and never tells you how it ends before you get there.
 
 Invite-only: access is a hand-maintained allowlist, enforced at Google sign-in.
 
 ## Features
 
-- **Coverage timeline** - Every release, newest first, with a disclosure showing where else a case was covered and how far apart
-- **Cases, not episodes** - One Case is one criminal incident; episodes and films are _coverage_ of it
-- **Heat** - Cases ranked by recency of coverage multiplied by how many distinct sources converged on them
-- **Convergence briefing** - Each recent convergence read as a relay: which source covered the case first, who followed and how far behind, whether it is a revival — plus a ledger of which sources tend to lead
-- **Case dossier** - Every case's own page, with its whole coverage history drawn one lane per source, split into waves
-- **Correction surface** - A triage inbox for links the pipeline was not confident about, plus merge for cases minted twice
+- **Stories** - Each case told in chapters (crime → trail → accused → trial → verdict → after), classified from every telling's synopsis, with untold chapters shown in place and story order drawn against air order (ADR-0005)
+- **Watch it in order** - Follow a story, mark tellings watched; the watch order sorts by what each telling covers, not when it aired, and keeps duplicate tellings as alternate angles
+- **Spoiler shield** - Seals chapter names, outcomes and the accused's name past your place in the story — on the server, so the words never reach the page; per-user and per-story
+- **Now Following** - The home shelf: continue, new chapters, stories that broke wide, stories told once so far, stories still waiting for an ending
+- **Broke Wide** - Each convergence read as a relay — who told it first, who followed and how far behind, whether it was a revival — with "pick your telling" and a ledger of which programmes tend to lead (ADR-0004)
+- **The Reel** - Every telling as it aired, newest first, with where else the story was told
+- **Heat** - Stories ranked by recency of coverage multiplied by how many distinct programmes converged on them
+- **The Cutting Room** - A triage inbox for links the pipeline was not confident about, plus merge for stories minted twice, all undoable
 - **Search** - Full-text over cases and media, via D1 FTS5
 - **Continuous ingest** - Daily refresh and extraction, weekly discovery, on Cloudflare cron
 

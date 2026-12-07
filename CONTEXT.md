@@ -2,13 +2,15 @@
 
 A true crime tracker built around **cases** rather than releases. It surfaces which criminal cases are being covered right now across television and streaming, and cross-references coverage of the same case between sources.
 
+Readers meet each Case as a **Story** told in **Chapters** by **Tellings** (ADR-0005). The model below keeps the Case vocabulary. The UI uses the Story vocabulary, listed under _Stories_. Each Story term maps to exactly one model term, so the two never disagree about what a thing is.
+
 ## Language
 
 ### The case graph
 
 **Case**:
 A single criminal incident — one criminal event, regardless of how many victims or perpetrators it involved. The Menendez killings are one Case; a serial killer's eight separate attacks are eight Cases.
-_Avoid_: crime, story, incident, matter
+_Avoid_: crime, incident, matter. In the UI a Case is called a **Story**: the same thing, not a looser one. See ADR-0001 and ADR-0005.
 
 **Case Series**:
 A named grouping of Cases understood as one subject — the Gilgo Beach murders, the Zodiac killings. Exists so linked incidents can be surfaced as one thing without a known perpetrator to join them on.
@@ -26,7 +28,7 @@ _Avoid_: dedupe, link, join
 
 **Media Item**:
 A single piece of true crime programming — one television episode, one documentary film, or one limited series. The thing a source publishes.
-_Avoid_: episode, release, title, content
+_Avoid_: episode, release, title, content. In the UI a Media Item is a **Telling**.
 
 **Coverage**:
 The relationship asserting that a Media Item is about a Case or a Case Series. Coverage is many-to-many: one Media Item can cover several Cases, and one Case attracts coverage from many sources over time.
@@ -63,9 +65,59 @@ A Wave that follows an earlier Wave of the same Case — the Case went quiet for
 _Avoid_: resurgence, comeback, renewed interest
 
 **Convergence briefing**:
-The surface that reads each recent Convergence as a relay (Lead Source, then each follower and its Lag) and tallies which Sources tend to lead.
+The surface that reads each recent Convergence as a relay (Lead Source, then each follower and its Lag) and tallies which Sources tend to lead. Presented as **Broke Wide**.
 _Avoid_: digest, trending, alerts
 
 **Case dossier**:
-A Case's own page: its people, every non-rejected Coverage link, and its Waves drawn one lane per Source.
-_Avoid_: case detail, case profile, file
+Superseded by the **Story** page (ADR-0005). Its coverage lanes live on at the foot of that page as **the case file**.
+
+### Stories (the reader's vocabulary, ADR-0005)
+
+**Story**:
+A Case as the reader meets it: told in Chapters, by Tellings, in a watch order. It has the same identity as its Case. Two tellings of one incident are one Story.
+_Avoid_: case (in the UI), saga, arc, thread
+
+**Telling**:
+A Media Item, seen as one programme's telling of part of a Story. It opens on one Chapter and reaches another.
+_Avoid_: episode, coverage, version
+
+**Chapter**:
+One phase of a Story, always in this order: the crime, the trail, the accused, the trial, the verdict, and after. A Telling covers every Chapter from the one it opens on to the one it reaches. Chapters are classified from title and synopsis (`src/lib/chapters.ts`).
+_Avoid_: act, part, stage, episode
+
+**Untold chapter**:
+A Chapter no confirmed Telling covers. It is shown in place rather than skipped, because the gap is part of the Story. An untold verdict means no programme has told the ending.
+_Avoid_: missing, gap, unknown
+
+**Watch order**:
+A Story's Tellings sorted by the Chapter each reaches, then the one it opens on, then air date. It is the reader's **path** through the Story, as opposed to air order.
+_Avoid_: playlist, queue, sequence
+
+**Alternate angle**:
+A Telling that covers only Chapters the path already covers. It is shown in place but not numbered, so the reader is never told to watch a Chapter twice.
+_Avoid_: duplicate, alternative, redundant
+
+**Following**:
+A reader's private subscription to a Story (the `watchlist` table). It records when they last looked, which is how a **new chapter** is detected, and can hold a per-story shield setting.
+_Avoid_: watchlist (in the UI), subscribe, bookmark
+
+**Place**:
+The furthest Chapter reached by any Telling the reader has marked watched. It is never earlier than Chapter I.
+_Avoid_: progress, position, bookmark
+
+**Spoiler shield**:
+Seals anything past the reader's Place: Chapter names, outcome terms, and the names of perpetrators and suspects the Story's title doesn't already contain. It is applied on the server, so sealed words never reach the page.
+_Avoid_: spoiler filter, blur, hide
+
+**Broke wide**:
+The reader's word for Convergence: the night a second programme picked a Story up.
+_Avoid_: viral, trending, blew up
+
+**Now Following**:
+The home shelf. It holds the Story you're in the middle of, new chapters, everything you follow, and discovery rows: broke wide, told once so far, and still waiting for an ending.
+
+**The Reel**:
+Every Telling as it aired, newest first. Formerly the coverage timeline.
+
+**The Cutting Room**:
+Review and Merge, where the case graph is corrected. Editing the case graph is editing the story.

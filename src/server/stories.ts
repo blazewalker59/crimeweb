@@ -3,6 +3,7 @@ import { requireUser, sessionUserOrNull } from "./auth";
 import { loadCoveragePoints, loadDossier, resolveCaseId } from "./coverage-points";
 import {
   follow,
+  loadHeatOrder,
   loadReaderContext,
   loadShieldDefault,
   loadStoryInputs,
@@ -155,15 +156,17 @@ export const getNowFollowing = createServerFn({ method: "GET" }).handler(
   },
 );
 
-/** Every Story with at least one telling, newest first, for /stories. */
+/** Every Story with a telling, for /stories: followed first, then by Heat. */
 export const listStories = createServerFn({ method: "GET" }).handler(async () => {
   const user = await requireUser();
   const d = db();
-  const [inputs, points, ctx] = await Promise.all([
+  const [inputs, points, ctx, heat] = await Promise.all([
     loadStoryInputs(d),
     loadCoveragePoints(d),
     loadReaderContext(d, user.id),
+    loadHeatOrder(d),
   ]);
+  const rank = new Map(heat.map((id, i) => [id, i]));
   const byCase = groupByCase(points);
   return [...inputs.values()]
     .map((input) =>
@@ -177,7 +180,7 @@ export const listStories = createServerFn({ method: "GET" }).handler(async () =>
     .sort(
       (a, b) =>
         Number(b.following) - Number(a.following) ||
-        (b.latestAt ?? "").localeCompare(a.latestAt ?? ""),
+        (rank.get(a.id) ?? Infinity) - (rank.get(b.id) ?? Infinity),
     );
 });
 

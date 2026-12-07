@@ -1,4 +1,4 @@
-import { and, eq, inArray, isNull, ne } from "drizzle-orm";
+import { and, desc, eq, inArray, isNull, ne, sql } from "drizzle-orm";
 import type { Db } from "./coverage-points";
 import type { ReaderState, StoryCase, TellingRow } from "@/lib/story";
 import type { Person } from "@/lib/spoiler-shield";
@@ -245,6 +245,29 @@ export async function loadShieldDefault(d: Db, userId: string): Promise<boolean>
     .from(userSettings)
     .where(eq(userSettings.userId, userId));
   return row?.spoilerShield ?? true;
+}
+
+/**
+ * Live case ids ordered by Heat, hottest first.
+ *
+ * Heat is computed at READ time from its two stored inputs, so it never goes
+ * stale between cron runs — see docs/v2-schema.md and issue #11. 7776000 is
+ * the 90-day decay window in seconds. (Formerly listCasesByHeat; the Stories
+ * index now uses it for ordering.)
+ */
+export async function loadHeatOrder(d: Db): Promise<Array<string>> {
+  const rows = await d
+    .select({
+      id: cases.id,
+      heat: sql<number>`
+        (1.0 + 2.0 * ${cases.sourceCount90d})
+        * exp(-(unixepoch() - coalesce(${cases.lastCoverageAt}, 0)) / 7776000.0)
+      `.as("heat"),
+    })
+    .from(cases)
+    .where(isNull(cases.mergedInto))
+    .orderBy(desc(sql`heat`), cases.id);
+  return rows.map((r) => r.id);
 }
 
 /** Whether a media item exists, so a bad id is a clear error, not an FK one. */

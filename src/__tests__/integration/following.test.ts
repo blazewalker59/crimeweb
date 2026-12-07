@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import * as schema from "@/db/schema";
 import {
   follow,
+  loadHeatOrder,
   loadReaderContext,
   loadShieldDefault,
   loadStoryInputs,
@@ -198,5 +199,22 @@ describe("loadStoryInputs", () => {
       ["m3", "proposed"],
     ]);
     expect((await loadStoryInputs(d, [])).size).toBe(0);
+  });
+});
+
+describe("loadHeatOrder", () => {
+  it("ranks live stories by Heat, skipping merged-away ones", async () => {
+    const recent = now() - 86400;
+    await kase("hot");
+    await kase("gone", "hot");
+    await env.DB.prepare(
+      `UPDATE cases SET last_coverage_at = ?, source_count_90d = 2 WHERE id = 'hot'`,
+    )
+      .bind(recent)
+      .run();
+    await env.DB.prepare(`UPDATE cases SET last_coverage_at = ? WHERE id = 'c1'`)
+      .bind(recent - 200 * 86400)
+      .run();
+    expect(await loadHeatOrder(d)).toEqual(["hot", "c1"]);
   });
 });

@@ -1,6 +1,6 @@
 /**
  * Every Story with at least one telling: the ones you follow first, then the
- * rest by their latest telling.
+ * rest ranked by Heat — recency multiplied by how many programmes converged.
  */
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import type { StoryCard as Card } from "@/lib/shelf";
@@ -76,6 +76,7 @@ function StoriesIndex() {
         <section className="mt-14" aria-labelledby="all-title">
           <h2 id="all-title" className="display mb-5 border-b border-line pb-3 text-[28px]">
             {following.length > 0 ? "Everything else" : "All stories"}
+            <em className="narrator ml-3.5 align-middle text-[17px] text-bone-3">hottest first</em>
           </h2>
           <Grid cards={rest} />
         </section>

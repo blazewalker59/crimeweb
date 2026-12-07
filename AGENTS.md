@@ -18,6 +18,14 @@
   endpoint, so each handler that reads or writes the graph must call
   `requireUser()` from `src/server/auth.ts` itself.
 
+## Spoiler shield
+
+Reader-facing surfaces (Stories, the shelf, Broke Wide, The Reel) must not
+render a telling's title or synopsis from a raw row. Build the Story with
+`buildStory()` (src/lib/story.ts) and render its `Redacted` values with
+`<Redacted>` — redaction happens on the server so sealed words never ship. The
+Cutting Room and search are uncut on purpose. See ADR-0005.
+
 ## Testing
 
 - Run `bun run test:run` for the unit suite.
