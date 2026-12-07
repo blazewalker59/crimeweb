@@ -129,8 +129,8 @@ self.addEventListener("push", (event) => {
   event.waitUntil(
     self.registration.showNotification(title, {
       body: typeof data.body === "string" ? data.body : "Something happened in a story you follow.",
-      icon: "/icon-192.svg",
-      badge: "/icon-192.svg",
+      icon: "/icon-192.png",
+      badge: "/icon-192.png",
       tag: typeof data.tag === "string" ? data.tag : "crimeweb",
       data: { url: ownPage(typeof data.url === "string" ? data.url : "/") },
     }),
