@@ -224,6 +224,16 @@ export function composeShelf(
   const featuredStory =
     followed.length === 0 && brokeWide.length > 0 ? (byId.get(brokeWide[0].card.id) ?? null) : null;
 
+  const premieres = told
+    // One programme, however many episodes: a docuseries alone is still a
+    // story told once.
+    .filter((s) => s.sources.length === 1)
+    .sort(byLatest)
+    .slice(0, limits.premieres);
+  // A row never repeats the one above it: a story told once is usually
+  // still waiting for its ending too, and showing it twice wastes the row.
+  const shown = new Set(premieres.map((s) => s.id));
+
   return {
     hero: heroStory ? { card: toCard(heroStory), story: heroStory } : null,
     featured: featuredStory ? { card: toCard(featuredStory), story: featuredStory } : null,
@@ -231,15 +241,9 @@ export function composeShelf(
     following: followed.map(toCard),
     brokeWide: brokeWide.slice(0, limits.wide),
     brokeWideTotal: brokeWide.length,
-    premieres: told
-      // One programme, however many episodes: a docuseries alone is still a
-      // story told once.
-      .filter((s) => s.sources.length === 1)
-      .sort(byLatest)
-      .slice(0, limits.premieres)
-      .map(toCard),
+    premieres: premieres.map(toCard),
     waiting: told
-      .filter((s) => !s.ended)
+      .filter((s) => !s.ended && !shown.has(s.id))
       .sort((a, b) => Number(b.following) - Number(a.following) || byLatest(a, b))
       .slice(0, limits.waiting)
       .map(toCard),

@@ -14,6 +14,7 @@ import type { StoryCard as Card, NewChapter } from "@/lib/shelf";
 import type { StoryView } from "@/lib/story";
 import { Loading } from "@/components/common";
 import { Letterbox } from "@/components/noir/Letterbox";
+import { toPlainText } from "@/lib/spoiler-shield";
 import { Redacted } from "@/components/noir/Redacted";
 import { Logline, StoryCard, TitleCard } from "@/components/noir/StoryCard";
 import { useAction } from "@/components/noir/useAction";
@@ -225,6 +226,9 @@ function Hero({
                       }`}
                     />
                     <span
+                      // Written chapter titles run longer than the strip;
+                      // the whole title is a hover away (sealed stays sealed).
+                      title={`${ch.numeral} · ${toPlainText(ch.title)}`}
                       className={`mt-[7px] hidden truncate font-label text-[9.5px] tracking-[0.12em] uppercase sm:block ${
                         ch.state === "seen"
                           ? "text-bone-2"
