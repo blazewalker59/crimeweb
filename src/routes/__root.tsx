@@ -47,12 +47,12 @@ export const Route = createRootRoute({
         content: "width=device-width, initial-scale=1, viewport-fit=cover",
       },
       {
-        title: "CrimeWeb - Latest True Crime Episodes",
+        title: "CrimeWeb — true crime, tracked by case",
       },
       {
         name: "description",
         content:
-          "Latest episodes from Dateline, 20/20, 48 Hours, Forensic Files and more true crime shows.",
+          "Which criminal cases true crime television is covering right now, and where else each one was covered.",
       },
       // PWA meta tags
       {

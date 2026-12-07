@@ -11,6 +11,13 @@
   `--frozen-lockfile`; do not introduce a second lockfile.
 - The production server can be tested briefly with `node .output/server/index.mjs` if needed, but prefer letting the user handle this.
 
+## Auth
+
+- Every route that shows the case graph guards itself in `beforeLoad`, but that
+  only stops the page rendering. Every server function is also a public HTTP
+  endpoint, so each handler that reads or writes the graph must call
+  `requireUser()` from `src/server/auth.ts` itself.
+
 ## Testing
 
 - Run `bun run test:run` for the unit suite.
@@ -30,10 +37,11 @@ once in `checks`, uploads `dist/` as an artifact, and the `deploy` job ships tha
 exact artifact — no rebuild. Worker secrets are managed out-of-band with
 `wrangler secret put` and are not uploaded per-deploy.
 
-When v2 introduces D1, add `integration` and `migrate` jobs following the tome
-repo's pattern. `migrate` must run **before** `deploy` and as its own job, so a
-migration failure blocks the deploy rather than leaving new code against an old
-schema.
+The `integration` job runs the real-D1 suite, and `migrate` applies D1
+migrations **before** `deploy`, as its own job, so a migration failure blocks
+the deploy rather than leaving new code against an old schema. Migrations must
+therefore stay additive: the old Worker keeps serving against the new schema
+until deploy finishes.
 
 ## Code Style
 
@@ -47,15 +55,17 @@ schema.
 - `/src/routes/` - TanStack Router pages
 - `/src/db/` - Drizzle schema and D1 client
 - `/src/server/` - Server functions; `/src/server/ingest/` is the cron pipeline
-- `/src/lib/` - Auth and shared helpers
+- `/src/lib/` - Auth, the allowlist, and shared pure helpers
 - `/src/components/` - Reusable UI components
 - `/drizzle/` - Generated migrations, applied by CI before deploy
 
 ## Environment
 
 - Secrets are Worker secrets, set with `wrangler secret put`, not `.env`:
-  `TMDB_API_KEY`, `TMDB_API_READ_ACCESS_TOKEN`, `BETTER_AUTH_SECRET`,
-  `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`
+  `TMDB_API_KEY`, `BETTER_AUTH_SECRET`, `GOOGLE_CLIENT_ID`,
+  `GOOGLE_CLIENT_SECRET`. Locally they go in `.dev.vars` (see
+  `.dev.vars.example`). `TMDB_API_READ_ACCESS_TOKEN` may still be set in
+  production but nothing reads it.
 - `wrangler types` cannot see secrets; they are declared in `src/secrets.d.ts`,
   which augments `Cloudflare.Env` (not the global `Env` — merging there is silent)
 - Runtime: Bun

@@ -1,10 +1,7 @@
 /**
- * The coverage timeline (issue #14, #24).
+ * The home screen: a chronological coverage timeline (issues #14, #24).
  *
- * The home screen: a chronological coverage timeline (issue #14).
- *
- * Replaced the v1 episode list at cutover (#28). The prototype it was promoted
- * from is deleted.
+ * Replaced the v1 episode list at cutover (#28).
  */
 import { Link, createFileRoute, redirect } from "@tanstack/react-router";
 import { useState } from "react";

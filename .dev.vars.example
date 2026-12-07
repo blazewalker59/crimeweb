@@ -1,0 +1,17 @@
+# Local secrets for `bun run dev` / `wrangler dev`. Copy to .dev.vars (gitignored).
+# In production these are Worker secrets set with `wrangler secret put`.
+
+# Any long random string, e.g. `openssl rand -base64 32`
+BETTER_AUTH_SECRET=
+
+# Google OAuth client. Add http://localhost:3000/api/auth/callback/google as an
+# authorised redirect URI.
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=
+
+# Only needed to exercise ingest locally (cron). The UI never calls TMDb.
+TMDB_API_KEY=
+
+# Override wrangler.toml's production values for local sign-in.
+BETTER_AUTH_URL=http://localhost:3000
+ALLOWLIST_EMAILS=you@example.com

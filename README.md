@@ -30,21 +30,33 @@ Invite-only: access is a hand-maintained allowlist, enforced at Google sign-in.
 ### Prerequisites
 
 - [Bun](https://bun.sh/) installed
-- TMDb API key (get one at [themoviedb.org](https://www.themoviedb.org/settings/api))
+- A Google OAuth client, for sign-in
+- TMDb API key (get one at [themoviedb.org](https://www.themoviedb.org/settings/api)) — only to run ingest
 
 ### Installation
 
 ```bash
 # Clone the repository
-git clone https://github.com/yourusername/crimeweb.git
+git clone https://github.com/blazewalker59/crimeweb.git
 cd crimeweb
 
 # Install dependencies
 bun install
 
-# Set up environment variables
-cp .env.example .env
-# Add your TMDB_API_KEY to .env
+# Local secrets (see the file for what each one is)
+cp .dev.vars.example .dev.vars
+
+# Create the local D1 schema
+bun run db:migrate:local
+```
+
+The local database starts empty. Ingest is cron-driven and its extraction step
+needs Workers AI, which has no local implementation, so to get data to look at
+load the v1 catalogue and the hand-verified development cases:
+
+```bash
+bunx wrangler d1 execute crimeweb-db --local --file scripts/import-v1-catalogue.sql
+bunx wrangler d1 execute crimeweb-db --local --file scripts/seed-local-cases.sql
 ```
 
 ### Development
@@ -69,41 +81,36 @@ does the same thing locally.
 
 ```
 src/
-├── components/
-│   ├── common/      # Reusable UI components (Badge, Loading, etc.)
-│   └── layout/      # Header, Footer
-├── lib/
-│   ├── episodes/    # Episode context and viewed state
-│   ├── matching/    # Related episode matching logic
-│   ├── tmdb/        # TMDb API client
-│   └── utils/       # Formatters and helpers
-├── routes/
-│   ├── __root.tsx   # Root layout
-│   ├── index.tsx    # Home page
-│   └── episodes/    # Episode detail pages
-└── styles.css       # Global styles and Tailwind config
-scripts/
-├── fetch-episodes.ts    # Refresh episode data from TMDb
-└── test-matching.ts     # Test fuzzy matching logic
-data/
-└── episodes.json        # Cached episode database
+├── components/      # Shared UI (common/) and the Header/Footer (layout/)
+├── db/              # Drizzle schema and the per-request D1 client
+├── lib/             # Auth, allowlist, and small pure helpers
+├── routes/          # TanStack Router pages (file-based)
+├── server/          # Server functions, one module per surface
+│   └── ingest/      # The cron pipeline: refresh, discover, extract, heat
+├── __tests__/       # Unit tests (node) and integration/ (real D1 under workerd)
+├── worker.ts        # Worker entry: TanStack Start fetch + scheduled ingest
+└── styles.css       # Tailwind theme
+drizzle/             # Generated migrations, applied by CI before deploy
+docs/                # Schema notes, ADRs and research
+scripts/             # One-off import, local seed, extraction benchmark
 ```
 
 ## Scripts
 
-| Command                         | Description                                        |
-| ------------------------------- | -------------------------------------------------- |
-| `bun run dev`                   | Start development server                           |
-| `bun run build`                 | Build for production                               |
-| `bun run check`                 | Prettier check + ESLint                            |
-| `bun run typecheck`             | Type-check only                                    |
-| `bun run test`                  | Tests in watch mode                                |
-| `bun run test:run`              | Tests once                                         |
-| `bun run ci`                    | Everything CI runs: check, typecheck, tests, build |
-| `bun run ship`                  | `ci`, then deploy to Cloudflare Workers            |
-| `bun run cf:tail`               | Tail production Worker logs                        |
-| `bun scripts/fetch-episodes.ts` | Refresh episode data from TMDb                     |
-| `bun scripts/test-matching.ts`  | Test fuzzy matching logic                          |
+| Command                    | Description                                        |
+| -------------------------- | -------------------------------------------------- |
+| `bun run dev`              | Start development server                           |
+| `bun run build`            | Build for production                               |
+| `bun run check`            | Prettier check + ESLint                            |
+| `bun run typecheck`        | Type-check only                                    |
+| `bun run test`             | Tests in watch mode                                |
+| `bun run test:run`         | Unit tests once                                    |
+| `bun run test:integration` | Integration tests against a real local D1          |
+| `bun run ci`               | Everything CI runs: check, typecheck, tests, build |
+| `bun run db:generate`      | Generate a migration from `src/db/schema.ts`       |
+| `bun run db:migrate:local` | Apply migrations to the local D1                   |
+| `bun run ship`             | `ci`, then deploy to Cloudflare Workers            |
+| `bun run cf:tail`          | Tail production Worker logs                        |
 
 ## Theme
 
@@ -114,11 +121,20 @@ CrimeWeb uses a crime scene inspired dark theme:
 - **Text**: Chalk white (`#ffffff`)
 - **Highlights**: Evidence tape yellow (`#eab308`)
 
-## Environment Variables
+## Secrets and configuration
 
-| Variable       | Description                  |
-| -------------- | ---------------------------- |
-| `TMDB_API_KEY` | Your TMDb API key (required) |
+Secrets are Worker secrets (`wrangler secret put`), and `.dev.vars` locally:
+
+| Secret                 | Used by                                  |
+| ---------------------- | ---------------------------------------- |
+| `BETTER_AUTH_SECRET`   | Session signing                          |
+| `GOOGLE_CLIENT_ID`     | Google sign-in                           |
+| `GOOGLE_CLIENT_SECRET` | Google sign-in                           |
+| `TMDB_API_KEY`         | Ingest (daily refresh, weekly discovery) |
+
+Plain configuration lives in `wrangler.toml` `[vars]`: `BETTER_AUTH_URL`, and
+`ALLOWLIST_EMAILS`, the comma-separated invite list. The list fails closed —
+if it is empty, nobody can sign in.
 
 ## Data Attribution
 

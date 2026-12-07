@@ -1,6 +1,5 @@
 /**
- * Footer Component
- * Crime scene themed footer
+ * Footer — brand line and the TMDb attribution its terms of use require.
  */
 
 export function Footer() {
@@ -14,7 +13,7 @@ export function Footer() {
               Crime<span className="text-chalk">Web</span>
             </span>
             <p className="mt-2 text-chalk-dim text-sm">
-              Latest episodes from your favorite true crime shows.
+              True crime tracked by case: who is covering what, and when.
             </p>
           </div>
 
