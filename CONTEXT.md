@@ -39,9 +39,33 @@ _Avoid_: show, network, provider, publisher
 ### Surfacing
 
 **Convergence**:
-Two or more distinct Sources covering the same Case within the decay window. The signal the product exists to surface, and rare — roughly one case in twenty attracts it.
+Two or more distinct Sources covering the same Case within the decay window — concretely, a Wave that spans two or more Sources. The signal the product exists to surface, and rare — roughly one case in twenty attracts it.
 _Avoid_: overlap, cluster, cross-reference, pile-on
 
 **Heat**:
 A Case's current rank in the feed: recency of its coverage, multiplied by how many distinct Sources have converged on it. Depth within a single Source does not raise Heat.
 _Avoid_: score, trending, popularity, buzz
+
+**Wave**:
+A run of one Case's confirmed Coverage with no gap longer than the decay window. A longer gap ends the Wave; the next Coverage starts a new one. See ADR-0004.
+_Avoid_: burst, spike, cycle, season
+
+**Lead Source**:
+The Source that covered a Case first within a Wave. Sources airing on the same day all lead.
+_Avoid_: first mover, originator, breaker
+
+**Lag**:
+How many days after a Wave's first Coverage another Source first covered the Case. Zero for the Lead Source.
+_Avoid_: delay, gap, latency
+
+**Revival**:
+A Wave that follows an earlier Wave of the same Case — the Case went quiet for longer than the decay window and was covered again.
+_Avoid_: resurgence, comeback, renewed interest
+
+**Convergence briefing**:
+The surface that reads each recent Convergence as a relay (Lead Source, then each follower and its Lag) and tallies which Sources tend to lead.
+_Avoid_: digest, trending, alerts
+
+**Case dossier**:
+A Case's own page: its people, every non-rejected Coverage link, and its Waves drawn one lane per Source.
+_Avoid_: case detail, case profile, file
