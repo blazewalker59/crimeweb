@@ -75,11 +75,11 @@ describe("validateNarration", () => {
   });
 
   it("passes the Karen Read fixture whole (the local screenshot data is honest)", () => {
-    const people = [
+    const readPeople = [
       { name: "John O'Keefe", role: "victim" },
       { name: "Karen Read", role: "suspect" },
     ];
-    const input = { ...inputOf(SEED.read, "Death of John O'Keefe"), people };
+    const input = { ...inputOf(SEED.read, "Death of John O'Keefe"), people: readPeople };
     const v = validateNarration(asWorkersAi(READ_GOOD), input, heuristic(SEED.read))!;
     expect(v.rejected).toEqual([]);
     expect(Object.keys(v.draft.chapters)).toHaveLength(5);
