@@ -3,6 +3,7 @@ import { env } from "cloudflare:workers";
 import { MODEL_SCHEMA, MODEL_SYSTEM, normName, normTitle, parseExtraction } from "./parse";
 import type { Extracted } from "./parse";
 import { db } from "@/db";
+import { followMergeChain } from "@/lib/merge-chain";
 import { casePeople, cases, coverage, mediaItems } from "@/db/schema";
 
 /**
@@ -134,7 +135,20 @@ export async function extractPending(
         .select({ caseId: casePeople.caseId, name: casePeople.name })
         .from(casePeople)
         .where(inArray(sql`lower(${casePeople.name})`, names));
-      caseId = hits[0]?.caseId ?? null;
+      // A hit may belong to a merged-away Case: Merge moves Coverage but not
+      // people, so the loser's names still match. Attaching new Coverage to
+      // the loser would hide it — merged Cases never surface — so follow the
+      // chain to the survivor.
+      const hit = hits[0]?.caseId;
+      caseId = hit
+        ? await followMergeChain(hit, async (id) => {
+            const [row] = await d
+              .select({ mergedInto: cases.mergedInto })
+              .from(cases)
+              .where(eq(cases.id, id));
+            return row ? row.mergedInto : undefined;
+          })
+        : null;
     }
 
     const isProvisional = names.length === 0 || extracted.confidence < 0.5;
