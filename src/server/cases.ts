@@ -1,8 +1,12 @@
 import { createServerFn } from "@tanstack/react-start";
 import { desc, isNull, sql } from "drizzle-orm";
 import { requireUser } from "./auth";
+import { loadCoveragePoints, loadDossier, resolveCaseId } from "./coverage-points";
+import type { DossierData } from "./coverage-points";
+import type { Wave } from "@/lib/convergence";
 import { db } from "@/db";
 import { cases } from "@/db/schema";
+import { waves } from "@/lib/convergence";
 
 /**
  * Cases ordered by Heat.
@@ -37,3 +41,29 @@ export const listCasesByHeat = createServerFn({ method: "GET" }).handler(async (
 
   return rows;
 });
+
+export type DossierResult =
+  | { kind: "moved"; caseId: string }
+  | { kind: "missing" }
+  | { kind: "found"; dossier: DossierData; waves: Array<Wave> };
+
+/**
+ * One Case's dossier: its people, every non-rejected Coverage link, and its
+ * Waves (ADR-0004).
+ *
+ * A merged-away id answers `moved` with the survivor rather than 404ing: case
+ * links are shareable, and a Merge must not break the ones already out there.
+ */
+export const getCaseDossier = createServerFn({ method: "GET" })
+  .inputValidator((caseId: string) => String(caseId))
+  .handler(async ({ data: caseId }): Promise<DossierResult> => {
+    await requireUser();
+    const d = db();
+    const live = await resolveCaseId(d, caseId);
+    if (live === null) return { kind: "missing" };
+    if (live !== caseId) return { kind: "moved", caseId: live };
+
+    const dossier = await loadDossier(d, live);
+    if (!dossier) return { kind: "missing" };
+    return { kind: "found", dossier, waves: waves(await loadCoveragePoints(d, live)) };
+  });

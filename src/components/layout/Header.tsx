@@ -6,10 +6,11 @@
  * session and a signed-out visitor simply lands on /signin.
  */
 import { Link } from "@tanstack/react-router";
-import { GitMerge, Inbox, Layers, ListOrdered, Search } from "lucide-react";
+import { GitMerge, Inbox, Layers, ListOrdered, Radar, Search } from "lucide-react";
 
 const NAV = [
   { to: "/", label: "Timeline", icon: ListOrdered, exact: true },
+  { to: "/briefing", label: "Briefing", icon: Radar },
   { to: "/cases", label: "Cases", icon: Layers },
   { to: "/review", label: "Review", icon: Inbox },
   { to: "/merge", label: "Merge", icon: GitMerge },

@@ -1,10 +1,7 @@
 /**
- * Cases index — the first end-to-end read from D1.
- *
- * Deliberately plain: this slice proves schema -> query -> UI works. The real
- * home screen is the coverage timeline in #24.
+ * Cases ranked by Heat. Each one opens its dossier (ADR-0004).
  */
-import { createFileRoute, redirect } from "@tanstack/react-router";
+import { Link, createFileRoute, redirect } from "@tanstack/react-router";
 import { Flame } from "lucide-react";
 import { Loading } from "@/components/common";
 import { currentUser } from "@/server/auth";
@@ -41,7 +38,15 @@ function CasesIndex() {
           {cases.map((c) => (
             <li key={c.id} className="py-4">
               <div className="flex items-baseline justify-between gap-3">
-                <h2 className="font-semibold text-chalk">{c.displayTitle}</h2>
+                <h2 className="font-semibold">
+                  <Link
+                    to="/cases/$caseId"
+                    params={{ caseId: c.id }}
+                    className="text-chalk hover:text-blood-glow transition-colors"
+                  >
+                    {c.displayTitle}
+                  </Link>
+                </h2>
                 <span className="flex items-center gap-1 text-xs text-chalk-dim shrink-0">
                   <Flame className="h-3 w-3" />
                   {c.heat.toFixed(2)}

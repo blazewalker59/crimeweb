@@ -9,6 +9,8 @@ Invite-only: access is a hand-maintained allowlist, enforced at Google sign-in.
 - **Coverage timeline** - Every release, newest first, with a disclosure showing where else a case was covered and how far apart
 - **Cases, not episodes** - One Case is one criminal incident; episodes and films are _coverage_ of it
 - **Heat** - Cases ranked by recency of coverage multiplied by how many distinct sources converged on them
+- **Convergence briefing** - Each recent convergence read as a relay: which source covered the case first, who followed and how far behind, whether it is a revival — plus a ledger of which sources tend to lead
+- **Case dossier** - Every case's own page, with its whole coverage history drawn one lane per source, split into waves
 - **Correction surface** - A triage inbox for links the pipeline was not confident about, plus merge for cases minted twice
 - **Search** - Full-text over cases and media, via D1 FTS5
 - **Continuous ingest** - Daily refresh and extraction, weekly discovery, on Cloudflare cron

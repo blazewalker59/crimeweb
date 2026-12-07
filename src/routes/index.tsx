@@ -164,7 +164,13 @@ function Timeline() {
                   <p className="mt-1 text-chalk">{e.title}</p>
 
                   <div className="mt-1 flex items-center gap-2 flex-wrap">
-                    <span className="text-sm text-chalk-muted">{e.caseTitle}</span>
+                    <Link
+                      to="/cases/$caseId"
+                      params={{ caseId: e.caseId }}
+                      className="text-sm text-chalk-muted hover:text-chalk transition-colors"
+                    >
+                      {e.caseTitle}
+                    </Link>
                     {e.isProvisional && (
                       <span className="rounded bg-tape/15 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-tape">
                         Provisional

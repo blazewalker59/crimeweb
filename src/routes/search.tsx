@@ -58,7 +58,13 @@ function SearchPage() {
           <ul className="mt-3 divide-y divide-white/5">
             {cases.map((c) => (
               <li key={c.id} className="py-3">
-                <p className="font-semibold text-chalk">{c.displayTitle}</p>
+                <Link
+                  to="/cases/$caseId"
+                  params={{ caseId: c.id }}
+                  className="font-semibold text-chalk hover:text-blood-glow transition-colors"
+                >
+                  {c.displayTitle}
+                </Link>
                 <div className="mt-0.5 flex flex-wrap gap-2 text-xs text-chalk-dim">
                   {c.location && <span>{c.location}</span>}
                   <span>
@@ -90,7 +96,15 @@ function SearchPage() {
                   {m.releasedAt && <span className="tabular-nums">{m.releasedAt}</span>}
                 </div>
                 <p className="text-chalk">{m.title}</p>
-                {m.caseTitle && <p className="text-sm text-chalk-muted">{m.caseTitle}</p>}
+                {m.caseId && m.caseTitle && (
+                  <Link
+                    to="/cases/$caseId"
+                    params={{ caseId: m.caseId }}
+                    className="text-sm text-chalk-muted hover:text-chalk transition-colors"
+                  >
+                    {m.caseTitle}
+                  </Link>
+                )}
               </li>
             ))}
           </ul>
