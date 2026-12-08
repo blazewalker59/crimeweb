@@ -95,8 +95,8 @@ until deploy finishes.
 - Secrets are Worker secrets, set with `wrangler secret put`, not `.env`:
   `TMDB_API_KEY`, `BETTER_AUTH_SECRET`, `GOOGLE_CLIENT_ID`,
   `GOOGLE_CLIENT_SECRET`. Locally they go in `.dev.vars` (see
-  `.dev.vars.example`). `TMDB_API_READ_ACCESS_TOKEN`, `VAPID_*` and
-  `HARK_WEBHOOK_URL` may still be set in production but nothing reads them.
+  `.dev.vars.example`). Nothing reads `TMDB_API_READ_ACCESS_TOKEN`, `VAPID_*` or
+  `HARK_WEBHOOK_URL`; don't reintroduce them.
 - `wrangler types` cannot see secrets; they are declared in `src/secrets.d.ts`,
   which augments `Cloudflare.Env` (not the global `Env` — merging there is silent)
 - Runtime: Bun

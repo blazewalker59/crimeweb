@@ -31,10 +31,9 @@ name: CI/CD
 #   (`dist/server/wrangler.json`), which is Cloudflare's documented path for
 #   @cloudflare/vite-plugin builds. It carries `no_bundle: true`, so nothing is
 #   re-bundled at deploy time. Verified with `wrangler deploy --dry-run`.
-# - Worker secrets (TMDB_API_KEY, TMDB_API_READ_ACCESS_TOKEN) are managed
-#   out-of-band via `wrangler secret put` and persist across deploys. Both were
-#   confirmed present with `wrangler secret list`, so nothing is uploaded
-#   per-deploy.
+# - Worker secrets (TMDB_API_KEY, BETTER_AUTH_SECRET, GOOGLE_CLIENT_ID,
+#   GOOGLE_CLIENT_SECRET) are managed out-of-band via `wrangler secret put` and
+#   persist across deploys, so nothing is uploaded per-deploy.
 #
 # - `integration` runs real code against a real D1 in-process, applying the
 #   same ./drizzle migrations wrangler applies to production. It exists because

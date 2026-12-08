@@ -38,9 +38,9 @@ remote = true
 # - BETTER_AUTH_SECRET
 # - GOOGLE_CLIENT_ID
 # - GOOGLE_CLIENT_SECRET
-# No longer read (ADR-0009 removed alerts) — the owner may delete them:
-# VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_SUBJECT, HARK_WEBHOOK_URL (and
-# TMDB_API_READ_ACCESS_TOKEN, unread since v2).
+# Nothing reads these any more; delete them with `wrangler secret delete`:
+# VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_SUBJECT, HARK_WEBHOOK_URL,
+# TMDB_API_READ_ACCESS_TOKEN.
 
 # Ingest cadence.
 [triggers]
