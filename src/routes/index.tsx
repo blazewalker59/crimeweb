@@ -7,6 +7,7 @@ import { useState } from "react";
 import { Repeat } from "lucide-react";
 import type { FeedCase, FeedRow } from "@/server/coverage-data";
 import { CoverageBadge, CoverageList } from "@/components/Coverage";
+import { Program } from "@/components/Program";
 import { EmptyState, Loading } from "@/components/common";
 import { airToday, byDay, dayHeading, formatDate } from "@/lib/dates";
 import { currentUser } from "@/server/auth";
@@ -46,19 +47,19 @@ function CaseLine({ row, c }: { row: FeedRow; c: FeedCase }) {
         <Link
           to="/case/$caseId"
           params={{ caseId: c.caseId }}
-          className="font-medium text-zinc-900 underline decoration-zinc-300 underline-offset-2 hover:decoration-zinc-600"
+          className="case-name font-display font-medium text-ink underline decoration-rule underline-offset-2 hover:decoration-ink-2"
         >
           {c.title}
         </Link>
         {(c.location || c.occurredYear) && (
-          <span className="text-zinc-500">
+          <span className="text-ink-3">
             {" "}
             · {[c.location, c.occurredYear].filter(Boolean).join(", ")}
           </span>
         )}
         {c.proposed && (
           <span
-            className="tag ml-1.5 bg-zinc-100 text-zinc-600"
+            className="tag tag-muted ml-1.5"
             title="Matched by the machine with low confidence; awaiting review in Fix"
           >
             Unconfirmed match
@@ -84,15 +85,18 @@ const STATE_NOTE: Record<Exclude<FeedRow["state"], "linked">, string> = {
   unlinked: "Not linked to a case",
 };
 
-function Row({ row }: { row: FeedRow }) {
+function Row({ row, today }: { row: FeedRow; today: string }) {
   return (
     <li className="py-3">
       <div className="flex flex-wrap items-baseline gap-x-2 text-xs">
-        <span className="font-semibold tracking-wide text-zinc-900 uppercase">
-          {row.sourceName}
-        </span>
+        <Program name={row.sourceName} />
+        {row.releasedAt === today && (
+          <span className="onair" title="Aired today">
+            <span className="sr-only">Aired today</span>
+          </span>
+        )}
         {row.repeatOf && (
-          <span className="tag bg-same-bg text-same">
+          <span className="tag tag-same">
             <Repeat className="mr-1 h-3 w-3" aria-hidden />
             Repeat of {formatDate(row.repeatOf)}
           </span>
@@ -102,7 +106,7 @@ function Row({ row }: { row: FeedRow }) {
       {row.state === "linked" ? (
         row.cases.map((c) => <CaseLine key={c.caseId} row={row} c={c} />)
       ) : (
-        <p className="mt-0.5 mb-0 text-[13px] text-zinc-400">{STATE_NOTE[row.state]}</p>
+        <p className="mt-0.5 mb-0 text-[13px] text-ink-3">{STATE_NOTE[row.state]}</p>
       )}
     </li>
   );
@@ -116,8 +120,10 @@ function Latest() {
 
   return (
     <div className="mx-auto max-w-3xl px-4 pt-5">
-      <h1 className="m-0 text-2xl font-bold tracking-tight">{current ? current.name : "Latest"}</h1>
-      <p className="mt-1 mb-0 text-sm text-zinc-600">
+      <h1 className="page-title m-0 font-display text-2xl font-bold tracking-tight">
+        {current ? current.name : "Latest"}
+      </h1>
+      <p className="mt-1 mb-0 text-sm text-ink-2">
         New episodes across the major true crime programs, and whether each case has been covered
         before.
       </p>
@@ -134,8 +140,8 @@ function Latest() {
 
       {until && (
         <p className="mt-3 mb-0 text-sm">
-          <span className="text-zinc-600">Showing {formatDate(until)} and earlier · </span>
-          <Link to="/" search={source ? { source } : {}} className="text-blue-700 hover:underline">
+          <span className="text-ink-2">Showing {formatDate(until)} and earlier · </span>
+          <Link to="/" search={source ? { source } : {}} className="text-link hover:underline">
             Back to newest
           </Link>
         </p>
@@ -150,16 +156,16 @@ function Latest() {
           <section key={day} aria-labelledby={`day-${day}`} className="mt-4">
             <h2
               id={`day-${day}`}
-              className="sticky top-12 z-10 m-0 border-b border-zinc-200 bg-white/95 py-1.5 text-xs font-semibold tracking-wide text-zinc-500 uppercase backdrop-blur"
+              className="day-heading sticky top-12 z-10 m-0 border-b border-rule bg-paper/95 py-1.5 font-label text-xs font-semibold tracking-wide text-ink-3 uppercase backdrop-blur"
             >
               {dayHeading(day, today)}
               {["Today", "Yesterday"].includes(dayHeading(day, today)) && (
                 <span className="ml-2 font-normal normal-case">{formatDate(day)}</span>
               )}
             </h2>
-            <ul className="m-0 list-none divide-y divide-zinc-100 p-0">
+            <ul className="m-0 list-none divide-y divide-rule p-0">
               {items.map((r) => (
-                <Row key={r.mediaId} row={r} />
+                <Row key={r.mediaId} row={r} today={today} />
               ))}
             </ul>
           </section>
@@ -183,11 +189,7 @@ function FilterChip({ label, on, search }: { label: string; on: boolean; search:
       to="/"
       search={search}
       aria-current={on ? "true" : undefined}
-      className={`chip shrink-0 !py-1.5 text-[13px] ${
-        on
-          ? "border-zinc-900 bg-zinc-900 text-white"
-          : "border-zinc-200 bg-white text-zinc-700 hover:border-zinc-400"
-      }`}
+      className={`chip shrink-0 !py-1.5 text-[13px] ${on ? "filter-on" : "filter-off"}`}
     >
       {label}
     </Link>

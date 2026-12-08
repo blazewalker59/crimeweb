@@ -17,9 +17,9 @@ function SignIn() {
   if (user) {
     return (
       <div className="mx-auto max-w-sm px-4 py-16 text-center">
-        <p className="m-0 text-sm text-zinc-500">Signed in as</p>
+        <p className="m-0 text-sm text-ink-3">Signed in as</p>
         <h1 className="m-0 mt-1 text-2xl font-bold">{user.name}</h1>
-        <p className="mt-1 text-zinc-600">{user.email}</p>
+        <p className="mt-1 text-ink-2">{user.email}</p>
         <button
           disabled={busy}
           onClick={() => {
@@ -37,7 +37,7 @@ function SignIn() {
   return (
     <div className="mx-auto max-w-sm px-4 py-16 text-center">
       <h1 className="m-0 text-3xl font-bold tracking-tight">CrimeWeb</h1>
-      <p className="mt-2 text-zinc-600">
+      <p className="mt-2 text-ink-2">
         What the true crime programs just aired, and whether each case has been covered before.
       </p>
       <button
@@ -50,7 +50,7 @@ function SignIn() {
       >
         {busy ? "Redirecting…" : "Continue with Google"}
       </button>
-      <p className="mt-8 text-xs text-zinc-500">
+      <p className="mt-8 text-xs text-ink-3">
         Invite-only. The invite list is checked after Google signs you in; an account that isn't on
         it is turned away and no record is kept.
       </p>

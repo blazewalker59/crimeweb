@@ -6,6 +6,7 @@ import { createFileRoute, notFound, redirect } from "@tanstack/react-router";
 import { Repeat } from "lucide-react";
 import type { CaseEntry } from "@/lib/coverage";
 import { Loading } from "@/components/common";
+import { Program } from "@/components/Program";
 import { formatDate } from "@/lib/dates";
 import { currentUser } from "@/server/auth";
 import { getCase } from "@/server/coverage";
@@ -34,20 +35,20 @@ const ordinal = (n: number) =>
 function Note({ e }: { e: CaseEntry }) {
   if (e.proposed)
     return (
-      <span className="tag bg-zinc-100 text-zinc-600" title="Awaiting review in Fix">
+      <span className="tag tag-muted" title="Awaiting review in Fix">
         Unconfirmed match
       </span>
     );
-  if (e.note === "first") return <span className="tag bg-first-bg text-first">First coverage</span>;
+  if (e.note === "first") return <span className="tag tag-first">First coverage</span>;
   if (e.note === "revisit")
     return (
-      <span className="tag bg-same-bg text-same">
+      <span className="tag tag-same">
         <Repeat className="mr-1 h-3 w-3" aria-hidden />
         Same program, {ordinal(e.ordinal ?? 2)} time
       </span>
     );
   if (e.note === "new-program")
-    return <span className="tag bg-before-bg text-before">New program, covered before</span>;
+    return <span className="tag tag-before">New program, covered before</span>;
   return null;
 }
 
@@ -61,10 +62,8 @@ function Entry({ e, synopses }: { e: CaseEntry; synopses: Record<string, string 
   return (
     <li className={`py-4 ${e.proposed ? "opacity-75" : ""}`}>
       <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-xs">
-        <span className="font-semibold tracking-wide text-zinc-900 uppercase">
-          {e.film ? "Film" : e.program}
-        </span>
-        <span className="text-zinc-500 tabular-nums">{range}</span>
+        <Program name={e.film ? "Film" : e.program} />
+        <span className="meta text-ink-3 tabular-nums">{range}</span>
         <Note e={e} />
       </div>
       {series ? (
@@ -72,7 +71,7 @@ function Entry({ e, synopses }: { e: CaseEntry; synopses: Record<string, string 
           <h3 className="m-0 mt-0.5 text-[16px] font-semibold">
             {e.program} · {e.tellings.length} episodes
           </h3>
-          <ol className="mt-1 mb-0 pl-5 text-sm text-zinc-700">
+          <ol className="mt-1 mb-0 pl-5 text-sm text-ink-2">
             {e.tellings.map((t) => (
               <li key={t.mediaId}>{t.title}</li>
             ))}
@@ -82,7 +81,7 @@ function Entry({ e, synopses }: { e: CaseEntry; synopses: Record<string, string 
         <>
           <h3 className="m-0 mt-0.5 text-[16px] font-semibold">{head.title}</h3>
           {synopses[head.mediaId] && (
-            <p className="mt-1 mb-0 text-sm text-zinc-600">{synopses[head.mediaId]}</p>
+            <p className="mt-1 mb-0 text-sm text-ink-2">{synopses[head.mediaId]}</p>
           )}
         </>
       )}
@@ -97,17 +96,19 @@ function CasePage() {
 
   return (
     <div className="mx-auto max-w-3xl px-4 pt-5">
-      <h1 className="m-0 text-2xl leading-tight font-bold tracking-tight">{c.title}</h1>
+      <h1 className="page-title case-name m-0 font-display text-[26px] leading-tight font-bold tracking-tight">
+        {c.title}
+      </h1>
       {(c.location || c.occurredYear) && (
-        <p className="mt-1 mb-0 text-zinc-600">
+        <p className="mt-1 mb-0 text-ink-2">
           {[c.location, c.occurredYear].filter(Boolean).join(" · ")}
         </p>
       )}
-      {c.summary && <p className="mt-2 mb-0 text-sm text-zinc-700">{c.summary}</p>}
+      {c.summary && <p className="mt-2 mb-0 text-sm text-ink-2">{c.summary}</p>}
 
-      <div className="mt-4 rounded-md border border-zinc-200 bg-zinc-50 px-3 py-2.5 text-sm">
+      <div className="mt-4 rounded-md border border-rule bg-surface px-3 py-2.5 text-sm">
         {confirmed === 0 ? (
-          <span className="text-zinc-600">No confirmed coverage yet.</span>
+          <span className="text-ink-2">No confirmed coverage yet.</span>
         ) : (
           <>
             <span className="font-medium">
@@ -115,7 +116,7 @@ function CasePage() {
               {o.programs.length > 1 && ` by ${o.programs.length} programs`}
             </span>
             {o.firstDate && (
-              <span className="text-zinc-600">
+              <span className="text-ink-2">
                 {" "}
                 ·{" "}
                 {o.firstDate === o.lastDate
@@ -125,7 +126,7 @@ function CasePage() {
             )}
             <div className="mt-2 flex flex-wrap gap-1.5">
               {o.programs.map((p) => (
-                <span key={p.key} className="chip border-zinc-200 bg-white text-zinc-700">
+                <span key={p.key} className="chip chip-other">
                   {p.name}
                   {p.count > 1 && <span className="text-same">×{p.count}</span>}
                 </span>
@@ -135,7 +136,7 @@ function CasePage() {
         )}
       </div>
 
-      <ul className="m-0 mt-3 list-none divide-y divide-zinc-100 p-0">
+      <ul className="m-0 mt-3 list-none divide-y divide-rule p-0">
         {o.entries.map((e) => (
           <Entry key={e.tellings[0].mediaId} e={e} synopses={c.synopses} />
         ))}

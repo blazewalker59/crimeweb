@@ -116,9 +116,12 @@ scripts/             # One-off import, local seed, ingest dry run, extraction be
 
 ## Look
 
-Plain and light: system fonts, with colour kept for the coverage badge.
-Green means first time covered, amber means covered before, and violet means
-the same program.
+Components use semantic tokens (paper, ink, rule, first / before / same),
+and each look sets their values for light and dark in `src/styles.css`.
+**Being chosen:** three looks are wired up side by side: A Newsroom (the
+default), B Case file and C Broadcast. Preview any page with
+`?look=a|b|c`. Once one is picked, delete the other two token blocks, the
+fonts only they use, and the `?look=` scaffold in `src/routes/__root.tsx`.
 
 ## Secrets and configuration
 

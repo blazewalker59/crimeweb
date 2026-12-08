@@ -2,6 +2,7 @@ import { Link, createFileRoute, redirect } from "@tanstack/react-router";
 import { useState } from "react";
 import type { EpisodeHit } from "@/server/coverage-data";
 import { CoverageBadge, CoverageList } from "@/components/Coverage";
+import { Program } from "@/components/Program";
 import { formatDate } from "@/lib/dates";
 import { currentUser } from "@/server/auth";
 import { search } from "@/server/coverage";
@@ -28,8 +29,8 @@ function EpisodeResult({ m }: { m: EpisodeHit }) {
   return (
     <li className="py-3.5">
       <div className="flex flex-wrap items-baseline gap-x-2 text-xs">
-        <span className="font-semibold tracking-wide text-zinc-900 uppercase">{m.sourceName}</span>
-        <span className="text-zinc-500 tabular-nums">{formatDate(m.releasedAt)}</span>
+        <Program name={m.sourceName} />
+        <span className="meta text-ink-3 tabular-nums">{formatDate(m.releasedAt)}</span>
       </div>
       <p className="m-0 mt-0.5 font-semibold">{m.title}</p>
       {m.caseId && m.caseTitle && m.coverage ? (
@@ -37,7 +38,7 @@ function EpisodeResult({ m }: { m: EpisodeHit }) {
           <Link
             to="/case/$caseId"
             params={{ caseId: m.caseId }}
-            className="text-sm text-zinc-700 underline decoration-zinc-300 underline-offset-2 hover:decoration-zinc-600"
+            className="text-sm text-ink-2 underline decoration-rule underline-offset-2 hover:decoration-ink-2"
           >
             {m.caseTitle}
           </Link>
@@ -52,7 +53,7 @@ function EpisodeResult({ m }: { m: EpisodeHit }) {
           {open && <CoverageList id={panel} coverage={m.coverage} caseId={m.caseId} />}
         </>
       ) : (
-        <p className="m-0 text-sm text-zinc-500 italic">Not linked to a case.</p>
+        <p className="m-0 text-sm text-ink-3 italic">Not linked to a case.</p>
       )}
     </li>
   );
@@ -65,7 +66,7 @@ function SearchPage() {
 
   return (
     <div className="mx-auto max-w-3xl px-4 pt-5">
-      <h1 className="m-0 text-2xl font-bold tracking-tight">Search</h1>
+      <h1 className="page-title m-0 font-display text-2xl font-bold tracking-tight">Search</h1>
       <form
         role="search"
         className="mt-3 flex gap-2"
@@ -84,48 +85,42 @@ function SearchPage() {
           type="search"
           defaultValue={q}
           placeholder="A name, a place, an episode title…"
-          className="min-h-10 min-w-0 flex-1 rounded-md border border-zinc-300 px-3 text-base placeholder:text-zinc-400"
+          className="min-h-10 min-w-0 flex-1 rounded-md border border-rule px-3 text-base placeholder:text-ink-3"
         />
         <button className="btn btn-primary">Search</button>
       </form>
 
       {q && cases.length === 0 && episodes.length === 0 && (
-        <p className="mt-8 text-zinc-600">Nothing matched “{q}”.</p>
+        <p className="mt-8 text-ink-2">Nothing matched “{q}”.</p>
       )}
 
       {cases.length > 0 && (
         <section className="mt-6">
-          <h2 className="m-0 border-b border-zinc-200 pb-1.5 text-xs font-semibold tracking-wide text-zinc-500 uppercase">
+          <h2 className="m-0 border-b border-rule pb-1.5 text-xs font-semibold tracking-wide text-ink-3 uppercase">
             Cases · {cases.length}
           </h2>
-          <ul className="m-0 list-none divide-y divide-zinc-100 p-0">
+          <ul className="m-0 list-none divide-y divide-rule p-0">
             {cases.map((c) => (
               <li key={c.id} className="py-3">
                 <Link
                   to="/case/$caseId"
                   params={{ caseId: c.id }}
-                  className="font-semibold hover:underline"
+                  className="case-name font-display font-semibold hover:underline"
                 >
                   {c.title}
                 </Link>
                 {(c.location || c.occurredYear) && (
-                  <span className="text-sm text-zinc-500">
+                  <span className="text-sm text-ink-3">
                     {" "}
                     · {[c.location, c.occurredYear].filter(Boolean).join(", ")}
                   </span>
                 )}
                 <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
                   {c.tellings === 0 ? (
-                    <span className="text-xs text-zinc-500">No confirmed coverage yet</span>
+                    <span className="text-xs text-ink-3">No confirmed coverage yet</span>
                   ) : (
                     <>
-                      <span
-                        className={`chip ${
-                          c.tellings > 1
-                            ? "border-before/30 bg-before-bg text-before"
-                            : "border-first/30 bg-first-bg text-first"
-                        }`}
-                      >
+                      <span className={`badge ${c.tellings > 1 ? "badge-before" : "badge-first"}`}>
                         {c.tellings > 1 ? `Covered ${c.tellings} times` : "Covered once"}
                         {c.firstDate &&
                           ` · ${c.firstDate.slice(0, 4)}${
@@ -135,12 +130,12 @@ function SearchPage() {
                           }`}
                       </span>
                       {c.programs.slice(0, 4).map((p) => (
-                        <span key={p} className="chip border-zinc-200 bg-zinc-50 text-zinc-700">
+                        <span key={p} className="chip chip-other">
                           {p}
                         </span>
                       ))}
                       {c.programs.length > 4 && (
-                        <span className="text-xs text-zinc-500">+{c.programs.length - 4}</span>
+                        <span className="text-xs text-ink-3">+{c.programs.length - 4}</span>
                       )}
                     </>
                   )}
@@ -153,10 +148,10 @@ function SearchPage() {
 
       {episodes.length > 0 && (
         <section className="mt-6">
-          <h2 className="m-0 border-b border-zinc-200 pb-1.5 text-xs font-semibold tracking-wide text-zinc-500 uppercase">
+          <h2 className="m-0 border-b border-rule pb-1.5 text-xs font-semibold tracking-wide text-ink-3 uppercase">
             Episodes · {episodes.length}
           </h2>
-          <ul className="m-0 list-none divide-y divide-zinc-100 p-0">
+          <ul className="m-0 list-none divide-y divide-rule p-0">
             {episodes.map((m) => (
               <EpisodeResult key={`${m.mediaId}-${m.caseId ?? ""}`} m={m} />
             ))}

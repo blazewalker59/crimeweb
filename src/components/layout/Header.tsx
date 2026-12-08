@@ -19,9 +19,9 @@ const SECTIONS = [
 export function Header({ viewer }: { viewer: Viewer | null }) {
   const path = useRouterState({ select: (s) => s.location.pathname });
   return (
-    <header className="pt-safe sticky top-0 z-50 border-b border-zinc-200 bg-white/95 backdrop-blur">
+    <header className="site-header pt-safe sticky top-0 z-50 border-b border-rule bg-paper/95 backdrop-blur">
       <div className="mx-auto flex h-12 max-w-3xl items-center gap-4 px-4">
-        <Link to="/" className="shrink-0 text-[17px] font-bold tracking-tight">
+        <Link to="/" className="brand shrink-0 text-[17px] font-bold tracking-tight">
           CrimeWeb
         </Link>
         {viewer && (
@@ -34,7 +34,7 @@ export function Header({ viewer }: { viewer: Viewer | null }) {
                   to={s.to}
                   aria-current={on ? "page" : undefined}
                   className={`rounded-md px-2.5 py-1.5 text-sm font-medium ${
-                    on ? "bg-zinc-100 text-zinc-900" : "text-zinc-600 hover:text-zinc-900"
+                    on ? "bg-surface text-ink" : "text-ink-2 hover:text-ink"
                   }`}
                 >
                   {s.label}
@@ -48,7 +48,7 @@ export function Header({ viewer }: { viewer: Viewer | null }) {
             <Link
               to="/signin"
               aria-label={`Signed in as ${viewer.name}. Account and sign out`}
-              className="grid h-8 w-8 place-items-center rounded-full bg-zinc-100 text-sm font-semibold text-zinc-700"
+              className="grid h-8 w-8 place-items-center rounded-full bg-surface text-sm font-semibold text-ink-2"
             >
               {viewer.name.trim().charAt(0).toUpperCase() || "·"}
             </Link>

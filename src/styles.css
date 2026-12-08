@@ -1,19 +1,171 @@
 @import "tailwindcss";
 
 /*
- * Plain and legible: system fonts, a light page, and colour reserved for the
- * one thing the app says — has this case been covered before?
- *   first  — green: nobody has covered it before.
- *   before — amber: it has been covered before.
- *   same   — violet: the same program covered it before (a revisit).
+ * Self-hosted, OFL-licensed faces (latin subsets). A face is only fetched
+ * when a look actually uses it.
+ *   Newsreader      — Newsroom's headline serif
+ *   Courier Prime   — Case file's typewriter labels
+ *   Barlow Condensed — Broadcast's program names
+ */
+@import "@fontsource-variable/newsreader/wght.css";
+@import "@fontsource/courier-prime/latin-400.css";
+@import "@fontsource/courier-prime/latin-700.css";
+@import "@fontsource/barlow-condensed/latin-600.css";
+
+/*
+ * Components speak in semantic tokens; each look (data-theme on <html>) only
+ * sets their values, light and dark. Colour still means one thing: first
+ * time, covered before, or the same program again.
+ *
+ * PREVIEW SCAFFOLD: three looks side by side, picked with ?look=a|b|c.
+ * Delete the two that lose (and the ?look= plumbing in __root.tsx).
  */
 @theme {
-  --color-first: #047857;
-  --color-first-bg: #ecfdf5;
-  --color-before: #b45309;
-  --color-before-bg: #fffbeb;
-  --color-same: #6d28d9;
-  --color-same-bg: #f5f3ff;
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-rule: var(--rule);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-link: var(--link);
+  --color-same: var(--same-fg);
+  --font-display: var(--display);
+  --font-label: var(--label);
+}
+
+:root {
+  --body: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --display: var(--body);
+  --label: var(--body);
+}
+
+/* ── A · Newsroom ── warm paper, ink, one signal red ─────────────────────── */
+[data-theme="a"] {
+  --paper: #faf7f0;
+  --surface: #f2ede2;
+  --rule: #d9d0bf;
+  --ink: #1a1714;
+  --ink-2: #48423a;
+  --ink-3: #6a6257;
+  --link: #1a1714;
+  --signal: #c1121f;
+  --first-fg: #1a1714;
+  --first-bg: transparent;
+  --first-line: #1a1714;
+  --before-fg: #ffffff;
+  --before-bg: var(--signal);
+  --before-line: var(--signal);
+  --same-fg: var(--signal);
+  --same-bg: transparent;
+  --same-line: var(--signal);
+  --display: "Newsreader Variable", "Iowan Old Style", Georgia, serif;
+}
+@media (prefers-color-scheme: dark) {
+  /* The night edition. */
+  [data-theme="a"] {
+    --paper: #15130f;
+    --surface: #1f1b16;
+    --rule: #3b352c;
+    --ink: #f0e9db;
+    --ink-2: #cbc1b0;
+    --ink-3: #a69b88;
+    --link: #f0e9db;
+    --signal: #b3131d;
+    --first-fg: #f0e9db;
+    --first-line: #f0e9db;
+    --same-fg: #ff8f8f;
+    --same-line: #ff8f8f;
+    --before-text: #ff8f8f;
+  }
+}
+
+/* ── B · Case file ── manila, typewriter labels, stamps ─────────────────── */
+[data-theme="b"] {
+  --paper: #f5eddb;
+  --surface: #ebe0c4;
+  --rule: #d3c39f;
+  --ink: #2a2317;
+  --ink-2: #4e4431;
+  --ink-3: #685a40;
+  --link: #8a3416;
+  --tag: #8a3416;
+  --first-fg: #2c4a6b;
+  --first-bg: transparent;
+  --first-line: #2c4a6b;
+  --before-fg: var(--tag);
+  --before-bg: transparent;
+  --before-line: var(--tag);
+  --same-fg: var(--tag);
+  --same-bg: #f3dccb;
+  --same-line: var(--tag);
+  --label: "Courier Prime", "Courier New", ui-monospace, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  /* The desk lamp. */
+  [data-theme="b"] {
+    --paper: #1b1712;
+    --surface: #26201a;
+    --rule: #3e362a;
+    --ink: #f2e7cd;
+    --ink-2: #cfc1a1;
+    --ink-3: #a9997b;
+    --link: #f0a37c;
+    --tag: #f0a37c;
+    --first-fg: #9ec3e8;
+    --first-line: #9ec3e8;
+    --same-bg: #3a2418;
+  }
+  [data-theme="b"] body {
+    background: radial-gradient(ellipse 90% 420px at 50% 0, #2b2319, var(--paper));
+    background-attachment: fixed;
+  }
+}
+
+/* ── C · Broadcast ── dark first, a colour per program ──────────────────── */
+[data-theme="c"] {
+  --paper: #ffffff;
+  --surface: #f3f5f8;
+  --rule: #e1e5eb;
+  --ink: #0d1117;
+  --ink-2: #3a4351;
+  --ink-3: #5a6575;
+  --link: #1d4ed8;
+  --first-fg: #15803d;
+  --first-bg: #ecfdf3;
+  --first-line: #bbe5c9;
+  --before-fg: #a14a06;
+  --before-bg: #fff7e6;
+  --before-line: #f3d28f;
+  --same-fg: #6d28d9;
+  --same-bg: #f4f0ff;
+  --same-line: #d8cbfb;
+  --display: "Barlow Condensed", "Arial Narrow", var(--body);
+}
+@media (prefers-color-scheme: dark) {
+  [data-theme="c"] {
+    --paper: #0c1016;
+    --surface: #151b24;
+    --rule: #252d39;
+    --ink: #f1f4f8;
+    --ink-2: #b9c2ce;
+    --ink-3: #8f9aaa;
+    --link: #82b8ff;
+    --first-fg: #5ee08f;
+    --first-bg: rgb(94 224 143 / 0.1);
+    --first-line: rgb(94 224 143 / 0.35);
+    --before-fg: #fbbf3c;
+    --before-bg: rgb(251 191 60 / 0.1);
+    --before-line: rgb(251 191 60 / 0.35);
+    --same-fg: #c7b6ff;
+    --same-bg: rgb(167 139 250 / 0.14);
+    --same-line: rgb(167 139 250 / 0.4);
+  }
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]),
+  [data-theme] {
+    color-scheme: dark;
+  }
 }
 
 @layer base {
@@ -23,14 +175,8 @@
   }
 
   body {
-    @apply bg-white text-zinc-900 antialiased;
-    font-family:
-      system-ui,
-      -apple-system,
-      "Segoe UI",
-      Roboto,
-      "Helvetica Neue",
-      sans-serif;
+    @apply bg-paper text-ink antialiased;
+    font-family: var(--body);
     font-size: 15px;
     line-height: 1.5;
     margin: 0;
@@ -42,7 +188,7 @@
   }
 
   *:focus-visible {
-    outline: 2px solid var(--color-blue-600);
+    outline: 2px solid var(--link);
     outline-offset: 2px;
     border-radius: 2px;
   }
@@ -50,17 +196,216 @@
 
 @layer components {
   .btn {
-    @apply inline-flex min-h-9 items-center gap-1.5 rounded-md border border-zinc-300 bg-white px-3 py-1.5 text-sm font-medium text-zinc-800 hover:bg-zinc-50 disabled:opacity-50;
+    @apply inline-flex min-h-9 items-center gap-1.5 rounded-md border border-rule bg-paper px-3 py-1.5 text-sm font-medium text-ink hover:bg-surface disabled:opacity-50;
   }
   .btn-primary {
-    @apply border-zinc-900 bg-zinc-900 text-white hover:bg-zinc-700;
+    @apply border-ink bg-ink text-paper hover:bg-ink hover:opacity-90;
   }
-  .chip {
+  .chip,
+  .badge {
     @apply inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-medium whitespace-nowrap;
   }
   .tag {
     @apply inline-flex items-center rounded px-1.5 py-0.5 text-[11px] font-medium;
   }
+
+  .badge-first {
+    color: var(--first-fg);
+    background: var(--first-bg);
+    border-color: var(--first-line);
+  }
+  .badge-before {
+    color: var(--before-fg);
+    background: var(--before-bg);
+    border-color: var(--before-line);
+  }
+  .chip-same {
+    color: var(--same-fg);
+    background: var(--same-bg);
+    border-color: var(--same-line);
+  }
+  .chip-other {
+    @apply border-rule bg-surface text-ink-2;
+  }
+  .tag-first {
+    color: var(--first-fg);
+    box-shadow: inset 0 0 0 1px var(--first-line);
+  }
+  .tag-before {
+    color: var(--before-text, var(--before-line));
+    box-shadow: inset 0 0 0 1px currentColor;
+  }
+  .tag-same {
+    color: var(--same-fg);
+    background: var(--same-bg);
+    box-shadow: inset 0 0 0 1px var(--same-line);
+  }
+  .tag-muted {
+    @apply bg-surface text-ink-2;
+  }
+  .filter-on {
+    @apply border-ink bg-ink text-paper;
+  }
+  .filter-off {
+    @apply border-rule bg-paper text-ink-2 hover:border-ink-3;
+  }
+
+  .program {
+    font-family: var(--label);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink);
+  }
+  .meta {
+    font-family: var(--label);
+  }
+  /* Only Broadcast marks today's airings. */
+  .onair {
+    display: none;
+  }
+}
+
+/* ── Newsroom touches ── */
+[data-theme="a"] .site-header {
+  border-bottom: 3px double var(--ink);
+}
+[data-theme="a"] .brand {
+  font-family: var(--display);
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+[data-theme="a"] .page-title {
+  font-size: 30px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+[data-theme="a"] .case-name:not(.page-title) {
+  font-weight: 600;
+  font-size: 1.06em;
+}
+[data-theme="a"] .day-heading {
+  border-bottom: 1px solid var(--ink);
+  color: var(--ink);
+}
+[data-theme="a"] .badge {
+  border-radius: 2px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+[data-theme="a"] .chip-same,
+[data-theme="a"] .chip-other {
+  border-radius: 2px;
+}
+[data-theme="a"] .text-link,
+[data-theme="a"] .coverage-list a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+[data-theme="a"] .coverage-list {
+  border-radius: 0;
+  border-width: 1px 0;
+  border-color: var(--ink);
+  background: transparent;
+}
+
+/* ── Case file touches ── */
+[data-theme="b"] .brand {
+  font-family: var(--label);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+[data-theme="b"] .page-title {
+  font-family: var(--label);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+[data-theme="b"] .program {
+  font-size: 12.5px;
+  letter-spacing: 0.04em;
+  color: var(--ink-2);
+}
+[data-theme="b"] .meta {
+  font-size: 12.5px;
+}
+[data-theme="b"] .day-heading {
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  border-bottom-style: dashed;
+}
+/* Rubber stamps: typed caps, a double rule, set slightly askew. */
+[data-theme="b"] .badge {
+  font-family: var(--label);
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border-radius: 3px;
+  border-width: 2px;
+  box-shadow:
+    inset 0 0 0 1px var(--paper),
+    inset 0 0 0 2px currentColor;
+  padding: 2px 8px;
+  transform: rotate(-1.5deg);
+}
+[data-theme="b"] .badge-before {
+  transform: rotate(1deg);
+}
+[data-theme="b"] .chip-same,
+[data-theme="b"] .chip-other {
+  font-family: var(--label);
+  border-radius: 2px;
+  border-style: dashed;
+}
+[data-theme="b"] .coverage-list {
+  border-radius: 2px;
+  border-left: 4px solid var(--tag);
+}
+
+/* ── Broadcast touches ── */
+[data-theme="c"] .brand,
+[data-theme="c"] .page-title {
+  font-family: var(--display);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+[data-theme="c"] .page-title {
+  font-size: 32px;
+  line-height: 1.05;
+}
+[data-theme="c"] .brand {
+  font-size: 21px;
+}
+[data-theme="c"] .case-name {
+  font-family: var(--body);
+}
+[data-theme="c"] .program {
+  font-family: var(--display);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  line-height: 1;
+  padding: 3px 7px 2px;
+  border-radius: 3px;
+  background: var(--prog-bg);
+  color: var(--prog-fg);
+}
+[data-theme="c"] .onair {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: #ef4444;
+  box-shadow: 0 0 0 3px rgb(239 68 68 / 0.25);
+  align-self: center;
+}
+[data-theme="c"] .badge {
+  border-radius: 6px;
+  font-weight: 600;
 }
 
 .pt-safe {

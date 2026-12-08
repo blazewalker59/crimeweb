@@ -1,4 +1,11 @@
-import { HeadContent, Link, Outlet, Scripts, createRootRoute } from "@tanstack/react-router";
+import {
+  HeadContent,
+  Link,
+  Outlet,
+  Scripts,
+  createRootRoute,
+  useRouterState,
+} from "@tanstack/react-router";
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
 import { TanStackDevtools } from "@tanstack/react-devtools";
 import { useEffect } from "react";
@@ -23,7 +30,7 @@ function NotFoundComponent() {
   return (
     <div className="mx-auto max-w-3xl px-4 py-20">
       <h1 className="m-0 text-2xl font-bold">Page not found</h1>
-      <p className="mt-2 text-zinc-600">There's nothing at this address.</p>
+      <p className="mt-2 text-ink-2">There's nothing at this address.</p>
       <Link to="/" className="btn mt-6">
         Back to Latest
       </Link>
@@ -63,19 +70,31 @@ export const Route = createRootRoute({
   notFoundComponent: NotFoundComponent,
 });
 
+/**
+ * PREVIEW SCAFFOLD (delete after the pick): which of the three looks to
+ * show, from ?look=a|b|c on any page. Newsroom until one is chosen.
+ */
+const LOOKS = ["a", "b", "c"] as const;
+function useLook(): (typeof LOOKS)[number] {
+  const search: Record<string, unknown> = useRouterState({ select: (s) => s.location.search });
+  const look = search.look;
+  return LOOKS.find((l) => l === look) ?? "a";
+}
+
 function RootComponent() {
   useServiceWorker();
   const { viewer } = Route.useLoaderData();
+  const look = useLook();
 
   return (
-    <html lang="en">
+    <html lang="en" data-theme={look}>
       <head>
         <HeadContent />
       </head>
       <body className="flex min-h-screen flex-col">
         <a
           href="#main"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[200] focus:bg-white focus:px-3 focus:py-2"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[200] focus:bg-paper focus:px-3 focus:py-2"
         >
           Skip to content
         </a>
