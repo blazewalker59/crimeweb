@@ -10,21 +10,10 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as BriefingRouteImport } from './routes/briefing'
-import { Route as BrokeWideRouteImport } from './routes/broke-wide'
-import { Route as CuttingRoomRouteImport } from './routes/cutting-room'
-import { Route as MergeRouteImport } from './routes/merge'
-import { Route as ReelRouteImport } from './routes/reel'
-import { Route as ReviewRouteImport } from './routes/review'
+import { Route as FixRouteImport } from './routes/fix'
 import { Route as SearchRouteImport } from './routes/search'
-import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as SigninRouteImport } from './routes/signin'
-import { Route as CasesIndexRouteImport } from './routes/cases/index'
-import { Route as CasesCaseIdRouteImport } from './routes/cases/$caseId'
-import { Route as NarrationIndexRouteImport } from './routes/narration/index'
-import { Route as NarrationCaseIdRouteImport } from './routes/narration/$caseId'
-import { Route as StoriesIndexRouteImport } from './routes/stories/index'
-import { Route as StoriesCaseIdRouteImport } from './routes/stories/$caseId'
+import { Route as CaseCaseIdRouteImport } from './routes/case.$caseId'
 import { Route as ApiAuthSplatRouteImport } from './routes/api.auth.$'
 
 const IndexRoute = IndexRouteImport.update({
@@ -32,34 +21,9 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const BriefingRoute = BriefingRouteImport.update({
-  id: '/briefing',
-  path: '/briefing',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const BrokeWideRoute = BrokeWideRouteImport.update({
-  id: '/broke-wide',
-  path: '/broke-wide',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const CuttingRoomRoute = CuttingRoomRouteImport.update({
-  id: '/cutting-room',
-  path: '/cutting-room',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const MergeRoute = MergeRouteImport.update({
-  id: '/merge',
-  path: '/merge',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ReelRoute = ReelRouteImport.update({
-  id: '/reel',
-  path: '/reel',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ReviewRoute = ReviewRouteImport.update({
-  id: '/review',
-  path: '/review',
+const FixRoute = FixRouteImport.update({
+  id: '/fix',
+  path: '/fix',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SearchRoute = SearchRouteImport.update({
@@ -67,44 +31,14 @@ const SearchRoute = SearchRouteImport.update({
   path: '/search',
   getParentRoute: () => rootRouteImport,
 } as any)
-const SettingsRoute = SettingsRouteImport.update({
-  id: '/settings',
-  path: '/settings',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const SigninRoute = SigninRouteImport.update({
   id: '/signin',
   path: '/signin',
   getParentRoute: () => rootRouteImport,
 } as any)
-const CasesIndexRoute = CasesIndexRouteImport.update({
-  id: '/cases/',
-  path: '/cases/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const CasesCaseIdRoute = CasesCaseIdRouteImport.update({
-  id: '/cases/$caseId',
-  path: '/cases/$caseId',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const NarrationIndexRoute = NarrationIndexRouteImport.update({
-  id: '/narration/',
-  path: '/narration/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const NarrationCaseIdRoute = NarrationCaseIdRouteImport.update({
-  id: '/narration/$caseId',
-  path: '/narration/$caseId',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const StoriesIndexRoute = StoriesIndexRouteImport.update({
-  id: '/stories/',
-  path: '/stories/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const StoriesCaseIdRoute = StoriesCaseIdRouteImport.update({
-  id: '/stories/$caseId',
-  path: '/stories/$caseId',
+const CaseCaseIdRoute = CaseCaseIdRouteImport.update({
+  id: '/case/$caseId',
+  path: '/case/$caseId',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
@@ -115,139 +49,51 @@ const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/briefing': typeof BriefingRoute
-  '/broke-wide': typeof BrokeWideRoute
-  '/cutting-room': typeof CuttingRoomRoute
-  '/merge': typeof MergeRoute
-  '/reel': typeof ReelRoute
-  '/review': typeof ReviewRoute
+  '/fix': typeof FixRoute
   '/search': typeof SearchRoute
-  '/settings': typeof SettingsRoute
   '/signin': typeof SigninRoute
-  '/cases/$caseId': typeof CasesCaseIdRoute
-  '/narration/$caseId': typeof NarrationCaseIdRoute
-  '/stories/$caseId': typeof StoriesCaseIdRoute
-  '/cases/': typeof CasesIndexRoute
-  '/narration/': typeof NarrationIndexRoute
-  '/stories/': typeof StoriesIndexRoute
+  '/case/$caseId': typeof CaseCaseIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/briefing': typeof BriefingRoute
-  '/broke-wide': typeof BrokeWideRoute
-  '/cutting-room': typeof CuttingRoomRoute
-  '/merge': typeof MergeRoute
-  '/reel': typeof ReelRoute
-  '/review': typeof ReviewRoute
+  '/fix': typeof FixRoute
   '/search': typeof SearchRoute
-  '/settings': typeof SettingsRoute
   '/signin': typeof SigninRoute
-  '/cases/$caseId': typeof CasesCaseIdRoute
-  '/narration/$caseId': typeof NarrationCaseIdRoute
-  '/stories/$caseId': typeof StoriesCaseIdRoute
-  '/cases': typeof CasesIndexRoute
-  '/narration': typeof NarrationIndexRoute
-  '/stories': typeof StoriesIndexRoute
+  '/case/$caseId': typeof CaseCaseIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/briefing': typeof BriefingRoute
-  '/broke-wide': typeof BrokeWideRoute
-  '/cutting-room': typeof CuttingRoomRoute
-  '/merge': typeof MergeRoute
-  '/reel': typeof ReelRoute
-  '/review': typeof ReviewRoute
+  '/fix': typeof FixRoute
   '/search': typeof SearchRoute
-  '/settings': typeof SettingsRoute
   '/signin': typeof SigninRoute
-  '/cases/$caseId': typeof CasesCaseIdRoute
-  '/narration/$caseId': typeof NarrationCaseIdRoute
-  '/stories/$caseId': typeof StoriesCaseIdRoute
-  '/cases/': typeof CasesIndexRoute
-  '/narration/': typeof NarrationIndexRoute
-  '/stories/': typeof StoriesIndexRoute
+  '/case/$caseId': typeof CaseCaseIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    | '/'
-    | '/briefing'
-    | '/broke-wide'
-    | '/cutting-room'
-    | '/merge'
-    | '/reel'
-    | '/review'
-    | '/search'
-    | '/settings'
-    | '/signin'
-    | '/cases/$caseId'
-    | '/narration/$caseId'
-    | '/stories/$caseId'
-    | '/cases/'
-    | '/narration/'
-    | '/stories/'
-    | '/api/auth/$'
+    '/' | '/fix' | '/search' | '/signin' | '/case/$caseId' | '/api/auth/$'
   fileRoutesByTo: FileRoutesByTo
-  to:
-    | '/'
-    | '/briefing'
-    | '/broke-wide'
-    | '/cutting-room'
-    | '/merge'
-    | '/reel'
-    | '/review'
-    | '/search'
-    | '/settings'
-    | '/signin'
-    | '/cases/$caseId'
-    | '/narration/$caseId'
-    | '/stories/$caseId'
-    | '/cases'
-    | '/narration'
-    | '/stories'
-    | '/api/auth/$'
+  to: '/' | '/fix' | '/search' | '/signin' | '/case/$caseId' | '/api/auth/$'
   id:
     | '__root__'
     | '/'
-    | '/briefing'
-    | '/broke-wide'
-    | '/cutting-room'
-    | '/merge'
-    | '/reel'
-    | '/review'
+    | '/fix'
     | '/search'
-    | '/settings'
     | '/signin'
-    | '/cases/$caseId'
-    | '/narration/$caseId'
-    | '/stories/$caseId'
-    | '/cases/'
-    | '/narration/'
-    | '/stories/'
+    | '/case/$caseId'
     | '/api/auth/$'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  BriefingRoute: typeof BriefingRoute
-  BrokeWideRoute: typeof BrokeWideRoute
-  CuttingRoomRoute: typeof CuttingRoomRoute
-  MergeRoute: typeof MergeRoute
-  ReelRoute: typeof ReelRoute
-  ReviewRoute: typeof ReviewRoute
+  FixRoute: typeof FixRoute
   SearchRoute: typeof SearchRoute
-  SettingsRoute: typeof SettingsRoute
   SigninRoute: typeof SigninRoute
-  CasesCaseIdRoute: typeof CasesCaseIdRoute
-  NarrationCaseIdRoute: typeof NarrationCaseIdRoute
-  StoriesCaseIdRoute: typeof StoriesCaseIdRoute
-  CasesIndexRoute: typeof CasesIndexRoute
-  NarrationIndexRoute: typeof NarrationIndexRoute
-  StoriesIndexRoute: typeof StoriesIndexRoute
+  CaseCaseIdRoute: typeof CaseCaseIdRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
 }
 
@@ -260,46 +106,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/briefing': {
-      id: '/briefing'
-      path: '/briefing'
-      fullPath: '/briefing'
-      preLoaderRoute: typeof BriefingRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/broke-wide': {
-      id: '/broke-wide'
-      path: '/broke-wide'
-      fullPath: '/broke-wide'
-      preLoaderRoute: typeof BrokeWideRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/cutting-room': {
-      id: '/cutting-room'
-      path: '/cutting-room'
-      fullPath: '/cutting-room'
-      preLoaderRoute: typeof CuttingRoomRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/merge': {
-      id: '/merge'
-      path: '/merge'
-      fullPath: '/merge'
-      preLoaderRoute: typeof MergeRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/reel': {
-      id: '/reel'
-      path: '/reel'
-      fullPath: '/reel'
-      preLoaderRoute: typeof ReelRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/review': {
-      id: '/review'
-      path: '/review'
-      fullPath: '/review'
-      preLoaderRoute: typeof ReviewRouteImport
+    '/fix': {
+      id: '/fix'
+      path: '/fix'
+      fullPath: '/fix'
+      preLoaderRoute: typeof FixRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/search': {
@@ -309,13 +120,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SearchRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/settings': {
-      id: '/settings'
-      path: '/settings'
-      fullPath: '/settings'
-      preLoaderRoute: typeof SettingsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/signin': {
       id: '/signin'
       path: '/signin'
@@ -323,46 +127,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SigninRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/cases/': {
-      id: '/cases/'
-      path: '/cases'
-      fullPath: '/cases/'
-      preLoaderRoute: typeof CasesIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/cases/$caseId': {
-      id: '/cases/$caseId'
-      path: '/cases/$caseId'
-      fullPath: '/cases/$caseId'
-      preLoaderRoute: typeof CasesCaseIdRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/narration/': {
-      id: '/narration/'
-      path: '/narration'
-      fullPath: '/narration/'
-      preLoaderRoute: typeof NarrationIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/narration/$caseId': {
-      id: '/narration/$caseId'
-      path: '/narration/$caseId'
-      fullPath: '/narration/$caseId'
-      preLoaderRoute: typeof NarrationCaseIdRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/stories/': {
-      id: '/stories/'
-      path: '/stories'
-      fullPath: '/stories/'
-      preLoaderRoute: typeof StoriesIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/stories/$caseId': {
-      id: '/stories/$caseId'
-      path: '/stories/$caseId'
-      fullPath: '/stories/$caseId'
-      preLoaderRoute: typeof StoriesCaseIdRouteImport
+    '/case/$caseId': {
+      id: '/case/$caseId'
+      path: '/case/$caseId'
+      fullPath: '/case/$caseId'
+      preLoaderRoute: typeof CaseCaseIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/auth/$': {
@@ -377,21 +146,10 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  BriefingRoute: BriefingRoute,
-  BrokeWideRoute: BrokeWideRoute,
-  CuttingRoomRoute: CuttingRoomRoute,
-  MergeRoute: MergeRoute,
-  ReelRoute: ReelRoute,
-  ReviewRoute: ReviewRoute,
+  FixRoute: FixRoute,
   SearchRoute: SearchRoute,
-  SettingsRoute: SettingsRoute,
   SigninRoute: SigninRoute,
-  CasesCaseIdRoute: CasesCaseIdRoute,
-  NarrationCaseIdRoute: NarrationCaseIdRoute,
-  StoriesCaseIdRoute: StoriesCaseIdRoute,
-  CasesIndexRoute: CasesIndexRoute,
-  NarrationIndexRoute: NarrationIndexRoute,
-  StoriesIndexRoute: StoriesIndexRoute,
+  CaseCaseIdRoute: CaseCaseIdRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
 }
 export const routeTree = rootRouteImport

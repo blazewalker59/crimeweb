@@ -1,2 +1,2 @@
-export { LoadingSpinner, LoadingPage, Loading } from "./Loading";
 export { EmptyState } from "./EmptyState";
+export { Loading } from "./Loading";

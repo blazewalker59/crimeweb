@@ -1,7 +1,7 @@
 {
   "short_name": "CrimeWeb",
-  "name": "CrimeWeb — every case is a story",
-  "description": "True crime, followed as a story: every telling of a case in story order, with a spoiler shield for the parts you haven’t seen.",
+  "name": "CrimeWeb",
+  "description": "What the true crime programs just aired, and whether each case has been covered before.",
   "icons": [
     {
       "src": "favicon.svg",
@@ -37,8 +37,8 @@
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "theme_color": "#0b0a09",
-  "background_color": "#0b0a09",
+  "theme_color": "#ffffff",
+  "background_color": "#ffffff",
   "orientation": "portrait-primary",
   "categories": ["entertainment", "news"]
 }

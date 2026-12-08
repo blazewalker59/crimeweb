@@ -1,22 +1,10 @@
-/**
- * An empty state, told by the narrator.
- */
 import type { ReactNode } from "react";
 
-interface EmptyStateProps {
-  icon?: ReactNode;
-  title: string;
-  description?: string;
-  action?: ReactNode;
-}
-
-export function EmptyState({ icon, title, description, action }: EmptyStateProps) {
+export function EmptyState({ title, children }: { title: string; children?: ReactNode }) {
   return (
     <div className="px-4 py-14 text-center">
-      {icon && <div className="mb-4 flex justify-center text-bone-3">{icon}</div>}
-      <h2 className="display mb-3 text-[28px] sm:text-[34px]">{title}</h2>
-      {description && <p className="narrator mx-auto mb-5 max-w-lg text-lg">{description}</p>}
-      {action && <div>{action}</div>}
+      <h2 className="m-0 text-lg font-semibold">{title}</h2>
+      {children && <div className="mt-2 text-sm text-zinc-600">{children}</div>}
     </div>
   );
 }
