@@ -170,8 +170,9 @@ export const cases = sqliteTable(
       .notNull()
       .default("none"),
 
-    // Heat INPUTS, not Heat itself — decay is applied at query time so the
-    // value never goes stale between cron runs.
+    // DEPRECATED, unread and unwritten since ADR-0009 (Heat was removed).
+    // Kept only so the Worker that is live while a migration runs can still
+    // select them; drop both in the next migration (see ADR-0009).
     lastCoverageAt: integer("last_coverage_at", { mode: "timestamp" }),
     sourceCount90d: integer("source_count_90d").notNull().default(0),
 
@@ -183,7 +184,6 @@ export const cases = sqliteTable(
     updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
   },
   (t) => [
-    index("cases_heat_idx").on(t.lastCoverageAt, t.sourceCount90d),
     index("cases_provisional_idx").on(t.isProvisional),
     index("cases_merged_idx").on(t.mergedInto),
   ],
@@ -286,122 +286,12 @@ export const graphAudit = sqliteTable(
   (t) => [index("audit_entity_idx").on(t.entityType, t.entityId)],
 );
 
-// ── Private per-user state ───────────────────────────────────────────────────
-
-export const userMediaState = sqliteTable(
-  "user_media_state",
-  {
-    userId: text("user_id")
-      .notNull()
-      .references(() => user.id, { onDelete: "cascade" }),
-    mediaItemId: text("media_item_id")
-      .notNull()
-      .references(() => mediaItems.id, { onDelete: "cascade" }),
-    viewedAt: integer("viewed_at", { mode: "timestamp" }).notNull(),
-  },
-  (t) => [primaryKey({ columns: [t.userId, t.mediaItemId] })],
-);
+// ── Workers AI budget ────────────────────────────────────────────────────────
 
 /**
- * Following a Story (ADR-0006). The table predates the Story model; the two
- * columns below were added in 0002 and are nullable so the migration stays
- * additive.
- */
-export const watchlist = sqliteTable(
-  "watchlist",
-  {
-    userId: text("user_id")
-      .notNull()
-      .references(() => user.id, { onDelete: "cascade" }),
-    caseId: text("case_id")
-      .notNull()
-      .references(() => cases.id, { onDelete: "cascade" }),
-    addedAt: integer("added_at", { mode: "timestamp" }).notNull(),
-    // When the follower last opened the Story; a telling released after this
-    // is a "new chapter". Null until the first visit after following.
-    lastSeenAt: integer("last_seen_at", { mode: "timestamp" }),
-    // Per-story override of the user's shield setting. Null inherits it.
-    spoilerShield: integer("spoiler_shield", { mode: "boolean" }),
-  },
-  (t) => [primaryKey({ columns: [t.userId, t.caseId] })],
-);
-
-/** Per-user preferences. A missing row means every default applies. */
-export const userSettings = sqliteTable("user_settings", {
-  userId: text("user_id")
-    .primaryKey()
-    .references(() => user.id, { onDelete: "cascade" }),
-  // The spoiler shield is up unless the reader takes it down.
-  spoilerShield: integer("spoiler_shield", { mode: "boolean" }).notNull().default(true),
-  updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
-
-  // "Tell me when" (ADR-0008). The master switch, then each kind of alert
-  // for followed Stories; a Story can override each kind.
-  alertsEnabled: integer("alerts_enabled", { mode: "boolean" }).notNull().default(true),
-  alertNewChapter: integer("alert_new_chapter", { mode: "boolean" }).notNull().default(true),
-  alertBrokeWide: integer("alert_broke_wide", { mode: "boolean" }).notNull().default(true),
-  alertEnding: integer("alert_ending", { mode: "boolean" }).notNull().default(true),
-  // New Stories from ingest. Null is the default: on for the owner, off for
-  // everyone else.
-  alertNewStories: integer("alert_new_stories", { mode: "boolean" }),
-  // Hark is the owner's channel (one webhook). Null is the default: on.
-  harkEnabled: integer("hark_enabled", { mode: "boolean" }),
-  // Only ever send Hark digests, never a notification per story.
-  harkDigestOnly: integer("hark_digest_only", { mode: "boolean" }).notNull().default(false),
-  // With Hark on, the owner's alerts go to Hark only; this sends them to the
-  // owner's push-enabled browsers as well. Ignored for everyone else.
-  ownerPushAlso: integer("owner_push_also", { mode: "boolean" }).notNull().default(false),
-  // Quiet hours, minutes after local midnight; both null means none.
-  quietStart: integer("quiet_start"),
-  quietEnd: integer("quiet_end"),
-  // IANA zone the quiet hours are in, from the reader's browser.
-  timeZone: text("time_zone"),
-  // The test buttons are rate-limited per user.
-  lastTestAt: integer("last_test_at", { mode: "timestamp" }),
-});
-
-// ── Narration (ADR-0007) ─────────────────────────────────────────────────────
-
-/**
- * AI narration of a Story, written once per (story, telling set) by the
- * ingest cron and never on read. `draft` is the validated model output and
- * `edits` a human's overrides from the Cutting Room; the two are stored
- * apart so regenerating replaces the draft and never an edit.
- */
-export const storyNarration = sqliteTable(
-  "story_narration",
-  {
-    caseId: text("case_id")
-      .primaryKey()
-      .references(() => cases.id, { onDelete: "cascade" }),
-    // The (telling set, prompt) the draft was written for — see
-    // narrationInputHash. A mismatch means the Story changed: regenerate.
-    inputHash: text("input_hash"),
-    model: text("model"),
-    promptVersion: integer("prompt_version"),
-    draft: text("draft", { mode: "json" }),
-    // Field-level validation rejections from the last generation.
-    rejected: text("rejected", { mode: "json" }),
-    generatedAt: integer("generated_at", { mode: "timestamp" }),
-    neurons: integer("neurons"),
-    // The last attempt, successful or not, so a failing story is not retried
-    // every run: three failures for one hash and it waits for a change.
-    attemptedHash: text("attempted_hash"),
-    attempts: integer("attempts").notNull().default(0),
-    lastError: text("last_error"),
-    // An editor asked for a fresh draft; the next run takes it first.
-    requestedAt: integer("requested_at", { mode: "timestamp" }),
-    edits: text("edits", { mode: "json" }),
-    editedBy: text("edited_by").references(() => user.id),
-    editedAt: integer("edited_at", { mode: "timestamp" }),
-  },
-  (t) => [index("story_narration_requested_idx").on(t.requestedAt)],
-);
-
-/**
- * Workers AI spend per UTC day, by purpose. Every model call records its
- * neurons here so extraction and narration share one daily budget inside
- * the free allocation (ADR-0007).
+ * Workers AI spend per UTC day, by purpose. Extraction records every model
+ * call here to stay inside the free allocation (ai-budget.ts). `narrate`
+ * rows are history from ADR-0007.
  */
 export const aiUsage = sqliteTable(
   "ai_usage",
@@ -413,126 +303,3 @@ export const aiUsage = sqliteTable(
   },
   (t) => [primaryKey({ columns: [t.day, t.purpose] })],
 );
-
-/**
- * A reader's settings for one Story, followed or not. Until 0005 the
- * per-story shield lived on `watchlist`, so a Story you didn't follow had
- * nowhere to keep it; the migration copied those values here. Every column
- * is nullable: null inherits the user's own setting.
- */
-export const userStorySettings = sqliteTable(
-  "user_story_settings",
-  {
-    userId: text("user_id")
-      .notNull()
-      .references(() => user.id, { onDelete: "cascade" }),
-    caseId: text("case_id")
-      .notNull()
-      .references(() => cases.id, { onDelete: "cascade" }),
-    spoilerShield: integer("spoiler_shield", { mode: "boolean" }),
-    updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
-    // Per-story "tell me when" overrides (ADR-0008); null inherits.
-    alertNewChapter: integer("alert_new_chapter", { mode: "boolean" }),
-    alertBrokeWide: integer("alert_broke_wide", { mode: "boolean" }),
-    alertEnding: integer("alert_ending", { mode: "boolean" }),
-  },
-  (t) => [primaryKey({ columns: [t.userId, t.caseId] })],
-);
-
-// ── Alerts (ADR-0008) ────────────────────────────────────────────────────────
-
-/** A browser's Web Push subscription. One user, many devices. */
-export const pushSubscriptions = sqliteTable(
-  "push_subscriptions",
-  {
-    id: text("id").primaryKey(),
-    userId: text("user_id")
-      .notNull()
-      .references(() => user.id, { onDelete: "cascade" }),
-    endpoint: text("endpoint").notNull().unique(),
-    p256dh: text("p256dh").notNull(),
-    auth: text("auth").notNull(),
-    userAgent: text("user_agent"),
-    createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
-    lastSentAt: integer("last_sent_at", { mode: "timestamp" }),
-    failures: integer("failures").notNull().default(0),
-  },
-  (t) => [index("push_subscriptions_user_idx").on(t.userId)],
-);
-
-/**
- * What each Story looked like at the last cron, so the next one can tell
- * what changed. `tellings` is every confirmed telling id; rows for merged-away
- * Stories are kept, so a telling moved by a merge is never "new".
- */
-export const storyAlertState = sqliteTable("story_alert_state", {
-  caseId: text("case_id").primaryKey(),
-  tellings: text("tellings", { mode: "json" }).$type<Array<string>>().notNull(),
-  brokeWide: integer("broke_wide", { mode: "boolean" }).notNull(),
-  ended: integer("ended", { mode: "boolean" }).notNull(),
-  updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
-});
-
-/**
- * Something that happened to a Story, detected from an ingest diff. Global:
- * fanned out to readers as `alert_deliveries`. `dedupe_key` makes detection
- * idempotent — a story is new once, a telling arrives once.
- */
-export const storyEvents = sqliteTable(
-  "story_events",
-  {
-    id: text("id").primaryKey(),
-    caseId: text("case_id").notNull(),
-    kind: text("kind", { enum: ["new_story", "new_chapter", "broke_wide", "ending"] }).notNull(),
-    mediaId: text("media_id"),
-    dedupeKey: text("dedupe_key").notNull().unique(),
-    // Spoiler-safe facts the copy is written from: title, programme, still.
-    payload: text("payload", { mode: "json" }).notNull(),
-    // Aired in the last fortnight; older arrivals are backfill, digest-only.
-    fresh: integer("fresh", { mode: "boolean" }).notNull(),
-    detectedAt: integer("detected_at", { mode: "timestamp" }).notNull(),
-  },
-  (t) => [index("story_events_case_idx").on(t.caseId)],
-);
-
-/** One event for one reader on one channel. The unique key dedupes fan-out. */
-export const alertDeliveries = sqliteTable(
-  "alert_deliveries",
-  {
-    id: text("id").primaryKey(),
-    eventId: text("event_id")
-      .notNull()
-      .references(() => storyEvents.id, { onDelete: "cascade" }),
-    // A user id. Not a foreign key: the owner's Hark channel works before the
-    // owner has ever signed in, as "owner".
-    userId: text("user_id").notNull(),
-    channel: text("channel", { enum: ["webpush", "hark"] }).notNull(),
-    status: text("status", {
-      enum: ["pending", "sent", "digested", "suppressed", "failed"],
-    }).notNull(),
-    // The send that carried it: a Hark idempotency key or a push batch id.
-    batchKey: text("batch_key"),
-    attempts: integer("attempts").notNull().default(0),
-    error: text("error"),
-    createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
-    sentAt: integer("sent_at", { mode: "timestamp" }),
-  },
-  (t) => [
-    unique("alert_deliveries_once").on(t.eventId, t.userId, t.channel),
-    index("alert_deliveries_pending_idx").on(t.channel, t.status),
-  ],
-);
-
-/**
- * Every Hark request, by its Idempotency-Key, so a retried run never sends
- * twice and the daily caps can be counted.
- */
-export const harkSends = sqliteTable("hark_sends", {
-  key: text("key").primaryKey(),
-  kind: text("kind", { enum: ["story", "digest", "followed", "test"] }).notNull(),
-  status: text("status", { enum: ["sending", "sent", "failed"] }).notNull(),
-  events: integer("events").notNull().default(0),
-  error: text("error"),
-  createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
-  sentAt: integer("sent_at", { mode: "timestamp" }),
-});

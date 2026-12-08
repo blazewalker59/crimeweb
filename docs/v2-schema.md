@@ -1,5 +1,7 @@
 # CrimeWeb v2 — D1 schema
 
+> **History.** The private per-user tables (`user_media_state`, `watchlist`) and Heat (`last_coverage_at`, `source_count_90d`, `cases_heat_idx`) described below were removed after ADR-0009: the tables and index in migration 0008, the columns in the migration after it. `src/db/schema.ts` is the current shape.
+
 Resolves [The v2 D1 schema](https://github.com/blazewalker59/crimeweb/issues/12). Drizzle on Cloudflare D1, following the dinnertable conventions: snake_case columns, camelCase TypeScript, `integer(..., { mode: 'timestamp' })` for times, migrations generated into `drizzle/` and applied with `wrangler d1 migrations apply`.
 
 Better Auth's `user` / `session` / `account` / `verification` tables are carried over from dinnertable unchanged and are not restated here.

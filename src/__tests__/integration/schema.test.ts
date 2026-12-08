@@ -13,8 +13,8 @@ const now = () => Math.floor(Date.now() / 1000);
 async function seedCase(id: string, title = "Test case") {
   await env.DB.prepare(
     `INSERT INTO cases (id, display_title, is_provisional, enrichment_status,
-       source_count_90d, created_at, updated_at)
-     VALUES (?, ?, 0, 'none', 0, ?, ?)`,
+       created_at, updated_at)
+     VALUES (?, ?, 0, 'none', ?, ?)`,
   )
     .bind(id, title, now(), now())
     .run();
@@ -87,38 +87,66 @@ describe("coverage CHECK constraint", () => {
   });
 });
 
-describe("Heat query", () => {
-  // Depends on exp() and unixepoch() existing, and on unixepoch() returning
-  // SECONDS to match Drizzle's timestamp mode. Switching the columns to
-  // timestamp_ms would silently produce garbage rankings, which no type
-  // checker or fake would catch.
-  it("decays with age and rises with distinct sources", async () => {
-    await seedCase("case_recent", "Recent");
-    await seedCase("case_old", "Old");
-    const day = 86400;
-    await env.DB.prepare(
-      `UPDATE cases SET last_coverage_at = ?, source_count_90d = 2 WHERE id = 'case_recent'`,
-    )
-      .bind(now() - 5 * day)
-      .run();
-    await env.DB.prepare(
-      `UPDATE cases SET last_coverage_at = ?, source_count_90d = 2 WHERE id = 'case_old'`,
-    )
-      .bind(now() - 400 * day)
-      .run();
+describe("migration 0008", () => {
+  // ADR-0009's cleanup: what Following, the shield, narration, alerts and
+  // Heat left behind is gone, and nothing the app uses went with it.
+  const names = async (type: string) =>
+    (
+      await env.DB.prepare(`SELECT name FROM sqlite_master WHERE type = ?`)
+        .bind(type)
+        .all<{ name: string }>()
+    ).results.map((r) => r.name);
 
-    const { results } = await env.DB.prepare(
-      `SELECT id, (1.0 + 2.0 * source_count_90d)
-                  * exp(-(unixepoch() - coalesce(last_coverage_at,0)) / 7776000.0) AS heat
-       FROM cases ORDER BY heat DESC`,
-    ).all<{ id: string; heat: number }>();
+  it("dropped the unused tables and the Heat index", async () => {
+    const tables = await names("table");
+    for (const gone of [
+      "watchlist",
+      "user_settings",
+      "user_story_settings",
+      "user_media_state",
+      "story_narration",
+      "push_subscriptions",
+      "story_alert_state",
+      "story_events",
+      "alert_deliveries",
+      "hark_sends",
+    ]) {
+      expect(tables).not.toContain(gone);
+    }
+    expect(await names("index")).not.toContain("cases_heat_idx");
+  });
 
-    expect(results[0].id).toBe("case_recent");
-    expect(results[0].heat).toBeGreaterThan(results[1].heat);
-    // Sanity: a 5-day-old case with 2 sources should still be a live number,
-    // not zero or NaN.
-    expect(results[0].heat).toBeGreaterThan(1);
-    expect(Number.isFinite(results[1].heat)).toBe(true);
+  it("kept the case graph, auth, the AI ledger, FTS and its triggers", async () => {
+    const tables = await names("table");
+    for (const kept of [
+      "user",
+      "session",
+      "account",
+      "verification",
+      "sources",
+      "media_items",
+      "cases",
+      "case_people",
+      "case_series",
+      "case_series_members",
+      "coverage",
+      "graph_audit",
+      "ai_usage",
+      "cases_fts",
+      "media_fts",
+    ]) {
+      expect(tables).toContain(kept);
+    }
+    expect((await names("trigger")).sort()).toEqual([
+      "cases_fts_ad",
+      "cases_fts_ai",
+      "cases_fts_au",
+      "media_fts_ad",
+      "media_fts_ai",
+      "media_fts_au",
+    ]);
+    const fk = await env.DB.prepare(`PRAGMA foreign_key_check`).all();
+    expect(fk.results).toEqual([]);
   });
 });
 
