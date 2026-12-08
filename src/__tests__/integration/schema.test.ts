@@ -116,6 +116,16 @@ describe("migration 0008", () => {
     expect(await names("index")).not.toContain("cases_heat_idx");
   });
 
+  it("dropped the Heat columns from cases (0009)", async () => {
+    const { results } = await env.DB.prepare(`SELECT name FROM pragma_table_info('cases')`).all<{
+      name: string;
+    }>();
+    const cols = results.map((r) => r.name);
+    expect(cols).not.toContain("last_coverage_at");
+    expect(cols).not.toContain("source_count_90d");
+    expect(cols).toContain("display_title");
+  });
+
   it("kept the case graph, auth, the AI ledger, FTS and its triggers", async () => {
     const tables = await names("table");
     for (const kept of [

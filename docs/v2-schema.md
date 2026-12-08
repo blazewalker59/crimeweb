@@ -1,6 +1,6 @@
 # CrimeWeb v2 — D1 schema
 
-> **History.** The private per-user tables (`user_media_state`, `watchlist`) and Heat (`last_coverage_at`, `source_count_90d`, `cases_heat_idx`) described below were removed after ADR-0009: the tables and index in migration 0008, the columns in the migration after it. `src/db/schema.ts` is the current shape.
+> **History.** The private per-user tables (`user_media_state`, `watchlist`) and Heat (`last_coverage_at`, `source_count_90d`, `cases_heat_idx`) described below were removed after ADR-0009: the tables and index in migration 0008, the columns in 0009. `src/db/schema.ts` is the current shape.
 
 Resolves [The v2 D1 schema](https://github.com/blazewalker59/crimeweb/issues/12). Drizzle on Cloudflare D1, following the dinnertable conventions: snake_case columns, camelCase TypeScript, `integer(..., { mode: 'timestamp' })` for times, migrations generated into `drizzle/` and applied with `wrangler d1 migrations apply`.
 
@@ -286,7 +286,7 @@ D1's FTS5, following dinnertable's `drizzle/0004_fts.sql` pattern — a virtual 
 
 FTS5 is the right tool here for the same reason it was in dinnertable: it ships inside SQLite, needs no external service, and the corpus is small.
 
-## How Heat is computed
+## How Heat was computed (removed by ADR-0009; columns dropped in 0009)
 
 `cases.last_coverage_at` and `cases.source_count_90d` are maintained by ingest. The decay is applied at read time:
 
@@ -308,5 +308,5 @@ Storing inputs rather than the score means Heat never goes stale between cron ru
 1. Insert the 5 shows that actually carry episodes as `sources` with `is_curated = true`. Forensic Files, Cold Case Files and American Greed return nothing in the window and should not be seeded blind.
 2. Insert all 261 episodes as `media_items` with `extraction_status = 'pending'`.
 3. Run the extraction pass. It sets `duplicate_of` for the 34 within-source duplicates and mints `cases` — provisional unless confidently resolved.
-4. Backfill `last_coverage_at` and `source_count_90d`.
+4. Backfill `last_coverage_at` and `source_count_90d` (Heat inputs, since removed).
 5. `localStorage` viewed state is **not** migrated. It is per-device and unattributable to a user account; the loss is one boolean per episode.

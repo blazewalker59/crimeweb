@@ -39,14 +39,7 @@ Workers AI is now used only for extraction, under the same daily budget (7,000 n
 
 **No migration at first; cleanup in 0008.** Back-to-basics shipped without a schema change. Once it was live, migration `0008_drop_unused` dropped the tables nothing read any more: `watchlist`, `user_settings`, `user_story_settings`, `user_media_state`, `story_narration`, `push_subscriptions`, `story_alert_state`, `story_events`, `alert_deliveries` and `hark_sends`. It also dropped the Heat index `cases_heat_idx`. No kept table references any of them. `ai_usage` stays, for extraction; its old `narrate` rows are harmless.
 
-The Heat columns `cases.last_coverage_at` and `cases.source_count_90d` are unread and unwritten since 0008's Worker, but they stay one more migration. The Worker that is live while a migration runs still selects every `cases` column, so dropping them in the same deploy would break it for that window. The follow-up migration is:
-
-```sql
-ALTER TABLE `cases` DROP COLUMN `last_coverage_at`;
-ALTER TABLE `cases` DROP COLUMN `source_count_90d`;
-```
-
-To generate it, remove the two columns from `src/db/schema.ts` and run `bun run db:generate`, once the 0008 Worker is deployed.
+The Heat columns `cases.last_coverage_at` and `cases.source_count_90d` went one migration later, in `0009_drop_heat_columns` (`ALTER TABLE cases DROP COLUMN` for each). The Worker that is live while a migration runs still selected every `cases` column until 0008's Worker shipped, so dropping them together with the tables would have broken it for that window.
 
 These secrets are no longer read and can be deleted (nothing in `src`, `scripts` or the workflow reads them): `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` and `HARK_WEBHOOK_URL` (and `TMDB_API_READ_ACCESS_TOKEN`, which has been unread since v2). The optional vars `PUBLIC_BASE_URL` and `ALERT_OWNER_EMAIL` are no longer read either.
 

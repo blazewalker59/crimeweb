@@ -14,8 +14,8 @@ import {
  * Provisional Case, Merge, Media Item, Source).
  *
  * Timestamps are `mode: "timestamp"`, i.e. Unix SECONDS — matching
- * `unixepoch()`, which the Heat query uses. Switching any of them to
- * `timestamp_ms` silently breaks ranking.
+ * `unixepoch()`, which the Latest feed pages with (coverage-data.ts).
+ * Switching any of them to `timestamp_ms` silently breaks the feed.
  */
 
 // ── Better Auth core tables ──────────────────────────────────────────────────
@@ -169,12 +169,6 @@ export const cases = sqliteTable(
     })
       .notNull()
       .default("none"),
-
-    // DEPRECATED, unread and unwritten since ADR-0009 (Heat was removed).
-    // Kept only so the Worker that is live while a migration runs can still
-    // select them; drop both in the next migration (see ADR-0009).
-    lastCoverageAt: integer("last_coverage_at", { mode: "timestamp" }),
-    sourceCount90d: integer("source_count_90d").notNull().default(0),
 
     // Non-null means this case was merged away; reads follow the chain.
     mergedInto: text("merged_into"),
