@@ -39,7 +39,7 @@ name: CI/CD
 #   same ./drizzle migrations wrangler applies to production. It exists because
 #   several things here cannot be checked any other way: SQLite has no
 #   ALTER TABLE ADD CONSTRAINT so the coverage CHECK is inlined by hand; the
-#   Heat query depends on exp() and unixepoch() returning seconds; and FTS5
+#   Latest feed depends on unixepoch() returning seconds; and FTS5
 #   external-content tables only stay in step via triggers. A fake accepts all
 #   of those. Not sharded — the suite is under a second, so runner startup
 #   dominates.

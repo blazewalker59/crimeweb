@@ -15,8 +15,8 @@ import { cloudflareTest, readD1Migrations } from "@cloudflare/vitest-pool-worker
  *
  *   - `ALTER TABLE ... ADD CONSTRAINT` does not exist in SQLite, so the
  *     coverage CHECK had to be inlined into CREATE TABLE.
- *   - The Heat query depends on `exp()` and `unixepoch()` existing, and on
- *     unixepoch() returning SECONDS, matching Drizzle's timestamp mode.
+ *   - The Latest feed pages with `unixepoch()`, which must return SECONDS
+ *     to match Drizzle's timestamp mode.
  *   - FTS5 external-content tables only stay in step because of triggers.
  *
  * Migrations are read from ./drizzle — the same SQL wrangler applies to
