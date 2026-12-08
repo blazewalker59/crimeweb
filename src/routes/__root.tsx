@@ -1,11 +1,4 @@
-import {
-  HeadContent,
-  Link,
-  Outlet,
-  Scripts,
-  createRootRoute,
-  useRouterState,
-} from "@tanstack/react-router";
+import { HeadContent, Link, Outlet, Scripts, createRootRoute } from "@tanstack/react-router";
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
 import { TanStackDevtools } from "@tanstack/react-devtools";
 import { useEffect } from "react";
@@ -49,7 +42,9 @@ export const Route = createRootRoute({
         content:
           "What the true crime programs just aired, and whether each case has been covered before.",
       },
-      { name: "theme-color", content: "#ffffff" },
+      // Dark by default, light when the system asks (styles.css).
+      { name: "theme-color", content: "#0c1016" },
+      { name: "theme-color", content: "#ffffff", media: "(prefers-color-scheme: light)" },
       { name: "apple-mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-status-bar-style", content: "default" },
       { name: "apple-mobile-web-app-title", content: "CrimeWeb" },
@@ -70,24 +65,12 @@ export const Route = createRootRoute({
   notFoundComponent: NotFoundComponent,
 });
 
-/**
- * PREVIEW SCAFFOLD (delete after the pick): which of the three looks to
- * show, from ?look=a|b|c on any page. Newsroom until one is chosen.
- */
-const LOOKS = ["a", "b", "c"] as const;
-function useLook(): (typeof LOOKS)[number] {
-  const search: Record<string, unknown> = useRouterState({ select: (s) => s.location.search });
-  const look = search.look;
-  return LOOKS.find((l) => l === look) ?? "a";
-}
-
 function RootComponent() {
   useServiceWorker();
   const { viewer } = Route.useLoaderData();
-  const look = useLook();
 
   return (
-    <html lang="en" data-theme={look}>
+    <html lang="en">
       <head>
         <HeadContent />
       </head>

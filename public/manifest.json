@@ -37,8 +37,8 @@
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "theme_color": "#ffffff",
-  "background_color": "#ffffff",
+  "theme_color": "#0c1016",
+  "background_color": "#0c1016",
   "orientation": "portrait-primary",
   "categories": ["entertainment", "news"]
 }

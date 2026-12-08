@@ -23,8 +23,8 @@ const PRECACHE = [
 
 const OFFLINE_PAGE = `<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>Offline — CrimeWeb</title>
-<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#fff;color:#18181b;
-font:16px/1.5 system-ui,sans-serif;text-align:center;padding:24px}p{color:#52525b}</style></head>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0c1016;color:#f1f4f8;
+font:16px/1.5 system-ui,sans-serif;text-align:center;padding:24px}p{color:#b9c2ce}</style></head>
 <body><main><h1>You're offline</h1>
 <p>CrimeWeb keeps nothing on this device, so there's nothing to show until you're back.</p>
 </main></body></html>`;

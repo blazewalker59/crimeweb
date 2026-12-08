@@ -63,7 +63,7 @@ function Entry({ e, synopses }: { e: CaseEntry; synopses: Record<string, string 
     <li className={`py-4 ${e.proposed ? "opacity-75" : ""}`}>
       <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-xs">
         <Program name={e.film ? "Film" : e.program} />
-        <span className="meta text-ink-3 tabular-nums">{range}</span>
+        <span className="text-ink-3 tabular-nums">{range}</span>
         <Note e={e} />
       </div>
       {series ? (
@@ -96,9 +96,7 @@ function CasePage() {
 
   return (
     <div className="mx-auto max-w-3xl px-4 pt-5">
-      <h1 className="page-title case-name m-0 font-display text-[26px] leading-tight font-bold tracking-tight">
-        {c.title}
-      </h1>
+      <h1 className="m-0 text-[26px] leading-tight font-bold tracking-tight">{c.title}</h1>
       {(c.location || c.occurredYear) && (
         <p className="mt-1 mb-0 text-ink-2">
           {[c.location, c.occurredYear].filter(Boolean).join(" · ")}

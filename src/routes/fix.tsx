@@ -94,7 +94,7 @@ function Fix() {
 
   return (
     <div className="mx-auto max-w-3xl px-4 pt-5">
-      <h1 className="page-title m-0 font-display text-2xl font-bold tracking-tight">Fix</h1>
+      <h1 className="page-title m-0">Fix</h1>
       <p className="mt-1 mb-0 text-sm text-ink-2">
         Keep “covered before” right. Everything here can be undone.
       </p>

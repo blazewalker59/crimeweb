@@ -116,12 +116,12 @@ scripts/             # One-off import, local seed, ingest dry run, extraction be
 
 ## Look
 
-Components use semantic tokens (paper, ink, rule, first / before / same),
-and each look sets their values for light and dark in `src/styles.css`.
-**Being chosen:** three looks are wired up side by side: A Newsroom (the
-default), B Case file and C Broadcast. Preview any page with
-`?look=a|b|c`. Once one is picked, delete the other two token blocks, the
-fonts only they use, and the `?look=` scaffold in `src/routes/__root.tsx`.
+**Broadcast** (see [docs/design.md](docs/design.md)). It is dark by default,
+with light following the system. Each program gets its own colour chip, the
+badges are green for first time and amber for covered before, and an on-air
+dot marks today's airings. Colours are semantic tokens in `src/styles.css`.
+Program colours are in `src/lib/programs.ts`, where you add a colour for a
+new program; a test checks it passes AA.
 
 ## Secrets and configuration
 

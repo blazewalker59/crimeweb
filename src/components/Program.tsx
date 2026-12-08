@@ -2,8 +2,8 @@ import type { CSSProperties } from "react";
 import { programColour } from "@/lib/programs";
 
 /**
- * A program's name as a label. How it looks is the theme's business
- * (`.program` in styles.css): small caps, a typed label, or a coloured chip.
+ * A program's name as its colour chip (`.program` in styles.css; colours in
+ * src/lib/programs.ts).
  */
 export function Program({ name, className = "" }: { name: string; className?: string }) {
   const c = programColour(name);

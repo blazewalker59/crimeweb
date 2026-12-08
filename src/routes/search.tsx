@@ -30,7 +30,7 @@ function EpisodeResult({ m }: { m: EpisodeHit }) {
     <li className="py-3.5">
       <div className="flex flex-wrap items-baseline gap-x-2 text-xs">
         <Program name={m.sourceName} />
-        <span className="meta text-ink-3 tabular-nums">{formatDate(m.releasedAt)}</span>
+        <span className="text-ink-3 tabular-nums">{formatDate(m.releasedAt)}</span>
       </div>
       <p className="m-0 mt-0.5 font-semibold">{m.title}</p>
       {m.caseId && m.caseTitle && m.coverage ? (
@@ -66,7 +66,7 @@ function SearchPage() {
 
   return (
     <div className="mx-auto max-w-3xl px-4 pt-5">
-      <h1 className="page-title m-0 font-display text-2xl font-bold tracking-tight">Search</h1>
+      <h1 className="page-title m-0">Search</h1>
       <form
         role="search"
         className="mt-3 flex gap-2"
@@ -105,7 +105,7 @@ function SearchPage() {
                 <Link
                   to="/case/$caseId"
                   params={{ caseId: c.id }}
-                  className="case-name font-display font-semibold hover:underline"
+                  className="font-semibold hover:underline"
                 >
                   {c.title}
                 </Link>

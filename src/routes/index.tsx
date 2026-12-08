@@ -7,6 +7,7 @@ import { useState } from "react";
 import { Repeat } from "lucide-react";
 import type { FeedCase, FeedRow } from "@/server/coverage-data";
 import { CoverageBadge, CoverageList } from "@/components/Coverage";
+import { OnAir } from "@/components/OnAir";
 import { Program } from "@/components/Program";
 import { EmptyState, Loading } from "@/components/common";
 import { airToday, byDay, dayHeading, formatDate } from "@/lib/dates";
@@ -47,7 +48,7 @@ function CaseLine({ row, c }: { row: FeedRow; c: FeedCase }) {
         <Link
           to="/case/$caseId"
           params={{ caseId: c.caseId }}
-          className="case-name font-display font-medium text-ink underline decoration-rule underline-offset-2 hover:decoration-ink-2"
+          className="font-medium text-ink underline decoration-rule underline-offset-2 hover:decoration-ink-2"
         >
           {c.title}
         </Link>
@@ -90,11 +91,7 @@ function Row({ row, today }: { row: FeedRow; today: string }) {
     <li className="py-3">
       <div className="flex flex-wrap items-baseline gap-x-2 text-xs">
         <Program name={row.sourceName} />
-        {row.releasedAt === today && (
-          <span className="onair" title="Aired today">
-            <span className="sr-only">Aired today</span>
-          </span>
-        )}
+        <OnAir releasedAt={row.releasedAt} today={today} />
         {row.repeatOf && (
           <span className="tag tag-same">
             <Repeat className="mr-1 h-3 w-3" aria-hidden />
@@ -120,9 +117,7 @@ function Latest() {
 
   return (
     <div className="mx-auto max-w-3xl px-4 pt-5">
-      <h1 className="page-title m-0 font-display text-2xl font-bold tracking-tight">
-        {current ? current.name : "Latest"}
-      </h1>
+      <h1 className="page-title m-0">{current ? current.name : "Latest"}</h1>
       <p className="mt-1 mb-0 text-sm text-ink-2">
         New episodes across the major true crime programs, and whether each case has been covered
         before.
@@ -156,7 +151,7 @@ function Latest() {
           <section key={day} aria-labelledby={`day-${day}`} className="mt-4">
             <h2
               id={`day-${day}`}
-              className="day-heading sticky top-12 z-10 m-0 border-b border-rule bg-paper/95 py-1.5 font-label text-xs font-semibold tracking-wide text-ink-3 uppercase backdrop-blur"
+              className="sticky top-12 z-10 m-0 border-b border-rule bg-paper/95 py-1.5 text-xs font-semibold tracking-wide text-ink-3 uppercase backdrop-blur"
             >
               {dayHeading(day, today)}
               {["Today", "Yesterday"].includes(dayHeading(day, today)) && (

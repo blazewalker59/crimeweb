@@ -19,9 +19,9 @@ const SECTIONS = [
 export function Header({ viewer }: { viewer: Viewer | null }) {
   const path = useRouterState({ select: (s) => s.location.pathname });
   return (
-    <header className="site-header pt-safe sticky top-0 z-50 border-b border-rule bg-paper/95 backdrop-blur">
+    <header className="pt-safe sticky top-0 z-50 border-b border-rule bg-paper/95 backdrop-blur">
       <div className="mx-auto flex h-12 max-w-3xl items-center gap-4 px-4">
-        <Link to="/" className="brand shrink-0 text-[17px] font-bold tracking-tight">
+        <Link to="/" className="brand shrink-0">
           CrimeWeb
         </Link>
         {viewer && (

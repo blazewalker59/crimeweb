@@ -104,7 +104,7 @@ function RelatedItem({ t }: { t: RelatedTelling }) {
     <li className="py-2">
       <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-xs">
         <Program name={t.program} />
-        <span className="meta whitespace-nowrap text-ink-3 tabular-nums">
+        <span className="whitespace-nowrap text-ink-3 tabular-nums">
           {formatDate(t.releasedAt)} · {t.gap}
         </span>
         {t.sameProgram && (
@@ -130,7 +130,7 @@ export function CoverageList({
   caseId: string;
 }) {
   return (
-    <div id={id} className="coverage-list mt-2 rounded-md border border-rule bg-surface px-3 py-1">
+    <div id={id} className="mt-2 rounded-md border border-rule bg-surface px-3 py-1">
       {coverage.prior.length > 0 && (
         <section>
           <h4 className="mt-2 mb-0 text-[11px] font-semibold tracking-wide text-ink-3 uppercase">

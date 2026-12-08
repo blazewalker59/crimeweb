@@ -25,9 +25,13 @@ Three reader surfaces and one correction surface:
 
 Latest lists the **curated, episode-scope** Sources: Dateline, 20/20, 48 Hours, Snapped, The First 48 and the other episodic staples and spin-offs in the catalogue. That excludes docuseries and season-scope shows, which drop a whole series about one case at once. It also excludes documentary films and shows that discovery found on its own, which are long-tail and unvetted. **All of these still count as prior coverage.** A case Netflix covered in 2018 is "Covered before" when Dateline gets to it. This rule lives in one place (`FEED_SOURCE` / `isFeedSource` in `src/server/coverage-data.ts`).
 
+### Look
+
+One look, **Broadcast**, chosen from three candidates after a first plain pass read as too stripped back. It is dark first with light following the system, gives each program its own colour chip, and keeps colour in the badges for the one question. The tokens, chips, how to add a program colour, and the on-air dot are in [docs/design.md](../design.md).
+
 ## What was removed
 
-Story/Chapter/Telling language and UI; the chapter classifier; Following and watch progress; the spoiler shield; Broke Wide, the Convergence briefing, Heat and the shelf; "Previously on…"; AI narration and its cron; alerts (Web Push and Hark); the noir theme (fonts, grain, letterbox). Old URLs redirect: `/stories/:id` and `/cases/:id` go to `/case/:id`; `/review`, `/merge`, `/cutting-room` and `/narration` go to `/fix`; everything else goes to `/` (`src/lib/legacy-redirects.ts`).
+Story/Chapter/Telling language and UI; the chapter classifier; Following and watch progress; the spoiler shield; Broke Wide, the Convergence briefing, Heat and the shelf; "Previously on…"; AI narration and its cron; alerts (Web Push and Hark); the noir theme (fonts, grain, letterbox; replaced by Broadcast). Old URLs redirect: `/stories/:id` and `/cases/:id` go to `/case/:id`; `/review`, `/merge`, `/cutting-room` and `/narration` go to `/fix`; everything else goes to `/` (`src/lib/legacy-redirects.ts`).
 
 Workers AI is now used only for extraction, under the same daily budget (7,000 neurons, below the free 10,000).
 
