@@ -1,5 +1,7 @@
 # Sources declare a case scope; a docuseries is resolved once
 
+> **Status: in force.** Since [ADR-0009](0009-back-to-basics.md), case scope also decides what Latest lists (episode scope only) and that a docuseries counts as one telling of a case.
+
 Until now every Source was a Dateline: an endless run of episodes, each about a different Case, each extracted on its own (ADR-0003). That model fit the five curated network shows and almost nothing else. Most of the coverage CrimeWeb lacks — and that Cold Open's Stories need to run longer than one to three Tellings — lives in long-form docuseries and documentary films. Their shape is the opposite of Dateline's: _Making a Murderer_ is twenty episodes about one Case, and its third episode ("Plight of the Accused") never names the victim at all, so per-episode extraction would mint a fragment of a Provisional Case for every chapter.
 
 We give every Source a **case scope**, stored on `sources.case_scope`:
