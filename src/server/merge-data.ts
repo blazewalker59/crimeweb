@@ -1,6 +1,5 @@
 import { and, eq, inArray, isNull, sql } from "drizzle-orm";
-import { recomputeHeatInputs } from "./ingest/heat";
-import type { Db } from "./coverage-points";
+import type { Db } from "./coverage-data";
 import { cases, coverage, graphAudit, watchlist } from "@/db/schema";
 
 /**
@@ -17,7 +16,8 @@ export interface MergeAuditDetail {
   before: { mergedInto: null };
   after: { mergedInto: string };
   movedCoverage: Array<string>;
-  /** Readers who followed only the loser, given a follow of the survivor. */
+  /** Legacy (Following was removed): readers who followed only the loser and
+   *  were given a follow of the survivor. Undo still removes them. */
   copiedFollows?: Array<string>;
 }
 
@@ -44,31 +44,6 @@ export async function mergeInto(
     .where(eq(coverage.caseId, loserId))
     .returning({ id: coverage.id });
 
-  // Following follows the story: someone who followed the loser now follows
-  // the survivor. Their own row on the loser stays, for an undo.
-  const followers = await d
-    .select({
-      userId: watchlist.userId,
-      addedAt: watchlist.addedAt,
-      lastSeenAt: watchlist.lastSeenAt,
-    })
-    .from(watchlist)
-    .where(eq(watchlist.caseId, loserId));
-  const copied: Array<string> = [];
-  for (const f of followers) {
-    const added = await d
-      .insert(watchlist)
-      .values({
-        userId: f.userId,
-        caseId: survivorId,
-        addedAt: f.addedAt,
-        lastSeenAt: f.lastSeenAt,
-      })
-      .onConflictDoNothing()
-      .returning({ userId: watchlist.userId });
-    if (added.length > 0) copied.push(f.userId);
-  }
-
   await d
     .update(cases)
     .set({ mergedInto: survivorId, updatedAt: now })
@@ -79,7 +54,6 @@ export async function mergeInto(
     before: { mergedInto: null },
     after: { mergedInto: survivorId },
     movedCoverage: moved.map((m) => m.id),
-    copiedFollows: copied,
   };
   await d.insert(graphAudit).values({
     id: auditId,
@@ -90,8 +64,6 @@ export async function mergeInto(
     detail,
     at: now,
   });
-  // Heat inputs are per-Case aggregates over Coverage, which just moved.
-  await recomputeHeatInputs();
   return { moved: moved.length, auditId };
 }
 
@@ -113,7 +85,7 @@ export async function undoMerge(d: Db, actorId: string, auditId: string, now: Da
       .set({ caseId: audit.entityId })
       .where(inArray(coverage.id, moved.slice(i, i + 50)));
   }
-  // Drop only the follows the merge itself created.
+  // Merges made while Following existed copied follows; drop only those.
   const copied = detail?.copiedFollows ?? [];
   if (copied.length > 0)
     await d
@@ -133,7 +105,6 @@ export async function undoMerge(d: Db, actorId: string, auditId: string, now: Da
     detail: { reversed: auditId },
     at: now,
   });
-  await recomputeHeatInputs();
 }
 
 export interface RecentMerge {

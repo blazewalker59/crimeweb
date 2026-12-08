@@ -6,11 +6,9 @@ import {
   MAX_EXTRACT_CALL_NEURONS,
   extractPending,
 } from "./server/ingest/extract";
-import { narrateStories } from "./server/ingest/narrate";
-import { alertConfig, deliverAlerts, detectStoryEvents } from "./server/ingest/alerts";
 import { db } from "./db";
 import { privateNoStore } from "./lib/headers";
-import { recomputeHeatInputs } from "./server/ingest/heat";
+import { legacyRedirect } from "./lib/legacy-redirects";
 import { pendingCount, refreshEpisodes } from "./server/ingest/refresh";
 
 /**
@@ -28,6 +26,9 @@ const startFetch = createStartHandler(defaultStreamHandler) as (
 ) => Promise<Response> | Response;
 
 async function fetch(request: Request, ...rest: Array<unknown>): Promise<Response> {
+  const url = new URL(request.url);
+  const moved = request.method === "GET" ? legacyRedirect(url.pathname) : null;
+  if (moved) return Response.redirect(new URL(moved + url.search, url).toString(), 301);
   return privateNoStore(request, await startFetch(request, ...rest));
 }
 
@@ -98,9 +99,10 @@ export default {
           for (const e of report.errors) console.error(`[ingest] ${e}`);
         }
 
-        // Phase 3: drain a bounded batch of pending items through the LLM.
-        // Whatever is left stays pending for the next run. The run's call
-        // budget is sized against the day's shared neuron budget (ADR-0007).
+        // Drain a bounded batch of pending items through the LLM. Whatever is
+        // left stays pending for the next run. The run's call budget is sized
+        // against the day's neuron budget (ai-budget.ts). Extraction is the
+        // only thing that calls Workers AI.
         const now = new Date();
         const extractLeft = await remainingNeurons(db(), now, "extract");
         const ex = await extractPending({
@@ -118,45 +120,6 @@ export default {
             `inherited=${ex.inherited} dupes=${ex.duplicatesFlagged} ` +
             `remaining=${await pendingCount()}`,
         );
-
-        // Phase 3b: Heat inputs. source_count_90d is a sliding window, so it
-        // goes stale with no new coverage at all — this must run every cron,
-        // not only when ingest inserted something.
-        console.log(`[heat] recomputed inputs for ${await recomputeHeatInputs()} cases`);
-
-        // Phase 4: narration — one cached AI draft per changed Story, inside
-        // what is left of the day's neurons. Readers never trigger this.
-        try {
-          const nr = await narrateStories({ now });
-          console.log(
-            `[narrate] stale=${nr.stale} generated=${nr.generated} failed=${nr.failed} ` +
-              `rejected-fields=${nr.rejectedFields} neurons=${nr.neurons}` +
-              (nr.budgetExhausted ? " (daily budget spent)" : ""),
-          );
-        } catch (err) {
-          console.error(`[narrate] ${err instanceof Error ? err.message : String(err)}`);
-        }
-
-        // Phase 5: "tell me when" — diff every Story against the last run,
-        // fan out to the readers who asked, deliver (ADR-0008). Last, so a
-        // new telling's narration spans already decide whether it ended.
-        try {
-          const config = alertConfig(env);
-          const det = await detectStoryEvents(db(), now, config);
-          const ev = det.events;
-          console.log(
-            `[alerts] ${det.initialised ? "snapshot taken (first run, nothing sent) " : ""}` +
-              `stories+=${ev.new_story} chapters+=${ev.new_chapter} wide+=${ev.broke_wide} ` +
-              `endings+=${ev.ending} likely-dupes=${det.likelyDuplicates} deliveries=${det.deliveries}`,
-          );
-          const del = await deliverAlerts(db(), now, config);
-          console.log(
-            `[alerts] pushes=${del.pushes} hark=${del.harkIndividual} digests=${del.harkDigests} ` +
-              `deferred=${del.deferred} suppressed=${del.suppressed} failed=${del.failed}`,
-          );
-        } catch (err) {
-          console.error(`[alerts] ${err instanceof Error ? err.message : String(err)}`);
-        }
       })(),
     );
   },
