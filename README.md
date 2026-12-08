@@ -1,23 +1,18 @@
 # CrimeWeb
 
-A true crime tracker built around **cases** rather than releases — and every case is a story. CrimeWeb finds every programme's telling of a case, puts the tellings back in story order, and never tells you how it ends before you get there.
+What have the major true crime programs just aired, and has that case been covered before, by the same program or another one?
 
 Invite-only: access is a hand-maintained allowlist, enforced at Google sign-in.
 
-## Features
+## What it does
 
-- **Stories** - Each case told in chapters (crime → trail → accused → trial → verdict → after), classified from every telling's synopsis, with untold chapters shown in place and story order drawn against air order (ADR-0006)
-- **AI narration** - Chapter titles, loglines and a "Previously on…" recap written per chapter by Workers AI, once per telling set, from the cron — never on read — and checked by the classifier so it can't spoil; editable in the Cutting Room (ADR-0007)
-- **Tell me when** - Alerts when a followed story gets a new chapter, breaks wide or reaches an ending, by Web Push; new stories to the owner by Hark, batched into digests during backfills; spoiler-safe copy, quiet hours, per-story toggles (ADR-0008)
-- **Watch it in order** - Follow a story, mark tellings watched; the watch order sorts by what each telling covers, not when it aired, and keeps duplicate tellings as alternate angles
-- **Spoiler shield** - Seals chapter names, outcomes and the accused's name past your place in the story — on the server, so the words never reach the page; per-user and per-story
-- **Now Following** - The home shelf: continue, new chapters, stories that broke wide, stories told once so far, stories still waiting for an ending
-- **Broke Wide** - Each convergence read as a relay — who told it first, who followed and how far behind, whether it was a revival — with "pick your telling" and a ledger of which programmes tend to lead (ADR-0004)
-- **The Reel** - Every telling as it aired, newest first, with where else the story was told
-- **Heat** - Stories ranked by recency of coverage multiplied by how many distinct programmes converged on them
-- **The Cutting Room** - A triage inbox for links the pipeline was not confident about, merge for stories minted twice, and the narration bench, all undoable
-- **Search** - Full-text over cases and media, via D1 FTS5
-- **Continuous ingest** - Daily refresh, weekly guarded discovery, and four-hourly extraction drains on Cloudflare cron, over a versioned, hand-verified catalogue of episodic shows, docuseries and documentary films (ADR-0005)
+- **Latest** (`/`): every new episode from Dateline, 20/20, 48 Hours and the other episodic programs in the catalogue. Newest first, grouped by day, and filterable by program. Each episode shows its case and a badge: **First time covered**, or **Covered before** with the programs that covered it and when. The same program is marked ↻. Open the badge to see every earlier telling and how long before it aired.
+- **Case** (`/case/:id`): every telling of a case across all programs, newest first. Each one is marked as the first coverage, a new program, or the same program again.
+- **Search** (`/search`): cases and episodes, each with its badge. Full-text, via D1 FTS5.
+- **Fix** (`/fix`): confirm or reject uncertain case links, merge duplicate cases, and undo either.
+- **Ingest**: a daily TMDb refresh, weekly guarded discovery, and a four-hourly extraction drain on Cloudflare cron. It runs over a versioned, hand-verified catalogue of episodic shows, docuseries and documentary films (ADR-0005). Docuseries and films count as prior coverage but are not listed in Latest (ADR-0009).
+
+The coverage rules live in `src/lib/coverage.ts` and are written out in ADR-0009.
 
 ## Tech Stack
 
@@ -57,16 +52,12 @@ bun run db:migrate:local
 ```
 
 The local database starts empty. Ingest is cron-driven and its extraction step
-needs Workers AI, which has no local implementation, so to get data to look at
+needs Workers AI, which has no local implementation. To get data to look at,
 load the v1 catalogue and the hand-verified development cases:
 
 ```bash
 bunx wrangler d1 execute crimeweb-db --local --file scripts/import-v1-catalogue.sql
 bunx wrangler d1 execute crimeweb-db --local --file scripts/seed-local-cases.sql
-
-# Optional: AI narration for two local stories, from the tests' fixtures
-# (no Workers AI call; drop --fixture to use the real model, `wrangler login`)
-bun scripts/narrate-local.ts --fixture case_dev_idaho case_dev_read
 ```
 
 ### Development
@@ -91,18 +82,18 @@ does the same thing locally.
 
 ```
 src/
-├── components/      # Shared UI (common/) and the Header/Footer (layout/)
+├── components/      # The coverage badge, Header/Footer, small common pieces
 ├── db/              # Drizzle schema and the per-request D1 client
-├── lib/             # Auth, allowlist, and small pure helpers
+├── lib/             # Coverage rules (coverage.ts), auth, allowlist, dates
 ├── routes/          # TanStack Router pages (file-based)
 ├── server/          # Server functions, one module per surface
-│   └── ingest/      # The cron pipeline: refresh, discover, extract, heat
+│   └── ingest/      # The cron pipeline: refresh, discover, extract
 ├── __tests__/       # Unit tests (node) and integration/ (real D1 under workerd)
 ├── worker.ts        # Worker entry: TanStack Start fetch + scheduled ingest
 └── styles.css       # Tailwind theme
 drizzle/             # Generated migrations, applied by CI before deploy
 docs/                # Schema notes, ADRs and research
-scripts/             # One-off import, local seed, extraction benchmark
+scripts/             # One-off import, local seed, ingest dry run, extraction benchmark
 ```
 
 ## Scripts
@@ -123,14 +114,14 @@ scripts/             # One-off import, local seed, extraction benchmark
 | `bun run ship`             | `ci`, then deploy to Cloudflare Workers             |
 | `bun run cf:tail`          | Tail production Worker logs                         |
 
-## Theme
+## Look
 
-CrimeWeb uses a crime scene inspired dark theme:
-
-- **Background**: True black (`#000000`, `#0a0a0a`)
-- **Accents**: Blood red (`#b91c1c`, `#dc2626`)
-- **Text**: Chalk white (`#ffffff`)
-- **Highlights**: Evidence tape yellow (`#eab308`)
+**Broadcast** (see [docs/design.md](docs/design.md)). It is dark by default,
+with light following the system. Each program gets its own colour chip, the
+badges are green for first time and amber for covered before, and an on-air
+dot marks today's airings. Colours are semantic tokens in `src/styles.css`.
+Program colours are in `src/lib/programs.ts`, where you add a colour for a
+new program; a test checks it passes AA.
 
 ## Secrets and configuration
 
@@ -142,17 +133,14 @@ Secrets are Worker secrets (`wrangler secret put`), and `.dev.vars` locally:
 | `GOOGLE_CLIENT_ID`     | Google sign-in                                                        |
 | `GOOGLE_CLIENT_SECRET` | Google sign-in                                                        |
 | `TMDB_API_KEY`         | Ingest (daily refresh, weekly discovery), and `ingest:dry-run --live` |
-| `VAPID_PUBLIC_KEY`     | Web Push alerts; `bun scripts/vapid-keys.ts` makes a pair (optional)  |
-| `VAPID_PRIVATE_KEY`    | Web Push alerts (optional; never commit it)                           |
-| `VAPID_SUBJECT`        | Web Push contact, `mailto:` or `https:` (optional)                    |
-| `HARK_WEBHOOK_URL`     | The owner's Hark alerts (optional; a credential — never logged)       |
+
+Unused since ADR-0009 and safe to delete from production: `VAPID_PUBLIC_KEY`,
+`VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`, `HARK_WEBHOOK_URL`, and
+`TMDB_API_READ_ACCESS_TOKEN`.
 
 Plain configuration lives in `wrangler.toml` `[vars]`: `BETTER_AUTH_URL`, and
 `ALLOWLIST_EMAILS`, the comma-separated invite list. The list fails closed —
-if it is empty, nobody can sign in. Two optional vars tune alerts:
-`PUBLIC_BASE_URL` (the origin links in notifications use; defaults to
-`BETTER_AUTH_URL`) and `ALERT_OWNER_EMAIL` (who receives Hark; defaults to the
-first allowlisted email). An alert channel without its secrets is simply off.
+if it is empty, nobody can sign in.
 
 ## Data Attribution
 

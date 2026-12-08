@@ -1,5 +1,7 @@
 # AI narration is written once per telling set, cached, and checked by the heuristic
 
+> **Status: superseded by [ADR-0009](0009-back-to-basics.md).** Narration and its cron were removed; the `story_narration` table is unused but kept. Kept as history.
+
 ADR-0006 classified every Telling with a keyword heuristic and deferred AI chapter titles and recaps: "readers must never trigger AI, so this needs a cached, editable `story_narration` table written once per (case, latest telling)". The heuristic held up for safety but read poorly — every chapter was called "The Trial", the narration was whichever synopsis clause matched a keyword, and "Previously on…" quoted synopses verbatim. It also had known misses (a guilty plea counted as a trial; appeals for witnesses as appeals of a verdict).
 
 We let Workers AI narrate each Story, under the heuristic's supervision.

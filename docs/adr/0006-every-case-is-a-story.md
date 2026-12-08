@@ -1,5 +1,7 @@
 # Every case is a story: chapters, tellings and the spoiler shield
 
+> **Status: superseded by [ADR-0009](0009-back-to-basics.md).** Stories, chapters, following and the spoiler shield were removed. Kept as history.
+
 CrimeWeb answered "which cases is true crime TV covering, and where else?" well, and stopped there: a reader who got hooked on one episode still had to work out what else to watch, and in what order, and every synopsis on the way could give the ending away. True crime coverage is a serial with no showrunner. A case happens, goes cold, breaks open, goes to trial and ends, and each programme covers whichever stretch it likes, whenever it likes. The newest episode often tells the oldest part.
 
 We present each Case as a **Story** made of **Chapters**, and each Media Item as a **Telling** that covers some of those chapters. A reader **follows** a Story, marks tellings watched, and gets a **watch order** sorted by what each telling covers rather than when it aired. A **spoiler shield** seals anything past the reader's place in the Story. The product keeps the name **CrimeWeb**. The direction (premise, noir look, narrator voice, section names) comes from the approved "Cold Open" mock-ups on `take/story-arcs`.

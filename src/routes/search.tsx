@@ -1,7 +1,11 @@
 import { Link, createFileRoute, redirect } from "@tanstack/react-router";
-import { Search as SearchIcon } from "lucide-react";
+import { useState } from "react";
+import type { EpisodeHit } from "@/server/coverage-data";
+import { CoverageBadge, CoverageList } from "@/components/Coverage";
+import { Program } from "@/components/Program";
+import { formatDate } from "@/lib/dates";
 import { currentUser } from "@/server/auth";
-import { search } from "@/server/search";
+import { search } from "@/server/coverage";
 
 export const Route = createFileRoute("/search")({
   // The router parses numeric-looking params as numbers (`?q=1988`), so
@@ -10,28 +14,62 @@ export const Route = createFileRoute("/search")({
     q: typeof s.q === "string" || typeof s.q === "number" ? String(s.q) : "",
   }),
   beforeLoad: async () => {
-    const user = await currentUser();
-    if (!user) throw redirect({ to: "/signin" });
+    if (!(await currentUser())) throw redirect({ to: "/signin" });
   },
   loaderDeps: ({ search: s }) => ({ q: s.q }),
-  loader: async ({ deps }) => (deps.q ? await search({ data: deps.q }) : { cases: [], media: [] }),
-  head: () => ({ meta: [{ title: "Find — CrimeWeb" }] }),
+  loader: async ({ deps }) =>
+    deps.q ? await search({ data: deps.q }) : { cases: [], episodes: [] },
+  head: () => ({ meta: [{ title: "Search — CrimeWeb" }] }),
   component: SearchPage,
 });
 
+function EpisodeResult({ m }: { m: EpisodeHit }) {
+  const [open, setOpen] = useState(false);
+  const panel = `s-${m.mediaId}-${m.caseId ?? "none"}`;
+  return (
+    <li className="py-3.5">
+      <div className="flex flex-wrap items-baseline gap-x-2 text-xs">
+        <Program name={m.sourceName} />
+        <span className="text-ink-3 tabular-nums">{formatDate(m.releasedAt)}</span>
+      </div>
+      <p className="m-0 mt-0.5 font-semibold">{m.title}</p>
+      {m.caseId && m.caseTitle && m.coverage ? (
+        <>
+          <Link
+            to="/case/$caseId"
+            params={{ caseId: m.caseId }}
+            className="text-sm text-ink-2 underline decoration-rule underline-offset-2 hover:decoration-ink-2"
+          >
+            {m.caseTitle}
+          </Link>
+          <div className="mt-1.5">
+            <CoverageBadge
+              coverage={m.coverage}
+              open={open}
+              onToggle={() => setOpen((o) => !o)}
+              controls={panel}
+            />
+          </div>
+          {open && <CoverageList id={panel} coverage={m.coverage} caseId={m.caseId} />}
+        </>
+      ) : (
+        <p className="m-0 text-sm text-ink-3 italic">Not linked to a case.</p>
+      )}
+    </li>
+  );
+}
+
 function SearchPage() {
   const { q } = Route.useSearch();
-  const { cases, media } = Route.useLoaderData();
+  const { cases, episodes } = Route.useLoaderData();
   const navigate = Route.useNavigate();
 
   return (
-    <div className="mx-auto max-w-3xl px-[18px] pt-12 sm:px-10">
-      <div className="label label-sodium">Find</div>
-      <h1 className="display mt-3 text-[44px] sm:text-[64px]">Find a story.</h1>
-
+    <div className="mx-auto max-w-3xl px-4 pt-5">
+      <h1 className="page-title m-0">Search</h1>
       <form
         role="search"
-        className="mt-6 flex gap-2"
+        className="mt-3 flex gap-2"
         onSubmit={(e) => {
           e.preventDefault();
           const value = new FormData(e.currentTarget).get("q");
@@ -39,90 +77,87 @@ function SearchPage() {
         }}
       >
         <label htmlFor="q" className="sr-only">
-          Search stories and tellings
+          Search cases and episodes
         </label>
         <input
           id="q"
           name="q"
           type="search"
           defaultValue={q}
-          placeholder="A story, a name, an episode…"
-          className="min-h-11 min-w-0 flex-1 border border-line-2 bg-ink-2 px-3.5 py-2 font-serif text-lg text-bone placeholder:text-bone-3 placeholder:italic"
+          placeholder="A name, a place, an episode title…"
+          className="min-h-10 min-w-0 flex-1 rounded-md border border-rule px-3 text-base placeholder:text-ink-3"
         />
-        <button className="btn btn-sodium">
-          <SearchIcon className="h-4 w-4" aria-hidden /> Search
-        </button>
+        <button className="btn btn-primary">Search</button>
       </form>
 
-      {q && cases.length === 0 && media.length === 0 && (
-        <p className="narrator mt-10 text-lg">Nothing matched “{q}”. Not yet, anyway.</p>
+      {q && cases.length === 0 && episodes.length === 0 && (
+        <p className="mt-8 text-ink-2">Nothing matched “{q}”.</p>
       )}
 
       {cases.length > 0 && (
-        <section className="mt-8">
-          <h2 className="display border-b border-line pb-3 text-[26px]">
-            Stories <span className="label align-middle">{cases.length}</span>
+        <section className="mt-6">
+          <h2 className="m-0 border-b border-rule pb-1.5 text-xs font-semibold tracking-wide text-ink-3 uppercase">
+            Cases · {cases.length}
           </h2>
-          <ul className="mt-1 list-none divide-y divide-line p-0">
+          <ul className="m-0 list-none divide-y divide-rule p-0">
             {cases.map((c) => (
-              <li key={c.id} className="py-3.5">
+              <li key={c.id} className="py-3">
                 <Link
-                  to="/stories/$caseId"
+                  to="/case/$caseId"
                   params={{ caseId: c.id }}
-                  className="font-display text-xl hover:text-sodium-2"
+                  className="font-semibold hover:underline"
                 >
-                  {c.displayTitle}
+                  {c.title}
                 </Link>
-                <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-bone-3">
-                  {c.location && <span>{c.location}</span>}
-                  <span>
-                    {c.sourceCount90d} programme{c.sourceCount90d === 1 ? "" : "s"} in the last 90
-                    days
+                {(c.location || c.occurredYear) && (
+                  <span className="text-sm text-ink-3">
+                    {" "}
+                    · {[c.location, c.occurredYear].filter(Boolean).join(", ")}
                   </span>
-                  {c.isProvisional && <span className="tag tag-sodium">Provisional</span>}
-                </div>
-                {c.summary && <p className="mt-1 text-sm text-bone-2">{c.summary}</p>}
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-
-      {media.length > 0 && (
-        <section className="mt-8">
-          <h2 className="display border-b border-line pb-3 text-[26px]">
-            Tellings <span className="label align-middle">{media.length}</span>
-          </h2>
-          <ul className="mt-1 list-none divide-y divide-line p-0">
-            {media.map((m) => (
-              <li key={m.id} className="py-3.5">
-                <div className="flex flex-wrap items-baseline gap-2 text-xs text-bone-3">
-                  <span className="src">{m.sourceName}</span>
-                  {m.releasedAt && <span className="tabular-nums">{m.releasedAt}</span>}
-                </div>
-                <p className="m-0 font-serif text-lg">{m.title}</p>
-                {m.caseId && m.caseTitle && (
-                  <Link
-                    to="/stories/$caseId"
-                    params={{ caseId: m.caseId }}
-                    className="text-sm text-bone-2 underline decoration-line-2 underline-offset-2 hover:text-bone"
-                  >
-                    {m.caseTitle}
-                  </Link>
                 )}
+                <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                  {c.tellings === 0 ? (
+                    <span className="text-xs text-ink-3">No confirmed coverage yet</span>
+                  ) : (
+                    <>
+                      <span className={`badge ${c.tellings > 1 ? "badge-before" : "badge-first"}`}>
+                        {c.tellings > 1 ? `Covered ${c.tellings} times` : "Covered once"}
+                        {c.firstDate &&
+                          ` · ${c.firstDate.slice(0, 4)}${
+                            c.lastDate && c.lastDate.slice(0, 4) !== c.firstDate.slice(0, 4)
+                              ? `–${c.lastDate.slice(0, 4)}`
+                              : ""
+                          }`}
+                      </span>
+                      {c.programs.slice(0, 4).map((p) => (
+                        <span key={p} className="chip chip-other">
+                          {p}
+                        </span>
+                      ))}
+                      {c.programs.length > 4 && (
+                        <span className="text-xs text-ink-3">+{c.programs.length - 4}</span>
+                      )}
+                    </>
+                  )}
+                </div>
               </li>
             ))}
           </ul>
         </section>
       )}
 
-      <p className="mt-12 text-xs text-bone-3">
-        Search runs over published titles and synopses as-is; the spoiler shield guards stories, the
-        shelf and the Reel.{" "}
-        <Link to="/" className="text-bone-2 hover:text-bone">
-          ← Now Following
-        </Link>
-      </p>
+      {episodes.length > 0 && (
+        <section className="mt-6">
+          <h2 className="m-0 border-b border-rule pb-1.5 text-xs font-semibold tracking-wide text-ink-3 uppercase">
+            Episodes · {episodes.length}
+          </h2>
+          <ul className="m-0 list-none divide-y divide-rule p-0">
+            {episodes.map((m) => (
+              <EpisodeResult key={`${m.mediaId}-${m.caseId ?? ""}`} m={m} />
+            ))}
+          </ul>
+        </section>
+      )}
     </div>
   );
 }

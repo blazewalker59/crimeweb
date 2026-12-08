@@ -1,8 +1,8 @@
 /**
  * Signing out on this device (client only).
  *
- * Signed-in pages are per reader — their place in each Story, what their
- * shield let through — so nothing of them may outlive the session here:
+ * Signed-in pages are only for invitees, so nothing of them may outlive the
+ * session here:
  * every Cache Storage cache is dropped (and the service worker is asked to
  * do the same), and the page is reloaded rather than routed, so the router's
  * in-memory loader cache goes with it.
@@ -27,13 +27,7 @@ export async function purgeClientCaches(): Promise<void> {
   }
 }
 
-export async function signOutOfThisDevice(beforeSignOut?: () => Promise<void>): Promise<void> {
-  try {
-    // While still signed in: e.g. detach this device from push alerts.
-    await beforeSignOut?.();
-  } catch {
-    // Never let cleanup block signing out.
-  }
+export async function signOutOfThisDevice(): Promise<void> {
   await authClient.signOut();
   await purgeClientCaches();
   window.location.assign("/signin");

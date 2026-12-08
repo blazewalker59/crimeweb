@@ -35,16 +35,12 @@ remote = true
 # Secrets are set out-of-band with `wrangler secret put` and persist across
 # deploys; nothing is uploaded per-deploy (see .github/workflows/ci.yml).
 # - TMDB_API_KEY
-# - TMDB_API_READ_ACCESS_TOKEN
 # - BETTER_AUTH_SECRET
 # - GOOGLE_CLIENT_ID
 # - GOOGLE_CLIENT_SECRET
-# Alerts (ADR-0008), all optional — a channel without its keys is off:
-# - VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY (bun scripts/vapid-keys.ts), VAPID_SUBJECT
-# - HARK_WEBHOOK_URL (the owner's Hark webhook; never log it)
-# Optional vars: PUBLIC_BASE_URL (links in alerts; defaults to BETTER_AUTH_URL)
-# and ALERT_OWNER_EMAIL (Hark's recipient; defaults to the first allowlisted
-# email).
+# No longer read (ADR-0009 removed alerts) — the owner may delete them:
+# VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_SUBJECT, HARK_WEBHOOK_URL (and
+# TMDB_API_READ_ACCESS_TOKEN, unread since v2).
 
 # Ingest cadence.
 [triggers]

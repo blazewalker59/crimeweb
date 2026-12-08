@@ -1,5 +1,7 @@
 # Tell me when: alerts are detected from ingest diffs, never spoil, and batch
 
+> **Status: superseded by [ADR-0009](0009-back-to-basics.md).** Alerts, Web Push and Hark were removed; their tables are unused but kept. Kept as history.
+
 ADR-0006 left "tell me when" unbuilt. A follower should hear when a Story they follow gets a new chapter, breaks wide, or reaches an ending — and the owner wants to hear about every new Story ingest finds, on their phone via Hark. Notifications land on lock screens, outside the spoiler shield, and ingest can mint hundreds of Stories in a backfill.
 
 ## Decisions

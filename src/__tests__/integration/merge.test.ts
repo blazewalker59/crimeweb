@@ -12,9 +12,8 @@ import {
   rows,
 } from "./_ingest";
 import * as schema from "@/db/schema";
-import { resolveCaseId } from "@/server/coverage-points";
+import { resolveCaseId } from "@/server/coverage-data";
 import { mergeInto, recentMerges, undoMerge } from "@/server/merge-data";
-import { follow } from "@/server/story-data";
 
 /**
  * Merge and undo against real D1. Merge is the primary correction on the
@@ -42,7 +41,6 @@ const caseOf = async (coverageId: string) =>
     ?.case_id;
 
 beforeEach(async () => {
-  await exec(`DELETE FROM watchlist`);
   await resetGraph(); // graph_audit first: it references user
   await exec(`DELETE FROM user`);
   await exec(
@@ -70,7 +68,7 @@ beforeEach(async () => {
 });
 
 describe("mergeInto", () => {
-  it("moves every link, sets merged_into, audits it, and recomputes Heat", async () => {
+  it("moves every link, sets merged_into and audits it", async () => {
     const { moved, auditId } = await mergeInto(d, "ed", "loser", "survivor", NOW);
     expect(moved).toBe(2);
     expect(await caseOf("cov_m_l1")).toBe("survivor");
@@ -87,10 +85,6 @@ describe("mergeInto", () => {
     expect(audit.actor_id).toBe("ed");
     expect(JSON.parse(audit.detail).movedCoverage.sort()).toEqual(["cov_m_l1", "cov_m_l2"]);
 
-    // Dateline and 20/20 now both cover the survivor within 90 days.
-    expect(await rows(`SELECT source_count_90d AS n FROM cases WHERE id = 'survivor'`)).toEqual([
-      { n: 2 },
-    ]);
     // Old links resolve to the survivor.
     expect(await resolveCaseId(d, "loser")).toBe("survivor");
   });
@@ -102,14 +96,6 @@ describe("mergeInto", () => {
     await expect(mergeInto(d, "ed", "third", "loser", sec(1))).rejects.toThrow(/merged/);
     await expect(mergeInto(d, "ed", "loser", "third", sec(1))).rejects.toThrow(/merged/);
     expect(await count(`SELECT count(*) AS n FROM graph_audit`)).toBe(1);
-  });
-
-  it("carries followers of the loser to the survivor", async () => {
-    await follow(d, "reader", "loser");
-    await mergeInto(d, "ed", "loser", "survivor", NOW);
-    expect(
-      await rows(`SELECT case_id FROM watchlist WHERE user_id = 'reader' ORDER BY case_id`),
-    ).toEqual([{ case_id: "loser" }, { case_id: "survivor" }]);
   });
 });
 
@@ -131,9 +117,6 @@ describe("undoMerge", () => {
     expect(await rows(`SELECT action, detail FROM graph_audit WHERE action = 'reverse'`)).toEqual([
       { action: "reverse", detail: JSON.stringify({ reversed: auditId }) },
     ]);
-    expect(await rows(`SELECT source_count_90d AS n FROM cases WHERE id = 'survivor'`)).toEqual([
-      { n: 1 },
-    ]);
     expect(await resolveCaseId(d, "loser")).toBe("loser");
   });
 
@@ -142,23 +125,6 @@ describe("undoMerge", () => {
     await undoMerge(d, "ed", auditId, sec(1));
     await expect(undoMerge(d, "ed", auditId, sec(2))).rejects.toThrow(/already been undone/);
     await expect(undoMerge(d, "ed", "nope", sec(2))).rejects.toThrow(/Not a merge/);
-  });
-
-  it("drops only the follows the merge created", async () => {
-    await follow(d, "reader", "loser");
-    await exec(
-      `INSERT INTO user (id, name, email, email_verified, created_at, updated_at)
-       VALUES ('both', 'Both', 'b@example.test', 0, unixepoch(), unixepoch())`,
-    );
-    await follow(d, "both", "loser");
-    await follow(d, "both", "survivor");
-    const { auditId } = await mergeInto(d, "ed", "loser", "survivor", NOW);
-    await undoMerge(d, "ed", auditId, sec(1));
-    expect(await rows(`SELECT user_id, case_id FROM watchlist ORDER BY user_id, case_id`)).toEqual([
-      { user_id: "both", case_id: "loser" },
-      { user_id: "both", case_id: "survivor" },
-      { user_id: "reader", case_id: "loser" },
-    ]);
   });
 });
 

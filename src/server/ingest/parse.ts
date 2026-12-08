@@ -7,7 +7,6 @@
  * name normalisation) are covered by tests rather than only exercised in a
  * live Worker.
  */
-import { estimateTokens, neuronsFor } from "@/lib/narration";
 
 export interface Extracted {
   caseTitle: string;
@@ -113,6 +112,19 @@ export const normTitle = (s: string) =>
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, " ")
     .trim();
+
+/**
+ * Neurons per million tokens for the extraction model (Cloudflare's published
+ * rates for llama-4-scout-17b-16e-instruct). See ai-budget.ts.
+ */
+export const NEURONS_PER_M_INPUT = 24_545;
+export const NEURONS_PER_M_OUTPUT = 77_273;
+
+export const neuronsFor = (inputTokens: number, outputTokens: number): number =>
+  Math.ceil((inputTokens * NEURONS_PER_M_INPUT + outputTokens * NEURONS_PER_M_OUTPUT) / 1_000_000);
+
+/** ~4 characters per token for English prose; the schema rides along too. */
+export const estimateTokens = (chars: number): number => Math.ceil(chars / 4);
 
 /** Estimated neurons for one call: prompt length plus a ~150-token answer. */
 export function extractionNeurons(title: string, overview: string | null): number {

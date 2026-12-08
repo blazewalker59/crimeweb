@@ -1,5 +1,7 @@
 # Convergence is an event with a shape, not a multiplier
 
+> **Status: superseded in part by [ADR-0009](0009-back-to-basics.md).** The briefing, Waves, Heat and the dossier lanes were removed. What survives: merged-away case ids redirect to their survivor, and only confirmed coverage counts.
+
 CrimeWeb's premise is that the interesting unit is the Case and the interesting signal is Convergence — distinct Sources covering the same Case within the decay window. Until now the product only used that signal _implicitly_: as the `2 × source_count_90d` term inside Heat, and as a red dot plus an "Also on X" disclosure on the timeline. Nothing showed a Convergence as the thing it is — an event, with an order (who covered it first), a tempo (how far behind the others were) and a history (whether the Case went quiet and came back). A watchlist could have shown everything the product showed.
 
 We make Convergence a first-class read model. Each Case's confirmed, dated Coverage is split into **Waves** (no gap longer than 90 days, the same window Heat uses); a Wave spanning two or more Sources is a Convergence, with a **Lead Source**, followers with a **Lag**, and — if an earlier Wave exists — a **Revival**. Two surfaces read it: a **Convergence briefing** at `/briefing` (recent Convergences as relays, plus a "who gets there first" ledger per Source), and a **case dossier** at `/cases/$caseId`, which gives every Case an address for the first time and draws its whole coverage history as one lane per Source.
