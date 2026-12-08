@@ -1,6 +1,6 @@
 import { and, eq, inArray, isNull, sql } from "drizzle-orm";
 import type { Db } from "./coverage-data";
-import { cases, coverage, graphAudit, watchlist } from "@/db/schema";
+import { cases, coverage, graphAudit } from "@/db/schema";
 
 /**
  * Merge and its undo, as plain functions over Drizzle so the integration
@@ -16,8 +16,8 @@ export interface MergeAuditDetail {
   before: { mergedInto: null };
   after: { mergedInto: string };
   movedCoverage: Array<string>;
-  /** Legacy (Following was removed): readers who followed only the loser and
-   *  were given a follow of the survivor. Undo still removes them. */
+  /** Legacy, from merges made while Following existed (ADR-0006). The
+   *  follows it lists went with the watchlist table in migration 0008. */
   copiedFollows?: Array<string>;
 }
 
@@ -76,7 +76,6 @@ export async function undoMerge(d: Db, actorId: string, auditId: string, now: Da
     .where(eq(cases.id, audit.entityId));
   if (!loser?.mergedInto) throw new Error("This merge has already been undone");
   const detail = audit.detail as Partial<MergeAuditDetail> | null;
-  const survivorId = detail?.after?.mergedInto ?? loser.mergedInto;
 
   const moved = detail?.movedCoverage ?? [];
   for (let i = 0; i < moved.length; i += 50) {
@@ -85,13 +84,6 @@ export async function undoMerge(d: Db, actorId: string, auditId: string, now: Da
       .set({ caseId: audit.entityId })
       .where(inArray(coverage.id, moved.slice(i, i + 50)));
   }
-  // Merges made while Following existed copied follows; drop only those.
-  const copied = detail?.copiedFollows ?? [];
-  if (copied.length > 0)
-    await d
-      .delete(watchlist)
-      .where(and(eq(watchlist.caseId, survivorId), inArray(watchlist.userId, copied)));
-
   await d
     .update(cases)
     .set({ mergedInto: null, updatedAt: now })

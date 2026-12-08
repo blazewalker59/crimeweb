@@ -88,8 +88,8 @@ export async function insertCase(
   mergedInto: string | null = null,
 ) {
   await env.DB.prepare(
-    `INSERT INTO cases (id, display_title, is_provisional, enrichment_status, source_count_90d,
-       merged_into, created_at, updated_at) VALUES (?, ?, 0, 'none', 0, ?, ?, ?)`,
+    `INSERT INTO cases (id, display_title, is_provisional, enrichment_status,
+       merged_into, created_at, updated_at) VALUES (?, ?, 0, 'none', ?, ?, ?)`,
   )
     .bind(id, title, mergedInto, nowSec(), nowSec())
     .run();

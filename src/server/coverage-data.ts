@@ -300,7 +300,18 @@ export interface CasePage {
 
 /** A live case and every telling of it. Resolve merges first. */
 export async function loadCasePage(d: Db, caseId: string): Promise<CasePage | null> {
-  const [c] = await d.select().from(cases).where(eq(cases.id, caseId));
+  const [c] = await d
+    .select({
+      id: cases.id,
+      displayTitle: cases.displayTitle,
+      location: cases.location,
+      occurredYear: cases.occurredYear,
+      summary: cases.summary,
+      isProvisional: cases.isProvisional,
+      mergedInto: cases.mergedInto,
+    })
+    .from(cases)
+    .where(eq(cases.id, caseId));
   if (!c || c.mergedInto) return null;
   const tellings = (await loadTellings(d, [caseId])).get(caseId) ?? [];
   return {

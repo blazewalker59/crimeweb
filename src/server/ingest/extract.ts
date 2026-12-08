@@ -245,7 +245,7 @@ async function extractEpisode(run: Run, item: PendingItem): Promise<Outcome> {
     return "ok";
   }
 
-  const caseId = await resolveOrMint(run, extracted, `case_${item.id}`, item.releasedAt);
+  const caseId = await resolveOrMint(run, extracted, `case_${item.id}`);
   await attach(run, [item.id], caseId, extracted.confidence, statusFor(extracted.confidence));
   return "ok";
 }
@@ -331,7 +331,7 @@ async function extractGroup(run: Run, item: PendingItem, key: string): Promise<O
 
   // Deterministic id per group: a run that dies between minting and linking
   // re-mints the same Case (a no-op) rather than a duplicate.
-  const caseId = await resolveOrMint(run, extracted, `case_${key}`, item.releasedAt);
+  const caseId = await resolveOrMint(run, extracted, `case_${key}`);
   await attach(run, pendingInGroup, caseId, extracted.confidence, statusFor(extracted.confidence));
   return "ok";
 }
@@ -360,12 +360,7 @@ async function liveCase(run: Run, caseId: string): Promise<string | null> {
  * investigators), the Case matching the MOST of them wins — the first hit
  * alone could be a shared surname on an unrelated Case.
  */
-async function resolveOrMint(
-  run: Run,
-  extracted: Extracted,
-  mintId: string,
-  releasedAt: Date | null,
-): Promise<string> {
+async function resolveOrMint(run: Run, extracted: Extracted, mintId: string): Promise<string> {
   const { d, now, report } = run;
   const names = [
     ...new Set([...extracted.victims, ...extracted.perpetrators].map(normName)),
@@ -397,8 +392,6 @@ async function resolveOrMint(
       occurredYear: extracted.year,
       isProvisional,
       enrichmentStatus: "none",
-      lastCoverageAt: releasedAt,
-      sourceCount90d: 0,
       createdAt: now,
       updatedAt: now,
     })
