@@ -6,9 +6,9 @@ Invite-only: access is a hand-maintained allowlist, enforced at Google sign-in.
 
 ## What it does
 
-- **Latest** (`/`): every new episode from Dateline, 20/20, 48 Hours and the other episodic programs in the catalogue. Newest first, grouped by day, and filterable by program. Each episode shows its case and a badge: **First time covered**, or **Covered before** with the programs that covered it and when. The same program is marked ↻. Open the badge to see every earlier telling and how long before it aired.
+- **Latest** (`/`): every new episode from Dateline, 20/20, 48 Hours and the other episodic programs in the catalogue. Newest first, grouped by day, and filterable by program. Each episode shows its case and a stamp: **First time covered**, or a red **Covered before** with the programs that covered it and when. The same program is marked ↻. Open the stamp to see every earlier telling and how long before it aired.
 - **Case** (`/case/:id`): every telling of a case across all programs, newest first. Each one is marked as the first coverage, a new program, or the same program again.
-- **Search** (`/search`): cases and episodes, each with its badge. Full-text, via D1 FTS5.
+- **Search** (`/search`): cases and episodes, each with its stamp. Full-text, via D1 FTS5.
 - **Fix** (`/fix`): confirm or reject uncertain case links, merge duplicate cases, and undo either.
 - **Ingest**: a daily TMDb refresh, weekly guarded discovery, and a four-hourly extraction drain on Cloudflare cron. It runs over a versioned, hand-verified catalogue of episodic shows, docuseries and documentary films (ADR-0005). Docuseries and films count as prior coverage but are not listed in Latest (ADR-0009).
 
@@ -82,7 +82,7 @@ does the same thing locally.
 
 ```
 src/
-├── components/      # The coverage badge, Header/Footer, small common pieces
+├── components/      # Coverage stamps, the shared broadcast pieces, Header/Footer, common states
 ├── db/              # Drizzle schema and the per-request D1 client
 ├── lib/             # Coverage rules (coverage.ts), auth, allowlist, dates
 ├── routes/          # TanStack Router pages (file-based)
@@ -116,10 +116,12 @@ scripts/             # One-off import, local seed, ingest dry run, extraction be
 
 ## Look
 
-**Broadcast** (see [docs/design.md](docs/design.md)). It is dark by default,
-with light following the system. Each program gets its own colour chip, the
-badges are green for first time and amber for covered before, and an on-air
-dot marks today's airings. Colours are semantic tokens in `src/styles.css`.
+**Broadcast** (see [docs/design.md](docs/design.md)): a late-night broadcast,
+deep black and one broadcast red, the same on the landing page and in the app.
+Each program gets its own colour chip; red is kept for a red "Covered before"
+stamp, what aired tonight (and the ON AIR light), and primary actions. The
+shared pieces (stamps, monitor, chyron, evidence tags, tape) are in
+`src/components/broadcast.tsx`, and the tokens in `src/styles.css`.
 Program colours are in `src/lib/programs.ts`, where you add a colour for a
 new program; a test checks it passes AA.
 

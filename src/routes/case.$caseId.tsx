@@ -3,10 +3,10 @@
  * marked as the first coverage, a program new to the case, or a revisit.
  */
 import { createFileRoute, notFound, redirect } from "@tanstack/react-router";
-import { Repeat } from "lucide-react";
-import type { CaseEntry } from "@/lib/coverage";
+import type { CaseEntry, CaseOverview } from "@/lib/coverage";
 import { Loading } from "@/components/common";
 import { Program } from "@/components/Program";
+import { Exhibit, Stamp } from "@/components/broadcast";
 import { formatDate } from "@/lib/dates";
 import { currentUser } from "@/server/auth";
 import { getCase } from "@/server/coverage";
@@ -39,12 +39,11 @@ function Note({ e }: { e: CaseEntry }) {
         Unconfirmed match
       </span>
     );
-  if (e.note === "first") return <span className="tag tag-first">First coverage</span>;
+  if (e.note === "first") return <span className="tag">First coverage</span>;
   if (e.note === "revisit")
     return (
       <span className="tag tag-same">
-        <Repeat className="mr-1 h-3 w-3" aria-hidden />
-        Same program, {ordinal(e.ordinal ?? 2)} time
+        <span aria-hidden>↻</span> Same program, {ordinal(e.ordinal ?? 2)} time
       </span>
     );
   if (e.note === "new-program")
@@ -60,15 +59,17 @@ function Entry({ e, synopses }: { e: CaseEntry; synopses: Record<string, string 
       ? `${formatDate(e.releasedAt)} – ${formatDate(e.lastReleasedAt)}`
       : formatDate(e.releasedAt);
   return (
-    <li className={`py-4 ${e.proposed ? "opacity-75" : ""}`}>
-      <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-xs">
+    <li
+      className={`entry ${e.proposed ? "entry-faded" : ""} ${e.note === "first" ? "is-first" : ""}`}
+    >
+      <div className="entry-meta">
         <Program name={e.film ? "Film" : e.program} />
-        <span className="text-ink-3 tabular-nums">{range}</span>
+        <span className="when">{range}</span>
         <Note e={e} />
       </div>
       {series ? (
         <>
-          <h3 className="m-0 mt-0.5 text-[16px] font-semibold">
+          <h3 className="entry-title">
             {e.program} · {e.tellings.length} episodes
           </h3>
           <ol className="mt-1 mb-0 pl-5 text-sm text-ink-2">
@@ -79,13 +80,54 @@ function Entry({ e, synopses }: { e: CaseEntry; synopses: Record<string, string 
         </>
       ) : (
         <>
-          <h3 className="m-0 mt-0.5 text-[16px] font-semibold">{head.title}</h3>
+          <h3 className="entry-title">{head.title}</h3>
           {synopses[head.mediaId] && (
-            <p className="mt-1 mb-0 text-sm text-ink-2">{synopses[head.mediaId]}</p>
+            <p className="mt-1.5 mb-0 max-w-[44em] text-sm text-ink-2">{synopses[head.mediaId]}</p>
           )}
         </>
       )}
     </li>
+  );
+}
+
+/** The coverage record, as an evidence tag. */
+function Record({ o, confirmed }: { o: CaseOverview; confirmed: number }) {
+  return (
+    <Exhibit
+      label="Exhibit"
+      mark="A"
+      titleAs="h2"
+      title={
+        confirmed === 0
+          ? "No confirmed coverage yet"
+          : `Covered ${confirmed === 1 ? "once" : `${confirmed} times`}`
+      }
+      quiet={confirmed < 2}
+    >
+      {confirmed > 0 && (
+        <>
+          <p className="exhibit-body">
+            {o.programs.length > 1 ? `By ${o.programs.length} programs` : "By one program"}
+            {o.firstDate &&
+              ` · ${
+                o.firstDate === o.lastDate
+                  ? formatDate(o.firstDate)
+                  : o.firstDate.slice(0, 4) === o.lastDate?.slice(0, 4)
+                    ? o.firstDate.slice(0, 4)
+                    : `${o.firstDate.slice(0, 4)}–${o.lastDate?.slice(0, 4)}`
+              }`}
+          </p>
+          <div className="mt-3 flex flex-wrap gap-1.5">
+            {o.programs.map((p) => (
+              <span key={p.key} className="cov-chip">
+                {p.name}
+                {p.count > 1 && <span className="text-same">×{p.count}</span>}
+              </span>
+            ))}
+          </div>
+        </>
+      )}
+    </Exhibit>
   );
 }
 
@@ -95,50 +137,41 @@ function CasePage() {
   const confirmed = o.entries.filter((e) => !e.proposed).length;
 
   return (
-    <div className="mx-auto max-w-3xl px-4 pt-5">
-      <h1 className="m-0 text-[26px] leading-tight font-bold tracking-tight">{c.title}</h1>
-      {(c.location || c.occurredYear) && (
-        <p className="mt-1 mb-0 text-ink-2">
-          {[c.location, c.occurredYear].filter(Boolean).join(" · ")}
-        </p>
-      )}
-      {c.summary && <p className="mt-2 mb-0 text-sm text-ink-2">{c.summary}</p>}
-
-      <div className="mt-4 rounded-md border border-rule bg-surface px-3 py-2.5 text-sm">
-        {confirmed === 0 ? (
-          <span className="text-ink-2">No confirmed coverage yet.</span>
-        ) : (
-          <>
-            <span className="font-medium">
-              Covered {confirmed === 1 ? "once" : `${confirmed} times`}
-              {o.programs.length > 1 && ` by ${o.programs.length} programs`}
-            </span>
-            {o.firstDate && (
-              <span className="text-ink-2">
-                {" "}
-                ·{" "}
-                {o.firstDate === o.lastDate
-                  ? formatDate(o.firstDate)
-                  : `${o.firstDate.slice(0, 4)}–${o.lastDate?.slice(0, 4)}`}
-              </span>
-            )}
-            <div className="mt-2 flex flex-wrap gap-1.5">
-              {o.programs.map((p) => (
-                <span key={p.key} className="chip chip-other">
-                  {p.name}
-                  {p.count > 1 && <span className="text-same">×{p.count}</span>}
-                </span>
-              ))}
-            </div>
-          </>
+    <div className="wrap">
+      <header className="page-head">
+        <p className="kicker">Case file</p>
+        <h1 className="page-title">{c.title}</h1>
+        {(c.location || c.occurredYear) && (
+          <p className="mt-3 mb-0 text-ink-2">
+            {[c.location, c.occurredYear].filter(Boolean).join(" · ")}
+          </p>
         )}
-      </div>
+        {confirmed > 1 && (
+          <p className="mt-5 mb-0">
+            <Stamp size="lg" />
+          </p>
+        )}
+        {c.summary && <p className="lede">{c.summary}</p>}
+      </header>
 
-      <ul className="m-0 mt-3 list-none divide-y divide-rule p-0">
-        {o.entries.map((e) => (
-          <Entry key={e.tellings[0].mediaId} e={e} synopses={c.synopses} />
-        ))}
-      </ul>
+      <div className="with-rail mt-8">
+        <aside className="rail" aria-label="Coverage record">
+          <Record o={o} confirmed={confirmed} />
+        </aside>
+        <section className="main" aria-labelledby="tellings">
+          <div className="section-head mt-0">
+            <h2 id="tellings" className="section-title">
+              Every telling
+            </h2>
+            <span className="count">{o.entries.length}</span>
+          </div>
+          <ul className="entries timeline">
+            {o.entries.map((e) => (
+              <Entry key={e.tellings[0].mediaId} e={e} synopses={c.synopses} />
+            ))}
+          </ul>
+        </section>
+      </div>
     </div>
   );
 }

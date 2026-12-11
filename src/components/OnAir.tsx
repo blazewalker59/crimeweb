@@ -1,12 +1,14 @@
 /**
- * The on-air dot: this episode aired today (US Eastern, like every air date
- * here; see airToday in src/lib/dates.ts). Renders nothing otherwise.
+ * The live dot: this episode aired today (US Eastern, like every air date
+ * here; see airToday in src/lib/dates.ts), said on air as "tonight". Renders
+ * nothing otherwise.
  */
 export function OnAir({ releasedAt, today }: { releasedAt: string; today: string }) {
   if (releasedAt !== today) return null;
   return (
-    <span className="onair" title="Aired today">
-      <span className="sr-only">Aired today</span>
+    <span className="aired-tonight onair" title="Aired today, US Eastern">
+      <span className="live-dot" aria-hidden />
+      Aired tonight
     </span>
   );
 }

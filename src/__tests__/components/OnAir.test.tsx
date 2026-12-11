@@ -17,8 +17,8 @@ describe("OnAir", () => {
     expect(today).toBe("2026-01-23");
 
     const { container, getByTitle } = render(<OnAir releasedAt="2026-01-23" today={today} />);
-    expect(getByTitle("Aired today")).toBeTruthy();
-    expect(container.querySelector(".onair")?.textContent).toBe("Aired today");
+    expect(getByTitle("Aired today, US Eastern")).toBeTruthy();
+    expect(container.querySelector(".onair")?.textContent).toBe("Aired tonight");
   });
 
   it("shows nothing for yesterday's or tomorrow's episodes", () => {

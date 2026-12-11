@@ -12,19 +12,22 @@
  * old worker kept. Signing out also purges (see `purgeClientCaches`).
  */
 
-const STATIC_CACHE = "crimeweb-static-v4";
+const STATIC_CACHE = "crimeweb-static-v5";
 const PRECACHE = [
   "/favicon.svg",
   "/favicon.ico",
-  "/icon-192.svg",
-  "/icon-512.svg",
+  "/icon-32.png",
+  "/icon-192.png",
+  "/icon-512.png",
+  "/icon-maskable-512.png",
+  "/apple-touch-icon.png",
   "/manifest.json",
 ];
 
 const OFFLINE_PAGE = `<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>Offline — CrimeWeb</title>
-<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0c1016;color:#f1f4f8;
-font:16px/1.5 system-ui,sans-serif;text-align:center;padding:24px}p{color:#b9c2ce}</style></head>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0a0a0a;color:#f5f2ee;
+font:16px/1.5 system-ui,sans-serif;text-align:center;padding:24px}p{color:#c2bcb6}</style></head>
 <body><main><h1>You're offline</h1>
 <p>CrimeWeb keeps nothing on this device, so there's nothing to show until you're back.</p>
 </main></body></html>`;

@@ -1,9 +1,10 @@
 /**
- * The coverage badge and the list behind it — the whole point of the app:
+ * The coverage stamp and the list behind it — the whole point of the app:
  * has this case been covered before, by this program or another one?
  */
 import { Link } from "@tanstack/react-router";
-import { ChevronDown, Repeat } from "lucide-react";
+import { ChevronDown } from "lucide-react";
+import { FirstStamp, Stamp } from "./broadcast";
 import { Program } from "./Program";
 import type { CoverageSummary, ProgramTally, RelatedTelling } from "@/lib/coverage";
 import { tallyLabel } from "@/lib/coverage";
@@ -13,13 +14,16 @@ const MAX_CHIPS = 3;
 
 function Chip({ t }: { t: ProgramTally }) {
   return t.sameProgram ? (
-    <span className="chip chip-same" title={`Same program: ${t.name} covered this case before`}>
-      <Repeat className="h-3 w-3" aria-hidden />
+    <span
+      className="cov-chip cov-chip-same"
+      title={`Same program: ${t.name} covered this case before`}
+    >
+      <span aria-hidden>↻</span>
       <span className="sr-only">Same program: </span>
       {tallyLabel(t)}
     </span>
   ) : (
-    <span className="chip chip-other">
+    <span className="cov-chip">
       {t.film && <span className="text-ink-3">Film:</span>}
       {tallyLabel(t)}
     </span>
@@ -37,8 +41,9 @@ function summaryText(c: CoverageSummary): string {
 }
 
 /**
- * The badge. With `onToggle` it is the button that opens the full list.
- * Same program first: a revisit is the more surprising fact.
+ * The stamp, and who told it before. With `onToggle` it is the button that
+ * opens the full list. Same program first: a revisit is the more surprising
+ * fact.
  */
 export function CoverageBadge({
   coverage,
@@ -58,25 +63,20 @@ export function CoverageBadge({
 
   const body =
     coverage.status === "first" ? (
-      <span className="badge badge-first">First time covered</span>
+      <FirstStamp size="sm" />
     ) : (
       <>
-        <span className="badge badge-before">
-          Covered before
-          {coverage.prior.length > 1 && (
-            <span className="font-normal opacity-80">· {coverage.prior.length}×</span>
-          )}
-        </span>
+        <Stamp size="sm" count={coverage.prior.length} />
         {shown.map((t) => (
           <Chip key={t.key} t={t} />
         ))}
-        {more > 0 && <span className="text-xs text-ink-3">+{more} more</span>}
+        {more > 0 && <span className="cov-more">+{more} more</span>}
       </>
     );
 
   if (!expandable) {
     return (
-      <div className="flex flex-wrap items-center gap-1.5" aria-label={summaryText(coverage)}>
+      <div className="cov cov-static" aria-label={summaryText(coverage)}>
         {body}
       </div>
     );
@@ -88,38 +88,34 @@ export function CoverageBadge({
       aria-expanded={open}
       aria-controls={controls}
       aria-label={`${summaryText(coverage)}. ${open ? "Hide" : "Show"} coverage`}
-      className="-mx-1 flex w-[calc(100%+0.5rem)] items-start gap-2 rounded-md px-1 py-0.5 text-left hover:bg-surface"
+      className="cov-toggle"
     >
-      <span className="flex flex-1 flex-wrap items-center gap-1.5">{body}</span>
-      <ChevronDown
-        className={`mt-1 h-4 w-4 shrink-0 text-ink-3 transition-transform ${open ? "rotate-180" : ""}`}
-        aria-hidden
-      />
+      <span className="cov">{body}</span>
+      <ChevronDown className="chev" aria-hidden />
     </button>
   );
 }
 
 function RelatedItem({ t }: { t: RelatedTelling }) {
   return (
-    <li className="py-2">
-      <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-xs">
+    <li>
+      <div className="record-meta">
         <Program name={t.program} />
-        <span className="whitespace-nowrap text-ink-3 tabular-nums">
+        <span className="when">
           {formatDate(t.releasedAt)} · {t.gap}
         </span>
         {t.sameProgram && (
           <span className="tag tag-same">
-            <Repeat className="mr-1 h-3 w-3" aria-hidden />
-            Same program
+            <span aria-hidden>↻</span> Same program
           </span>
         )}
       </div>
-      <p className="m-0 text-sm text-ink-2">{t.title}</p>
+      <p className="record-title">{t.title}</p>
     </li>
   );
 }
 
-/** The full prior coverage (and anything since), opened from the badge. */
+/** The full prior coverage (and anything since), opened from the stamp. */
 export function CoverageList({
   id,
   coverage,
@@ -130,13 +126,11 @@ export function CoverageList({
   caseId: string;
 }) {
   return (
-    <div id={id} className="mt-2 rounded-md border border-rule bg-surface px-3 py-1">
+    <div id={id} className="record">
       {coverage.prior.length > 0 && (
         <section>
-          <h4 className="mt-2 mb-0 text-[11px] font-semibold tracking-wide text-ink-3 uppercase">
-            Covered before
-          </h4>
-          <ul className="m-0 list-none divide-y divide-rule p-0">
+          <h4>Covered before</h4>
+          <ul>
             {coverage.prior.map((t) => (
               <RelatedItem key={t.mediaId} t={t} />
             ))}
@@ -145,22 +139,16 @@ export function CoverageList({
       )}
       {coverage.since.length > 0 && (
         <section>
-          <h4 className="mt-2 mb-0 text-[11px] font-semibold tracking-wide text-ink-3 uppercase">
-            Since then
-          </h4>
-          <ul className="m-0 list-none divide-y divide-rule p-0">
+          <h4>Since then</h4>
+          <ul>
             {coverage.since.map((t) => (
               <RelatedItem key={t.mediaId} t={t} />
             ))}
           </ul>
         </section>
       )}
-      <p className="my-2 text-xs">
-        <Link
-          to="/case/$caseId"
-          params={{ caseId }}
-          className="font-medium text-link hover:underline"
-        >
+      <p className="my-2.5">
+        <Link to="/case/$caseId" params={{ caseId }} className="link-arrow">
           Every telling of this case →
         </Link>
       </p>

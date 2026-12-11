@@ -1,15 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
-  <!-- CrimeWeb noir mark: a film reel in a letterbox, sodium at the hub. -->
-  <rect width="512" height="512" rx="96" fill="#0b0a09"/>
-  <rect y="0" width="512" height="64" fill="#000"/>
-  <rect y="448" width="512" height="64" fill="#000"/>
-  <circle cx="256" cy="256" r="150" fill="none" stroke="#ece4d4" stroke-width="22"/>
-  <g fill="#ece4d4">
-    <circle cx="256" cy="166" r="34"/>
-    <circle cx="341.6" cy="228.2" r="34"/>
-    <circle cx="308.9" cy="328.8" r="34"/>
-    <circle cx="203.1" cy="328.8" r="34"/>
-    <circle cx="170.4" cy="228.2" r="34"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
+  <!-- CrimeWeb: crossed crime-scene tape (scripts/icons/make-icons.mjs). -->
+  <rect width="32" height="32" rx="7" fill="#0a0a0a"/>
+  <clipPath id="c"><rect width="32" height="32" rx="7"/></clipPath>
+  <g clip-path="url(#c)">
+  <g transform="translate(16 16) rotate(45)">
+    <rect x="-26" y="-6.5" width="52" height="13" fill="#0a0a0a"/>
+    <rect x="-26" y="-5" width="52" height="10" fill="#c40500"/>
+    <g fill="#0a0a0a"><path d="M-22.5 -3.2h3.4l-6.4 6.4h-3.4z"/><path d="M-13.5 -3.2h3.4l-6.4 6.4h-3.4z"/><path d="M-4.5 -3.2h3.4l-6.4 6.4h-3.4z"/><path d="M4.5 -3.2h3.4l-6.4 6.4h-3.4z"/><path d="M13.5 -3.2h3.4l-6.4 6.4h-3.4z"/><path d="M22.5 -3.2h3.4l-6.4 6.4h-3.4z"/></g>
   </g>
-  <circle cx="256" cy="256" r="18" fill="#e3a23b"/>
+  <g transform="translate(16 16) rotate(-45)">
+    <rect x="-26" y="-6.5" width="52" height="13" fill="#0a0a0a"/>
+    <rect x="-26" y="-5" width="52" height="10" fill="#e10600"/>
+    <g fill="#0a0a0a"><path d="M-22.5 -3.2h3.4l-6.4 6.4h-3.4z"/><path d="M-13.5 -3.2h3.4l-6.4 6.4h-3.4z"/><path d="M-4.5 -3.2h3.4l-6.4 6.4h-3.4z"/><path d="M4.5 -3.2h3.4l-6.4 6.4h-3.4z"/><path d="M13.5 -3.2h3.4l-6.4 6.4h-3.4z"/><path d="M22.5 -3.2h3.4l-6.4 6.4h-3.4z"/></g>
+  </g>
+  </g>
 </svg>

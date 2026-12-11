@@ -1,9 +1,9 @@
 import {
   HeadContent,
-  Link,
   Outlet,
   Scripts,
   createRootRoute,
+  useRouter,
   useRouterState,
 } from "@tanstack/react-router";
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
@@ -11,8 +11,10 @@ import { TanStackDevtools } from "@tanstack/react-devtools";
 import { useEffect } from "react";
 
 import appCss from "../styles.css?url";
+import type { ErrorComponentProps } from "@tanstack/react-router";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
+import { NoSignal } from "@/components/common";
 import { currentUser } from "@/server/auth";
 
 // Register the service worker (static assets only; see public/sw.js).
@@ -28,13 +30,36 @@ function useServiceWorker() {
 
 function NotFoundComponent() {
   return (
-    <div className="mx-auto max-w-3xl px-4 py-20">
-      <h1 className="m-0 text-2xl font-bold">Page not found</h1>
-      <p className="mt-2 text-ink-2">There's nothing at this address.</p>
-      <Link to="/" className="btn mt-6">
-        Back to Latest
-      </Link>
-    </div>
+    <NoSignal kicker="404 · Not found" title="No signal" channel="CAM 4 · 404">
+      There's nothing at this address. The case may have been merged into another one, or the link
+      is wrong.
+    </NoSignal>
+  );
+}
+
+/** A loader or render failed. The message is not shown: it may be internal. */
+function ErrorComponent({ reset }: ErrorComponentProps) {
+  const router = useRouter();
+  return (
+    <NoSignal
+      kicker="Technical difficulties"
+      title="Signal lost"
+      channel="CAM 4 · ERROR"
+      action={
+        <button
+          type="button"
+          className="btn btn-primary btn-lg"
+          onClick={() => {
+            reset();
+            void router.invalidate();
+          }}
+        >
+          Try again
+        </button>
+      }
+    >
+      Something went wrong loading this page. Try again; if it keeps happening, it is on our side.
+    </NoSignal>
   );
 }
 
@@ -49,17 +74,17 @@ export const Route = createRootRoute({
         content:
           "What the true crime programs just aired, and whether each case has been covered before.",
       },
-      // Dark by default, light when the system asks (styles.css).
-      { name: "theme-color", content: "#0c1016" },
-      { name: "theme-color", content: "#ffffff", media: "(prefers-color-scheme: light)" },
+      // Broadcast is black in both colour schemes (styles.css).
+      { name: "theme-color", content: "#0a0a0a" },
       { name: "apple-mobile-web-app-capable", content: "yes" },
-      { name: "apple-mobile-web-app-status-bar-style", content: "default" },
+      { name: "apple-mobile-web-app-status-bar-style", content: "black" },
       { name: "apple-mobile-web-app-title", content: "CrimeWeb" },
       { name: "mobile-web-app-capable", content: "yes" },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
       { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },
+      { rel: "icon", type: "image/png", sizes: "32x32", href: "/icon-32.png" },
       { rel: "manifest", href: "/manifest.json" },
       // iOS ignores SVG touch icons.
       { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
@@ -70,6 +95,7 @@ export const Route = createRootRoute({
   staleTime: 60_000,
   component: RootComponent,
   notFoundComponent: NotFoundComponent,
+  errorComponent: ErrorComponent,
 });
 
 function RootComponent() {
@@ -85,23 +111,23 @@ function RootComponent() {
       <head>
         <HeadContent />
       </head>
-      <body className="flex min-h-screen flex-col">
+      <body>
         <a
           href="#main"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[200] focus:bg-paper focus:px-3 focus:py-2"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[200] focus:bg-paper focus:px-3 focus:py-2 focus:text-ink"
         >
           Skip to content
         </a>
         {landing ? (
           <Outlet />
         ) : (
-          <>
+          <div className="app crt">
             <Header viewer={viewer} />
-            <main id="main" className="flex-1">
+            <main id="main">
               <Outlet />
             </main>
             <Footer />
-          </>
+          </div>
         )}
 
         {import.meta.env.DEV && (
