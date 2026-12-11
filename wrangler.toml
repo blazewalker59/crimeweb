@@ -6,10 +6,24 @@ main = "src/worker.ts"
 compatibility_date = "2025-01-04"
 compatibility_flags = ["nodejs_compat"]
 
+# The custom domain; Cloudflare creates its DNS record and certificate on
+# deploy. Must sit above the first [table] — TOML would otherwise file it under
+# that table and wrangler would silently ignore it. Adding a route turns
+# workers.dev OFF by default, so it is kept on explicitly: the old address
+# stays up for existing links and signed-in sessions.
+routes = [{ pattern = "crimeweb.blaze.red", custom_domain = true }]
+workers_dev = true
+
 [vars]
 NODE_ENV = "production"
-# Used by better-auth to build OAuth callback URLs. Not a secret.
-BETTER_AUTH_URL = "https://crimeweb.blazewalker59.workers.dev"
+# Used by better-auth to build OAuth callback URLs. Not a secret. The canonical
+# origin; BETTER_AUTH_EXTRA_HOSTS lists other hosts that may complete sign-in
+# on themselves (see src/lib/auth-base-url.ts). Each needs its redirect URI in
+# the Google Cloud Console OAuth client:
+#   https://crimeweb.blaze.red/api/auth/callback/google
+#   https://crimeweb.blazewalker59.workers.dev/api/auth/callback/google
+BETTER_AUTH_URL = "https://crimeweb.blaze.red"
+BETTER_AUTH_EXTRA_HOSTS = "crimeweb.blazewalker59.workers.dev"
 # The invite list. Enforced in the OAuth callback after Google resolves the
 # email — see ADR-0002. Comma-separated, no spaces.
 ALLOWLIST_EMAILS = "blazewalker59@gmail.com"

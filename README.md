@@ -138,7 +138,9 @@ Unused since ADR-0009 and safe to delete from production: `VAPID_PUBLIC_KEY`,
 `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`, `HARK_WEBHOOK_URL`, and
 `TMDB_API_READ_ACCESS_TOKEN`.
 
-Plain configuration lives in `wrangler.toml` `[vars]`: `BETTER_AUTH_URL`, and
+Plain configuration lives in `wrangler.toml` `[vars]`: `BETTER_AUTH_URL` (the
+canonical origin, https://crimeweb.blaze.red), `BETTER_AUTH_EXTRA_HOSTS` (the
+legacy workers.dev host, which can still complete sign-in on itself), and
 `ALLOWLIST_EMAILS`, the comma-separated invite list. The list fails closed —
 if it is empty, nobody can sign in.
 
