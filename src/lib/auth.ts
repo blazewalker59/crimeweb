@@ -5,6 +5,7 @@ import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { tanstackStartCookies } from "better-auth/tanstack-start";
 import { db } from "@/db";
 import { isAllowed, parseAllowlist } from "@/lib/allowlist";
+import { resolveAuthBaseURL } from "@/lib/auth-base-url";
 
 /**
  * Auth for CrimeWeb v2 — Google sign-in restricted to an invite allowlist.
@@ -26,7 +27,8 @@ export function createAuth() {
   return betterAuth({
     database: drizzleAdapter(db(), { provider: "sqlite" }),
     secret: env.BETTER_AUTH_SECRET,
-    baseURL: env.BETTER_AUTH_URL,
+    // Canonical origin plus the legacy workers.dev host — see lib/auth-base-url.
+    baseURL: resolveAuthBaseURL(env.BETTER_AUTH_URL, env.BETTER_AUTH_EXTRA_HOSTS),
     socialProviders: {
       google: {
         clientId: env.GOOGLE_CLIENT_ID,
