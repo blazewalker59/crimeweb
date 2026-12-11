@@ -5,7 +5,7 @@ import { cloudflareTest, readD1Migrations } from "@cloudflare/vitest-pool-worker
  * Integration tests: real code against a real D1, in-process under workerd.
  *
  * Separate from vitest.config.ts because the two need different runtimes. The
- * unit suite runs on node/jsdom; this one runs with an actual D1 binding, so
+ * unit suite runs on node; this one runs with an actual D1 binding, so
  * CHECK constraints, FTS5 virtual tables and triggers, and SQLite's own
  * functions (exp, unixepoch) behave the way they do in production rather than
  * the way a fake was written to behave.

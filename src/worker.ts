@@ -1,4 +1,5 @@
 import { createStartHandler, defaultStreamHandler } from "@tanstack/react-start/server";
+import { sql } from "drizzle-orm";
 import { discover } from "./server/ingest/discover";
 import { recordUsage, remainingNeurons } from "./server/ingest/ai-budget";
 import {
@@ -25,8 +26,23 @@ const startFetch = createStartHandler(defaultStreamHandler) as (
   ...rest: Array<unknown>
 ) => Promise<Response> | Response;
 
+/**
+ * Liveness for the post-deploy smoke check: the Worker answers and D1 is
+ * reachable. Public and cheap; reveals nothing about the graph.
+ */
+async function health(): Promise<Response> {
+  const headers = { "Cache-Control": "no-store", "Content-Type": "application/json" };
+  try {
+    await db().run(sql`SELECT 1`);
+    return new Response(JSON.stringify({ ok: true, db: "ok" }), { headers });
+  } catch {
+    return new Response(JSON.stringify({ ok: false, db: "error" }), { status: 503, headers });
+  }
+}
+
 async function fetch(request: Request, ...rest: Array<unknown>): Promise<Response> {
   const url = new URL(request.url);
+  if (url.pathname === "/health") return health();
   const moved = request.method === "GET" ? legacyRedirect(url.pathname) : null;
   if (moved) return Response.redirect(new URL(moved + url.search, url).toString(), 301);
   return privateNoStore(request, await startFetch(request, ...rest));

@@ -71,7 +71,7 @@ Every program is shown as a `<Program>` chip: condensed caps on the program's ow
 - Anything else, such as a docuseries or a discovered show, gets a colour from `FALLBACK_PALETTE`, picked by a stable hash of its name. So it always looks the same.
 - "Film" (each documentary film on the case page) is a neutral zinc.
 
-**To add a program colour:** add `"Exact Source name": { bg, fg }` to `PROGRAM_COLOURS`, using the name as it appears in the catalogue. Then run `bun run test:run`, which fails if the text on the fill is below 4.5:1. Choose a fill dark enough for white text, or pair a deep fill with a light accent, as 20/20 does with gold. Chips sit on black, so very dark fills need a light `fg`.
+**To add a program colour:** add `"Exact Source name": { bg, fg }` to `PROGRAM_COLOURS`, using the name as it appears in the catalogue. Then run `bun run test:unit`, which fails if the text on the fill is below 4.5:1. Choose a fill dark enough for white text, or pair a deep fill with a light accent, as 20/20 does with gold. Chips sit on black, so very dark fills need a light `fg`.
 
 ## Icons
 

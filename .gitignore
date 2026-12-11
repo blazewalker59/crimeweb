@@ -17,3 +17,9 @@ todos.json
 # generates on install (settings.json, plus a skills symlink into node_modules).
 # Un-ignore a specific file if a shared, committed setting is ever wanted.
 .claude/
+
+# tear and tool caches
+.tear-failures/
+.tear-report.json
+.ci.log
+node_modules/.cache/
