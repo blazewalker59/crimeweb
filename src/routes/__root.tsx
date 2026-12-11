@@ -1,4 +1,11 @@
-import { HeadContent, Link, Outlet, Scripts, createRootRoute } from "@tanstack/react-router";
+import {
+  HeadContent,
+  Link,
+  Outlet,
+  Scripts,
+  createRootRoute,
+  useRouterState,
+} from "@tanstack/react-router";
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
 import { TanStackDevtools } from "@tanstack/react-devtools";
 import { useEffect } from "react";
@@ -68,6 +75,10 @@ export const Route = createRootRoute({
 function RootComponent() {
   useServiceWorker();
   const { viewer } = Route.useLoaderData();
+  // Signed out, "/" is the landing page, which brings its own header, main
+  // and footer (components/Landing.tsx).
+  const path = useRouterState({ select: (s) => s.location.pathname });
+  const landing = !viewer && path === "/";
 
   return (
     <html lang="en">
@@ -81,11 +92,17 @@ function RootComponent() {
         >
           Skip to content
         </a>
-        <Header viewer={viewer} />
-        <main id="main" className="flex-1">
+        {landing ? (
           <Outlet />
-        </main>
-        <Footer />
+        ) : (
+          <>
+            <Header viewer={viewer} />
+            <main id="main" className="flex-1">
+              <Outlet />
+            </main>
+            <Footer />
+          </>
+        )}
 
         {import.meta.env.DEV && (
           <TanStackDevtools

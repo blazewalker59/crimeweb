@@ -196,3 +196,705 @@
 .pt-safe {
   padding-top: env(safe-area-inset-top);
 }
+
+/*
+ * The public landing page (src/components/Landing.tsx): deep black and
+ * broadcast red, in both colour schemes. Red text uses --lp-red-text, which
+ * is AA on black; the brand red is for fills, rules and large type. Every
+ * animation stops under prefers-reduced-motion (bottom of this block).
+ */
+.landing {
+  --lp-black: #0a0a0a;
+  --lp-panel: #121111;
+  --lp-line: #2a2626;
+  --lp-ink: #f5f2ee;
+  --lp-ink-2: #c2bcb6;
+  --lp-ink-3: #9a938c;
+  --lp-red: #e10600;
+  --lp-red-text: #ff4a3d;
+  --lp-red-deep: #5c0300;
+  color-scheme: dark;
+  position: relative;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background:
+    radial-gradient(ellipse 70% 55% at 80% 8%, rgb(225 6 0 / 0.16), transparent 70%),
+    radial-gradient(ellipse 60% 40% at 0% 100%, rgb(225 6 0 / 0.07), transparent 70%),
+    var(--lp-black);
+  color: var(--lp-ink);
+  overflow-x: clip;
+}
+/* Scanlines over everything, and a slow roll bar. */
+.landing::before,
+.landing::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 60;
+}
+.landing::before {
+  background: repeating-linear-gradient(
+    to bottom,
+    rgb(255 255 255 / 0.028) 0 1px,
+    transparent 1px 3px
+  );
+}
+.landing::after {
+  background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgb(255 255 255 / 0.035) 50%,
+    transparent 100%
+  );
+  height: 22vh;
+  inset: auto 0 auto 0;
+  top: -22vh;
+  animation: lp-roll 9s linear infinite;
+}
+@keyframes lp-roll {
+  to {
+    transform: translateY(130vh);
+  }
+}
+.landing main {
+  flex: 1;
+}
+.landing a {
+  color: var(--lp-ink);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.landing a:hover {
+  color: var(--lp-red-text);
+}
+.landing *:focus-visible {
+  outline: 2px solid var(--lp-ink);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 5px var(--lp-red);
+}
+
+.lp-wrap {
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+@media (min-width: 768px) {
+  .lp-wrap {
+    padding: 0 40px;
+  }
+}
+
+/* Top bar. */
+.lp-bar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  padding-top: env(safe-area-inset-top);
+  background: rgb(10 10 10 / 0.88);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--lp-line);
+}
+.lp-bar-in {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  height: 56px;
+}
+.lp-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: 24px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.lp-brand-sm {
+  font-size: 18px;
+}
+.lp-brand-mark {
+  width: 14px;
+  height: 14px;
+  background: var(--lp-red);
+  box-shadow: 0 0 14px rgb(225 6 0 / 0.7);
+}
+.lp-onair {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-left: auto;
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: 14px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--lp-red-text);
+  border: 1px solid rgb(225 6 0 / 0.55);
+  border-radius: 3px;
+  padding: 3px 9px 2px;
+}
+.lp-rec-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--lp-red);
+  box-shadow: 0 0 8px var(--lp-red);
+  animation: lp-blink 1.6s steps(1, end) infinite;
+  vertical-align: 1px;
+}
+@keyframes lp-blink {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+/* Buttons. White on the brand red is 4.9:1. */
+.lp-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 2px;
+  background: var(--lp-red);
+  color: #fff;
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: 19px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 0.06) inset,
+    0 10px 30px -10px rgb(225 6 0 / 0.8);
+  transition:
+    background 0.15s,
+    transform 0.15s;
+}
+.lp-btn:hover {
+  background: #f20a00;
+}
+.lp-btn:active {
+  transform: translateY(1px);
+}
+.lp-btn:disabled {
+  opacity: 0.7;
+  cursor: progress;
+}
+.lp-btn-sm {
+  min-height: 36px;
+  padding: 0 14px;
+  font-size: 15px;
+}
+@media (max-width: 479px) {
+  .lp-onair {
+    display: none;
+  }
+  .lp-btn-sm {
+    margin-left: auto;
+  }
+}
+
+/* Hero. */
+.lp-hero {
+  padding: 48px 0 0;
+}
+@media (min-width: 1024px) {
+  .lp-hero {
+    padding-top: 80px;
+  }
+}
+.lp-hero-grid {
+  display: grid;
+  gap: 44px;
+  align-items: center;
+}
+@media (min-width: 1024px) {
+  .lp-hero-grid {
+    grid-template-columns: 1.05fr 1fr;
+    gap: 56px;
+  }
+}
+.lp-kicker {
+  margin: 0 0 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: 15px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--lp-red-text);
+}
+.lp-kicker::before {
+  content: "";
+  width: 28px;
+  height: 2px;
+  background: var(--lp-red);
+}
+.lp-headline {
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: clamp(54px, 13vw, 116px);
+  line-height: 0.9;
+  letter-spacing: -0.005em;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+.lp-headline em {
+  font-style: normal;
+  color: var(--lp-red);
+  text-shadow:
+    0 0 24px rgb(225 6 0 / 0.45),
+    0 0 2px rgb(255 60 40 / 0.6);
+}
+.lp-lede {
+  margin: 22px 0 0;
+  max-width: 34em;
+  font-size: 17px;
+  line-height: 1.6;
+  color: var(--lp-ink-2);
+}
+.lp-ctas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 18px;
+  margin-top: 30px;
+}
+.lp-invite {
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: 15px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--lp-ink-3);
+  border-left: 2px solid var(--lp-line);
+  padding-left: 14px;
+}
+
+/* The monitor: a framed screen with a slow phosphor flicker. */
+.lp-monitor {
+  position: relative;
+  margin: 0;
+  border: 1px solid var(--lp-line);
+  border-radius: 6px;
+  background: linear-gradient(180deg, #151313, #0d0c0c);
+  box-shadow:
+    0 0 0 6px #0f0e0e,
+    0 0 0 7px var(--lp-line),
+    0 30px 80px -30px rgb(225 6 0 / 0.45);
+}
+.lp-monitor::before,
+.lp-monitor::after {
+  content: "";
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--lp-red);
+  pointer-events: none;
+}
+.lp-monitor::before {
+  top: 44px;
+  left: 10px;
+  border-right: 0;
+  border-bottom: 0;
+}
+.lp-monitor::after {
+  bottom: 54px;
+  right: 10px;
+  border-left: 0;
+  border-top: 0;
+}
+.lp-monitor-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 9px 14px;
+  border-bottom: 1px solid var(--lp-line);
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: 14px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--lp-ink-2);
+}
+.lp-tc {
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  color: var(--lp-red-text);
+  font-variant-numeric: tabular-nums;
+}
+.lp-screen {
+  padding: 14px 22px 8px 34px;
+  animation: lp-flicker 7s infinite;
+}
+@keyframes lp-flicker {
+  0%,
+  92%,
+  100% {
+    opacity: 1;
+  }
+  93% {
+    opacity: 0.86;
+  }
+  94% {
+    opacity: 1;
+  }
+  96% {
+    opacity: 0.93;
+  }
+}
+.lp-day {
+  margin: 0;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--lp-line);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--lp-ink);
+}
+.lp-day span {
+  color: var(--lp-ink-3);
+  font-weight: 500;
+}
+.lp-rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lp-row {
+  padding: 14px 0;
+}
+.lp-row + .lp-row {
+  border-top: 1px solid var(--lp-line);
+}
+.lp-row-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+}
+.lp-tonight {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--lp-ink-3);
+  font-size: 12px;
+}
+.lp-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--lp-red);
+  box-shadow: 0 0 0 3px rgb(225 6 0 / 0.25);
+}
+.lp-ep {
+  margin: 6px 0 0;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.lp-case {
+  margin: 3px 0 0;
+  font-size: 14px;
+}
+.lp-case-title {
+  text-decoration: underline;
+  text-decoration-color: var(--lp-line);
+  text-underline-offset: 3px;
+}
+.lp-case-where {
+  color: var(--lp-ink-3);
+}
+.lp-cov {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  margin-top: 10px;
+}
+/* The rubber stamp: Covered before. */
+.lp-stamp {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px 2px;
+  border: 2px solid var(--lp-red-text);
+  outline: 1px solid rgb(255 74 61 / 0.45);
+  outline-offset: 2px;
+  border-radius: 3px;
+  transform: rotate(-2.5deg);
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: 15px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--lp-red-text);
+  background: rgb(225 6 0 / 0.08);
+  margin-right: 4px;
+}
+.lp-stamp-n {
+  margin-left: 0.4em;
+  letter-spacing: 0.04em;
+  opacity: 0.9;
+}
+.lp-first {
+  display: inline-flex;
+  padding: 3px 9px 2px;
+  border: 1px solid #5d5853;
+  border-radius: 3px;
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: 15px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--lp-ink);
+}
+.lp-chip {
+  display: inline-flex;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--lp-line);
+  background: #181616;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--lp-ink-2);
+  white-space: nowrap;
+}
+.lp-chip-same {
+  border-color: rgb(255 74 61 / 0.5);
+  color: #ffb3ab;
+}
+.lp-caption {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  padding: 10px 14px;
+  border-top: 1px solid var(--lp-line);
+  font-size: 13px;
+  color: var(--lp-ink-3);
+}
+.lp-caption-tag {
+  flex-shrink: 0;
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: 13px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--lp-black);
+  background: var(--lp-ink);
+  padding: 1px 6px 0;
+  border-radius: 2px;
+}
+
+/* Lower third. */
+.lp-chyron {
+  display: flex;
+  align-items: stretch;
+  margin-top: 56px;
+  height: 46px;
+  box-shadow: 0 12px 40px -18px rgb(0 0 0 / 0.9);
+}
+.lp-chyron-bug {
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+  background: var(--lp-red);
+  color: #fff;
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: 18px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
+  padding-right: 26px;
+  position: relative;
+  z-index: 1;
+}
+.lp-ticker {
+  flex: 1;
+  margin-left: -12px;
+  overflow: hidden;
+  background: var(--lp-ink);
+  color: var(--lp-black);
+  display: flex;
+  align-items: center;
+  mask-image: linear-gradient(to right, transparent, #000 4%, #000 96%, transparent);
+}
+.lp-ticker-track {
+  display: flex;
+  width: max-content;
+  animation: lp-ticker 48s linear infinite;
+}
+.lp-ticker-run {
+  display: flex;
+  flex-shrink: 0;
+}
+.lp-ticker-item {
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: 19px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  padding: 0 18px;
+}
+.lp-ticker-item::after {
+  content: "■";
+  color: var(--lp-red);
+  font-size: 9px;
+  margin-left: 36px;
+  vertical-align: 3px;
+}
+@keyframes lp-ticker {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* Tape: a single red band between hero and how-it-works. */
+.lp-tape {
+  margin: 72px -20px 0;
+  transform: rotate(-1.4deg);
+  background: var(--lp-red);
+  color: var(--lp-black);
+  border-block: 3px solid #0a0a0a;
+  outline: 1px solid rgb(225 6 0 / 0.6);
+  padding: 7px 0 5px;
+  white-space: nowrap;
+  overflow: hidden;
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: 17px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+}
+
+/* How it works: evidence tags. */
+.lp-how {
+  padding: 72px 0 24px;
+}
+.lp-h2 {
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: clamp(38px, 6vw, 56px);
+  line-height: 1;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+}
+.lp-steps {
+  list-style: none;
+  margin: 32px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 18px;
+}
+@media (min-width: 820px) {
+  .lp-steps {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 22px;
+  }
+}
+.lp-tag {
+  position: relative;
+  padding: 22px 22px 24px 22px;
+  background: var(--lp-panel);
+  border: 1px solid var(--lp-line);
+  border-top: 4px solid var(--lp-red);
+  border-radius: 4px 4px 4px 4px;
+  clip-path: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 0 100%);
+}
+.lp-tag-hole {
+  position: absolute;
+  top: 16px;
+  right: 34px;
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+  border: 2px solid #4a4542;
+  background: var(--lp-black);
+}
+.lp-tag-label {
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: 15px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--lp-red-text);
+}
+.lp-tag-label span {
+  display: inline-block;
+  margin-left: 4px;
+  min-width: 24px;
+  text-align: center;
+  border: 1px solid currentColor;
+  border-radius: 2px;
+  letter-spacing: 0;
+}
+.lp-tag-title {
+  margin: 14px 0 0;
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: 30px;
+  line-height: 1.05;
+  text-transform: uppercase;
+}
+.lp-tag-body {
+  margin: 10px 0 0;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--lp-ink-2);
+}
+
+/* Closing call to action. */
+.lp-end {
+  padding: 72px 0 88px;
+}
+.lp-end-in {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.lp-end-in .lp-lede {
+  margin: 14px 0 26px;
+}
+.lp-foot {
+  border-top: 1px solid var(--lp-line);
+  padding: 26px 0 calc(36px + env(safe-area-inset-bottom));
+  font-size: 13px;
+  color: var(--lp-ink-3);
+}
+.lp-foot p {
+  margin: 0 0 8px;
+  max-width: 60em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing::after,
+  .lp-rec-dot,
+  .lp-screen,
+  .lp-ticker-track {
+    animation: none;
+  }
+  .landing::after {
+    display: none;
+  }
+  .lp-ticker-run + .lp-ticker-run {
+    display: none;
+  }
+  .lp-btn {
+    transition: none;
+  }
+}
