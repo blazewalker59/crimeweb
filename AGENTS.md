@@ -5,7 +5,7 @@
 - **Never run the dev server** (`bun run dev`) as part of your workflow. The user will run this themselves.
 - Use `bun run build` to compile the project for production.
 - Use `bun run typecheck` to type-check without emitting files.
-- Use `bun run check` for Prettier + ESLint, and `bun run lint:fix` / `bun run format` to fix.
+- Use `bun run fmt:check` and `bun run lint` for Prettier and ESLint, and `bun run lint:fix` / `bun run format` to fix.
 - Use `bun run ci` to run exactly what CI runs before pushing.
 - **Bun is the package manager.** `bun.lock` is committed and CI installs with
   `--frozen-lockfile`; do not introduce a second lockfile.
@@ -42,7 +42,8 @@ through `signOutOfThisDevice` (src/lib/sign-out.ts), which purges caches.
 
 ## Testing
 
-- Run `bun run test:run` for the unit suite.
+- Run `bun run test:unit` for the unit suite (examples and tear properties),
+  and `bun run test:model` for the tear model tests in `src/__tests__/model/`.
 - Run `bun run test:integration` for the integration suite — real D1 under
   workerd, applying the same `./drizzle` migrations wrangler applies to
   production. Use it for anything touching SQL: CHECK constraints, FTS
@@ -63,14 +64,16 @@ through `signOutOfThisDevice` (src/lib/sign-out.ts), which purges caches.
 
 ## CI/CD
 
-One pipeline, `.github/workflows/ci.yml`, for both PRs and production. It builds
-once in `checks`, uploads `dist/` as an artifact, and the `deploy` job ships that
-exact artifact — no rebuild. Worker secrets are managed out-of-band with
+One pipeline, `.github/workflows/ci.yml`, for PRs, main and a nightly run. It
+calls the shared reusable workflow in `blazewalker59/ci` (pinned by SHA). The
+`ci` job runs `bun run ci` once (format, lint, typecheck, unit + integration
+tests, tear model tests, build) and uploads `dist/`; on main, `deploy` runs
+`migrate:remote`, then `deploy:dist` ships that exact artifact (no rebuild),
+then polls `/health`. Worker secrets are managed out-of-band with
 `wrangler secret put` and are not uploaded per-deploy.
 
-The `integration` job runs the real-D1 suite, and `migrate` applies D1
-migrations **before** `deploy`, as its own job, so a migration failure blocks
-the deploy rather than leaving new code against an old schema. Migrations must
+Migrations are applied **before** the deploy step, so a migration failure
+blocks the deploy rather than leaving new code against an old schema. Migrations must
 therefore stay additive: the old Worker keeps serving against the new schema
 until deploy finishes.
 

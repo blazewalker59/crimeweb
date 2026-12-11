@@ -8,7 +8,7 @@
  * and the fallback palette.
  *
  * To add a program: add `"Exact Source name": { bg, fg }` to PROGRAM_COLOURS
- * (the name as it appears in the catalogue) and run `bun run test:run`.
+ * (the name as it appears in the catalogue) and run `bun run test:unit`.
  */
 export interface ProgramColour {
   bg: string;

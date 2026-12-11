@@ -75,8 +75,9 @@ bun run build
 ```
 
 Deploys happen in CI: merging to `main` runs `.github/workflows/ci.yml`, which
-builds once and ships that exact artifact to Cloudflare Workers. `bun run ship`
-does the same thing locally.
+calls the shared workflow in [blazewalker59/ci](https://github.com/blazewalker59/ci).
+It builds once, applies D1 migrations, ships that exact `dist/` to Cloudflare
+Workers and checks `/health`. `bun run ship` does the same thing locally.
 
 ## Project Structure
 
@@ -102,16 +103,19 @@ scripts/             # One-off import, local seed, ingest dry run, extraction be
 | -------------------------- | --------------------------------------------------- |
 | `bun run dev`              | Start development server                            |
 | `bun run build`            | Build for production                                |
-| `bun run check`            | Prettier check + ESLint                             |
+| `bun run fmt:check`        | Prettier check                                      |
+| `bun run lint`             | ESLint, no warnings allowed                         |
 | `bun run typecheck`        | Type-check only                                     |
-| `bun run test`             | Tests in watch mode                                 |
-| `bun run test:run`         | Unit tests once                                     |
+| `bun run test`             | Unit + tear properties, then integration (real D1)  |
+| `bun run test:unit`        | Unit tests and tear properties once                 |
 | `bun run test:integration` | Integration tests against a real local D1           |
-| `bun run ci`               | Everything CI runs: check, typecheck, tests, build  |
+| `bun run test:model`       | tear model tests (fixed seeds)                      |
+| `bun run test:watch`       | Unit tests in watch mode                            |
+| `bun run ci`               | Everything CI runs, cheapest first, then the build  |
 | `bun run db:generate`      | Generate a migration from `src/db/schema.ts`        |
 | `bun run db:migrate:local` | Apply migrations to the local D1                    |
 | `bun run ingest:dry-run`   | What the curated catalogue would ingest (no writes) |
-| `bun run ship`             | `ci`, then deploy to Cloudflare Workers             |
+| `bun run ship`             | `ci`, migrate D1, deploy `dist/`, smoke `/health`   |
 | `bun run cf:tail`          | Tail production Worker logs                         |
 
 ## Look

@@ -1,6 +1,16 @@
 import { describe, expect, it } from "vitest";
+import { gen, property } from "@anomaly/tear/pbt";
+import { propTest } from "@anomaly/tear/pbt/vitest";
 import type { Telling } from "@/lib/coverage";
-import { caseOverview, coverageOf, humanGap, tallyLabel } from "@/lib/coverage";
+import {
+  FILMS_SOURCE_ID,
+  caseOverview,
+  coverageOf,
+  humanGap,
+  programKey,
+  programName,
+  tallyLabel,
+} from "@/lib/coverage";
 
 let n = 0;
 function t(sourceId: string, releasedAt: string | null, over: Partial<Telling> = {}): Telling {
@@ -236,3 +246,26 @@ describe("caseOverview", () => {
     expect(o.programs.map((p) => p.name)).toEqual(["Dateline"]);
   });
 });
+
+const telling = gen.record({
+  sourceId: gen.constantFrom("dl", "2020", FILMS_SOURCE_ID),
+  mediaId: gen.constantFrom("m1", "m2", "m3"),
+  sourceName: gen.constantFrom("Dateline", "20/20", "Documentary films"),
+  title: gen.constantFrom("A Perfect Spring Morning", "The Staircase"),
+});
+
+propTest(
+  "programKey is one program per Source, except each film is its own program",
+  property(telling, telling, (a, b, cx) => {
+    const same = programKey(a) === programKey(b);
+    const film = a.sourceId === FILMS_SOURCE_ID;
+    cx.collect(`${film ? "film" : "show"}:${same ? "same" : "different"}`);
+    // Same key exactly when it's the same show, or the very same film.
+    expect(same, "same-program-iff").toBe(
+      a.sourceId === b.sourceId && (!film || a.mediaId === b.mediaId),
+    );
+    // A reader always gets a name: the film's title, or the show's.
+    expect(programName(a), "program-name").toBe(film ? a.title : a.sourceName);
+    expect(programName(a).length > 0, "program-name-non-empty").toBe(true);
+  }),
+);
