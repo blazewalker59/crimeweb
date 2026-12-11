@@ -26,6 +26,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { drizzle } from "drizzle-orm/d1";
 import { Miniflare, convertV4MiniflareOptions } from "miniflare";
+import { declareExtraProcesses } from "@anomaly/tear/host";
 import { assert, choice, host, knownBug, test } from "@anomaly/tear/mbt";
 import type { Choice } from "@anomaly/tear/mbt";
 import type { Db } from "@/server/coverage-data";
@@ -78,6 +79,9 @@ const migrations = readdirSync(MIGRATIONS_DIR)
       .map((s) => s.trim())
       .filter((s) => s.replace(/--.*$/gm, "").trim().length > 0),
   );
+
+// Each host process runs one workerd for its D1, so --jobs counts it.
+declareExtraProcesses(1);
 
 let miniflare: Miniflare | undefined;
 let migrated: Promise<D1Database> | undefined;
