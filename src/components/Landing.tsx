@@ -4,11 +4,22 @@
  * Everything on it is static. The sample feed is made up and labelled as
  * such: no case, episode or reader data is read for a signed-out request
  * (every graph read requires a session; see AGENTS.md). Styles are the
- * `.lp-*` block in styles.css: deep black and broadcast red, whatever the
- * system colour scheme.
+ * landing block in styles.css, built from the shared broadcast pieces
+ * (./broadcast.tsx) the signed-in app uses too.
  */
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { Program } from "./Program";
+import {
+  AiredTonight,
+  Brand,
+  Chyron,
+  Exhibit,
+  FirstStamp,
+  Monitor,
+  RecDot,
+  Stamp,
+  Tape,
+} from "./broadcast";
 import { authClient } from "@/lib/auth-client";
 
 const TITLE = "CrimeWeb: has this case been covered before?";
@@ -112,49 +123,10 @@ function SignInButton({ className = "" }: { className?: string }) {
         setBusy(true);
         void authClient.signIn.social({ provider: "google", callbackURL: "/" });
       }}
-      className={`lp-btn ${className}`}
+      className={`btn btn-primary ${className}`}
     >
       {busy ? "Redirecting…" : "Sign in with Google"}
     </button>
-  );
-}
-
-const pad = (n: number) => String(n).padStart(2, "0");
-
-/**
- * A running broadcast timecode, HH:MM:SS;FF at 30 fps, from the local clock.
- * Decorative. Written straight to the DOM so it never re-renders React, and
- * ticks once a second (no frames) when reduced motion is asked for.
- */
-function Timecode() {
-  const ref = useRef<HTMLSpanElement>(null);
-  useEffect(() => {
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let frame = 0;
-    let last = "";
-    const draw = () => {
-      const d = new Date();
-      const ff = reduce ? "00" : pad(Math.floor((d.getMilliseconds() / 1000) * 30));
-      const text = `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())};${ff}`;
-      if (text !== last && ref.current) ref.current.textContent = last = text;
-      frame = requestAnimationFrame(draw);
-    };
-    draw();
-    return () => cancelAnimationFrame(frame);
-  }, []);
-  return (
-    <span ref={ref} className="lp-tc" aria-hidden>
-      00:00:00;00
-    </span>
-  );
-}
-
-function Stamp({ count }: { count: number }) {
-  return (
-    <span className="lp-stamp">
-      Covered before
-      {count > 1 && <span className="lp-stamp-n">· {count}×</span>}
-    </span>
   );
 }
 
@@ -163,26 +135,21 @@ function SampleLine({ row }: { row: SampleRow }) {
     <li className="lp-row">
       <div className="lp-row-meta">
         <Program name={row.program} />
-        {row.tonight && (
-          <span className="lp-tonight">
-            <span className="lp-dot" aria-hidden />
-            Aired tonight
-          </span>
-        )}
+        {row.tonight && <AiredTonight />}
       </div>
       <p className="lp-ep">{row.episode}</p>
       <p className="lp-case">
         <span className="lp-case-title">{row.caseTitle}</span>
-        <span className="lp-case-where"> · {row.where}</span>
+        <span className="where"> · {row.where}</span>
       </p>
       <div className="lp-cov">
         {row.prior.length === 0 ? (
-          <span className="lp-first">First time covered</span>
+          <FirstStamp />
         ) : (
           <>
             <Stamp count={row.prior.length} />
             {row.prior.map((p) => (
-              <span key={p.program} className={`lp-chip ${p.same ? "lp-chip-same" : ""}`}>
+              <span key={p.program} className={`cov-chip ${p.same ? "cov-chip-same" : ""}`}>
                 {p.same && (
                   <>
                     <span aria-hidden>↻</span>
@@ -200,51 +167,28 @@ function SampleLine({ row }: { row: SampleRow }) {
 }
 
 /** The product, as a broadcast monitor showing a made-up night of Latest. */
-function Monitor() {
+function SampleMonitor() {
   return (
-    <figure className="lp-monitor" aria-labelledby="lp-sample-cap">
-      <div className="lp-monitor-bar" aria-hidden>
-        <span>
-          <span className="lp-rec-dot" /> CAM 2 · LATEST
-        </span>
-        <Timecode />
-      </div>
-      <div className="lp-screen">
-        <p className="lp-day">
-          Tonight <span>· Sample</span>
-        </p>
-        <ul className="lp-rows">
-          {SAMPLE.map((r) => (
-            <SampleLine key={r.episode} row={r} />
-          ))}
-        </ul>
-      </div>
-      <figcaption id="lp-sample-cap" className="lp-caption">
-        <span className="lp-caption-tag">Sample</span> An illustrative night of Latest. The episodes
-        and cases are made up.
-      </figcaption>
-    </figure>
-  );
-}
-
-/** The lower third: a station bug, then the programs CrimeWeb watches. */
-function Chyron() {
-  const items = PROGRAMS.map((p) => (
-    <span key={p} className="lp-ticker-item">
-      {p}
-    </span>
-  ));
-  return (
-    <div className="lp-chyron">
-      <span className="lp-chyron-bug">Watching</span>
-      <div className="lp-ticker">
-        <p className="sr-only">Programs CrimeWeb watches: {PROGRAMS.join(", ")}, and more.</p>
-        <div className="lp-ticker-track" aria-hidden>
-          <span className="lp-ticker-run">{items}</span>
-          <span className="lp-ticker-run">{items}</span>
-        </div>
-      </div>
-    </div>
+    <Monitor
+      channel="CAM 2 · LATEST"
+      flicker
+      labelledBy="lp-sample-cap"
+      caption={
+        <>
+          <span className="slate">Sample</span> An illustrative night of Latest. The episodes and
+          cases are made up.
+        </>
+      }
+    >
+      <p className="lp-day">
+        Tonight <span>· Sample</span>
+      </p>
+      <ul className="lp-rows">
+        {SAMPLE.map((r) => (
+          <SampleLine key={r.episode} row={r} />
+        ))}
+      </ul>
+    </Monitor>
   );
 }
 
@@ -268,25 +212,22 @@ const STEPS = [
 
 export function Landing() {
   return (
-    <div className="landing">
-      <header className="lp-bar">
-        <div className="lp-wrap lp-bar-in">
-          <span className="lp-brand">
-            <span className="lp-brand-mark" aria-hidden />
-            CrimeWeb
+    <div className="landing crt">
+      <header className="bar">
+        <div className="wrap bar-in">
+          <Brand />
+          <span className="onair-light is-live" aria-hidden>
+            <RecDot /> On air
           </span>
-          <span className="lp-onair" aria-hidden>
-            <span className="lp-rec-dot" /> On air
-          </span>
-          <SignInButton className="lp-btn-sm" />
+          <SignInButton className="btn-sm" />
         </div>
       </header>
 
       <main id="main">
         <section className="lp-hero" aria-labelledby="lp-title">
-          <div className="lp-wrap lp-hero-grid">
+          <div className="wrap lp-hero-grid">
             <div className="lp-hero-copy">
-              <p className="lp-kicker">True crime, cross-checked</p>
+              <p className="kicker">True crime, cross-checked</p>
               <h1 id="lp-title" className="lp-headline">
                 Has this case been <em>covered before?</em>
               </h1>
@@ -296,35 +237,35 @@ export function Landing() {
                 program or another one.
               </p>
               <div className="lp-ctas">
-                <SignInButton />
+                <SignInButton className="btn-lg" />
                 <span className="lp-invite">Invite-only</span>
               </div>
             </div>
-            <Monitor />
+            <SampleMonitor />
           </div>
-          <div className="lp-wrap">
-            <Chyron />
+          <div className="wrap">
+            <Chyron
+              bug="Watching"
+              className="lp-chyron"
+              label={`Programs CrimeWeb watches: ${PROGRAMS.join(", ")}, and more.`}
+              items={PROGRAMS}
+            />
           </div>
         </section>
 
-        <div className="lp-tape" aria-hidden>
-          <span>{"Case by case · Night by night · Program by program · ".repeat(4)}</span>
-        </div>
+        <Tape className="lp-tape" text="Case by case · Night by night · Program by program" />
 
         <section className="lp-how" aria-labelledby="lp-how-title">
-          <div className="lp-wrap">
+          <div className="wrap">
             <h2 id="lp-how-title" className="lp-h2">
               How it works
             </h2>
             <ol className="lp-steps">
               {STEPS.map((s) => (
-                <li key={s.exhibit} className="lp-tag">
-                  <span className="lp-tag-hole" aria-hidden />
-                  <p className="lp-tag-label">
-                    Exhibit <span>{s.exhibit}</span>
-                  </p>
-                  <h3 className="lp-tag-title">{s.title}</h3>
-                  <p className="lp-tag-body">{s.body}</p>
+                <li key={s.exhibit}>
+                  <Exhibit label="Exhibit" mark={s.exhibit} title={s.title}>
+                    <p className="exhibit-body">{s.body}</p>
+                  </Exhibit>
                 </li>
               ))}
             </ol>
@@ -332,7 +273,7 @@ export function Landing() {
         </section>
 
         <section className="lp-end" aria-labelledby="lp-end-title">
-          <div className="lp-wrap lp-end-in">
+          <div className="wrap lp-end-in">
             <h2 id="lp-end-title" className="lp-h2">
               Invite-only
             </h2>
@@ -340,15 +281,15 @@ export function Landing() {
               CrimeWeb is a small, private screen. If you have been invited, sign in with the Google
               account on the list.
             </p>
-            <SignInButton />
+            <SignInButton className="btn-lg" />
           </div>
         </section>
       </main>
 
-      <footer className="lp-foot">
-        <div className="lp-wrap">
+      <footer className="foot">
+        <div className="wrap">
           <p>
-            <span className="lp-brand lp-brand-sm">CrimeWeb</span>
+            <Brand small />
           </p>
           <p>
             Episode data from{" "}

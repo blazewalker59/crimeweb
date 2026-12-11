@@ -1,10 +1,12 @@
 /**
- * Header: the name, three places to go, and who is signed in.
+ * Header: the landing page's bar, signed in. The wordmark, three places to
+ * go, the ON AIR light, and who is signed in.
  *
  * Every page is auth-gated, so the links render regardless of session and a
  * signed-out visitor simply lands on /signin.
  */
 import { Link, useRouterState } from "@tanstack/react-router";
+import { Brand, RecDot, useOnAir } from "@/components/broadcast";
 
 export interface Viewer {
   name: string;
@@ -16,46 +18,73 @@ const SECTIONS = [
   { to: "/fix", label: "Fix", match: (p: string) => p.startsWith("/fix") },
 ] as const;
 
+/**
+ * The studio light. Lit when Latest has seen an episode that aired today
+ * (US Eastern); see useOnAir. A link to Latest, so it is never a dead end.
+ */
+function OnAirLight({ count }: { count: number | null }) {
+  const live = count !== null && count > 0;
+  const label = live
+    ? `On air: ${count} ${count === 1 ? "episode" : "episodes"} aired tonight. Go to Latest`
+    : count === 0
+      ? "Nothing has aired tonight yet. Go to Latest"
+      : "Latest";
+  return (
+    <Link
+      to="/"
+      className={`onair-light ${live ? "is-live" : ""}`}
+      aria-label={label}
+      title={
+        live ? `${count} aired tonight` : count === 0 ? "Nothing aired tonight yet" : undefined
+      }
+    >
+      <RecDot /> On air
+    </Link>
+  );
+}
+
 export function Header({ viewer }: { viewer: Viewer | null }) {
   const path = useRouterState({ select: (s) => s.location.pathname });
+  const onAir = useOnAir();
+  const live = onAir !== null && onAir > 0;
   return (
-    <header className="pt-safe sticky top-0 z-50 border-b border-rule bg-paper/95 backdrop-blur">
-      <div className="mx-auto flex h-12 max-w-3xl items-center gap-4 px-4">
-        <Link to="/" className="brand shrink-0">
-          CrimeWeb
+    <header className="bar">
+      <div className="wrap bar-in">
+        <Link to="/" aria-label="CrimeWeb, Latest">
+          <Brand />
         </Link>
         {viewer && (
-          <nav aria-label="Sections" className="flex gap-1">
-            {SECTIONS.map((s) => {
-              const on = s.match(path);
-              return (
-                <Link
-                  key={s.to}
-                  to={s.to}
-                  aria-current={on ? "page" : undefined}
-                  className={`rounded-md px-2.5 py-1.5 text-sm font-medium ${
-                    on ? "bg-surface text-ink" : "text-ink-2 hover:text-ink"
-                  }`}
-                >
-                  {s.label}
-                </Link>
-              );
-            })}
+          <nav aria-label="Sections" className="nav">
+            {SECTIONS.map((s) => (
+              <Link key={s.to} to={s.to} aria-current={s.match(path) ? "page" : undefined}>
+                {s.label}
+                {/* Small screens have no room for the light: the dot rides on Latest. */}
+                {s.to === "/" && live && (
+                  <span className="sm:hidden">
+                    <RecDot />
+                    <span className="sr-only"> (aired tonight)</span>
+                  </span>
+                )}
+              </Link>
+            ))}
           </nav>
         )}
-        <div className="ml-auto">
+        <div className="ml-auto flex items-center gap-3">
+          {viewer && <OnAirLight count={onAir} />}
           {viewer ? (
             <Link
               to="/signin"
               aria-label={`Signed in as ${viewer.name}. Account and sign out`}
-              className="grid h-8 w-8 place-items-center rounded-full bg-surface text-sm font-semibold text-ink-2"
+              className="avatar"
             >
               {viewer.name.trim().charAt(0).toUpperCase() || "·"}
             </Link>
           ) : (
-            <Link to="/signin" className="btn">
-              Sign in
-            </Link>
+            path !== "/signin" && (
+              <Link to="/signin" className="btn btn-primary btn-sm">
+                Sign in
+              </Link>
+            )
           )}
         </div>
       </div>

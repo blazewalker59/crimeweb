@@ -101,7 +101,7 @@ describe("the service worker", () => {
     const sw = loadWorker(() => Promise.resolve(new Response("js")));
     await sw.dispatch("fetch", { request: sw.request("/assets/main-abc123.js") });
     await new Promise((r) => setTimeout(r, 0));
-    expect(sw.stores.get("crimeweb-static-v4")!.has("https://cw.test/assets/main-abc123.js")).toBe(
+    expect(sw.stores.get("crimeweb-static-v5")!.has("https://cw.test/assets/main-abc123.js")).toBe(
       true,
     );
   });
@@ -111,7 +111,7 @@ describe("the service worker", () => {
     sw.stores.set("crimeweb-v2", new Map([["https://cw.test/stories/x", new Response("old")]]));
     await sw.dispatch("install");
     await sw.dispatch("activate");
-    expect([...sw.stores.keys()]).toEqual(["crimeweb-static-v4"]);
+    expect([...sw.stores.keys()]).toEqual(["crimeweb-static-v5"]);
   });
 
   it("purges every cache when sign-out asks", async () => {
