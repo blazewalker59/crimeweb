@@ -37,3 +37,12 @@ Every program is shown as a `<Program>` chip: condensed caps on the program's ow
 ## The on-air dot
 
 A small red dot next to the program chip marks an episode that aired **today**. "Today" means US Eastern time, where these programs' air dates live (`airToday` in `src/lib/dates.ts`). The dot is static and carries "Aired today" for screen readers (`src/components/OnAir.tsx`).
+
+## The public landing page
+
+Signed out, `/` is a landing page (`src/components/Landing.tsx`, the `.lp-*` block in `src/styles.css`) instead of a redirect to sign-in. Signed in, `/` is Latest as before.
+
+- **Its own palette.** Deep black (`#0a0a0a`) and broadcast red (`#e10600`), in both colour schemes. The brand red is for fills, rules and large type; small red text uses `--lp-red-text` (`#ff4a3d`), which is AA on black, and white on the red button is 4.9:1.
+- **Broadcast motifs, kept quiet.** An on-air indicator, a running timecode, a lower-third ticker of the programs watched, scanlines and a slow roll bar, a monitor frame around the sample, a "Covered before" rubber stamp, evidence-tag cards and one band of tape. Every animation stops under `prefers-reduced-motion`.
+- **Sample data only.** The feed on the page is invented and says so. A signed-out request reads nothing from the case graph.
+- **Link previews.** `og:*` and `twitter:*` tags are built from the request's origin (`src/lib/origin.ts`), so they are absolute on every host the Worker answers. The image is `public/og.png` (1200×630), rendered from `scripts/og-image.html`.

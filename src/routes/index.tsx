@@ -1,8 +1,11 @@
 /**
  * Latest — what the true crime programs just aired, newest first, grouped by
  * day, each with whether its case has been covered before (ADR-0009).
+ *
+ * Signed out, "/" is the public landing page instead (components/Landing.tsx):
+ * illustrative sample data only, nothing from the case graph.
  */
-import { Link, createFileRoute, redirect } from "@tanstack/react-router";
+import { Link, createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { Repeat } from "lucide-react";
 import type { FeedCase, FeedRow } from "@/server/coverage-data";
@@ -10,7 +13,9 @@ import { CoverageBadge, CoverageList } from "@/components/Coverage";
 import { OnAir } from "@/components/OnAir";
 import { Program } from "@/components/Program";
 import { EmptyState, Loading } from "@/components/common";
+import { Landing, landingHead } from "@/components/Landing";
 import { airToday, byDay, dayHeading, formatDate } from "@/lib/dates";
+import { requestOrigin } from "@/lib/origin";
 import { currentUser } from "@/server/auth";
 import { getLatest } from "@/server/coverage";
 
@@ -26,18 +31,29 @@ export const Route = createFileRoute("/")({
     ...(typeof s.source === "string" && s.source ? { source: s.source } : {}),
     ...(typeof s.until === "string" && s.until ? { until: s.until } : {}),
   }),
-  beforeLoad: async () => {
-    if (!(await currentUser())) throw redirect({ to: "/signin" });
-  },
+  beforeLoad: async () => ({ signedIn: Boolean(await currentUser()) }),
   loaderDeps: ({ search }) => ({ source: search.source, until: search.until }),
-  loader: async ({ deps }) => ({
-    ...(await getLatest({ data: deps })),
-    today: airToday(),
-  }),
-  head: () => ({ meta: [{ title: "Latest — CrimeWeb" }] }),
+  // Signed out, nothing is read from the graph: getLatest would refuse anyway.
+  loader: async ({ deps, context }) =>
+    context.signedIn
+      ? {
+          signedIn: true as const,
+          ...(await getLatest({ data: deps })),
+          today: airToday(),
+        }
+      : { signedIn: false as const, origin: requestOrigin() },
+  head: ({ loaderData }) =>
+    loaderData && !loaderData.signedIn
+      ? landingHead(loaderData.origin)
+      : { meta: [{ title: "Latest — CrimeWeb" }] },
   pendingComponent: () => <Loading />,
-  component: Latest,
+  component: Home,
 });
+
+function Home() {
+  const data = Route.useLoaderData();
+  return data.signedIn ? <Latest /> : <Landing />;
+}
 
 function CaseLine({ row, c }: { row: FeedRow; c: FeedCase }) {
   const [open, setOpen] = useState(false);
@@ -110,8 +126,10 @@ function Row({ row, today }: { row: FeedRow; today: string }) {
 }
 
 function Latest() {
-  const { rows, nextUntil, sources, today } = Route.useLoaderData();
+  const data = Route.useLoaderData();
   const { source, until } = Route.useSearch();
+  if (!data.signedIn) return null;
+  const { rows, nextUntil, sources, today } = data;
   const days = byDay(rows);
   const current = sources.find((s) => s.id === source);
 
