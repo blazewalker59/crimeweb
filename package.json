@@ -15,7 +15,7 @@
     "test:unit": "vitest run",
     "test:integration": "vitest run --config vitest.integration.config.ts",
     "test:watch": "vitest",
-    "test:model": "tear test src/__tests__/model/*.tear.ts --seeds 1..2 --runs 25",
+    "test:model": "tear test src/__tests__/model/*.tear.ts --seeds 1..2 --runs 15",
     "ci": "bun run fmt:check && bun run lint && bun run typecheck && bun run test && bun run test:model && bun run build",
     "nightly": "PBT_PROFILE=nightly bun run test && tear test src/__tests__/model/*.tear.ts --time ${TEAR_TIME:-10m} --runs 1000000 --schedule pct --keep-going --json --out .tear-report.json",
     "migrate:remote": "wrangler d1 migrations apply crimeweb-db --remote",

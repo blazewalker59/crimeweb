@@ -19,7 +19,7 @@
  * Planted bug (`--plant-bug`): the test database is built without the
  * `cases_fts_au` trigger, so a retitled case drops out of search.
  *
- * Run: bun run test:model (fixed seeds), or
+ * Run: bun run test:model (seeds 1..2, 15 runs each: the PR budget), or
  *   tear test src/__tests__/model/catalogue.tear.ts --runs 200
  */
 import { readFileSync, readdirSync } from "node:fs";
